@@ -1,6 +1,6 @@
 # Róża kierunków: pomysły i propozycje rozwoju
 
-**Stan na 2026-11-30** · dotyczy wersji 1.5.0 · każda pozycja ma podany stan: propozycja, zaakceptowane, wdrożone albo odłożone. Nic nie jest wdrażane bez akceptacji właściciela.
+**Stan na 2026-11-30** · dotyczy wersji 1.6.0 · każda pozycja ma podany stan: propozycja, zaakceptowane, wdrożone albo odłożone. Nic nie jest wdrażane bez akceptacji właściciela.
 
 Dokument zbiera większe koncepcje z researchem: jak by działały, ile kosztują, jakie mają ryzyka i co polecam. Krótka lista wszystkich pomysłów jest w `DOKUMENTACJA.md`, sekcja 15. Informacje z sieci sprawdzone 2026-11-29; ceny i limity mogą się zmienić.
 
@@ -18,9 +18,14 @@ Dokument zbiera większe koncepcje z researchem: jak by działały, ile kosztuj�
 | D6 | Warstwa „Korki na ulicach” | **wdrożone (1.4.0)**, z podpowiedzią o koszcie (1.5.0) |
 | D7 | Ceny paliw | **odłożone** |
 | D8 | Spotkania: plan minimum bez serwera | propozycja, po wdrożeniu kont |
-| **F1** | **Gdzie umieścić Firebase** | **do decyzji właściciela** (warianty niżej) |
+| F1 | Gdzie umieścić Firebase | **zaakceptowane 30.11.2026: F1-A** (osobny projekt bez płatności, plan Spark) |
+| D9 | Prognoza popytu | **wdrożone:** mechanizm 1.5.0; 4 strefy, skala 1–4, strefy na mapie i data danych w 1.6.0 |
+| D10 | Warstwy komunikacji, rowerów i satelity | **wdrożone (1.6.0)**, przełączniki łączone (można włączyć kilka naraz) |
+| G1 | Automat do harmonogramu popytu | **ustalone 30.11.2026:** tylko na przycisk administratora, gdy są nowe zdjęcia albo plik z tabelą; zdjęcia czyta AI (darmowy poziom Gemini wystarcza), tabelę skrypt bez AI (punkt 7) |
+| R1 | Rogatki | **wdrożone (1.6.0):** pilotaż na przejeździe ul. Ibn Siny Awicenny; pociągi na żywo z Transitous (bez klucza); API PKP PLK później jako źródło oficjalne; DoLab Infra tylko jako inspiracja (punkt 10) |
+| N1 | Przyciski „Nawiguj” (Google Maps, Waze) | **wdrożone (1.6.0)**, w barwach aplikacji (punkt 11) |
 
-### F1: gdzie umieścić Firebase (do decyzji)
+### F1: gdzie umieścić Firebase (zaakceptowane: F1-A, 30.11.2026)
 
 Kontekst: Firebase (konta i zapis danych) działa w projekcie Google Cloud. Projekt z kluczami Map ma podpiętą płatność (kartę i saldo). Firebase w projekcie z podpiętą płatnością automatycznie przechodzi na płatny plan Blaze, czyli po przekroczeniu darmowych limitów nalicza opłaty. Na planie Spark (bez płatności) po przekroczeniu limitu usługa po prostu zatrzymuje się do następnego dnia.
 
@@ -45,7 +50,7 @@ Firestore **nie** odpowiada za dużą część kosztów. Długa lista w zestawie
 
 ### Zasada: autonomiczne narzędzie (30.11.2026)
 
-Aplikacja działa **samodzielnie, bez Claude**. Codzienne działanie korzysta tylko z usług, które właściciel ma na swoich kontach: Netlify (strona), Google Maps Platform (trasy, adresy, mapa), Firebase (konta i dane użytkowników), Apps Script i Arkusz Google (zużycie i koszty). Żaden element nie używa modelu AI ani tokenów Claude. Claude służy tylko do rozwoju: nowych wersji, poprawek i dokumentacji. Właściciel jest administratorem: zarządza użytkownikami, kluczami i limitami.
+Aplikacja działa **samodzielnie, bez Claude**. Codzienne działanie korzysta tylko z usług, które właściciel ma na swoich kontach: Netlify (strona), Google Maps Platform (trasy, adresy, mapa), Firebase (konta i dane użytkowników), Apps Script i Arkusz Google (zużycie i koszty). Żaden element codziennego działania nie używa tokenów Claude. Jedyny zaakceptowany wyjątek to AI do aktualizacji harmonogramu popytu ze zdjęć (punkt 7): działa w tle na koncie administratora, raz na jakiś czas, a nie przy każdym użyciu aplikacji. Claude służy tylko do rozwoju: nowych wersji, poprawek i dokumentacji. Właściciel jest administratorem: zarządza użytkownikami, kluczami i limitami.
 
 Dobre zarządzanie kosztami to warunek trwałości: koszty w aplikacji i w arkuszu muszą być liczone tak samo jak w `DOKUMENTACJA.md`, sekcja 8 (te same pule, ceny i okres rozliczeniowy Google).
 
@@ -60,7 +65,7 @@ Dobre zarządzanie kosztami to warunek trwałości: koszty w aplikacji i w arkus
 | Ceny paliw | **odłożone** (nie jest priorytetem) | brak darmowego, legalnego źródła cen na stacjach w Polsce; jedyne oficjalne dane to dzienne ceny maksymalne (program do 31.12.2026) | wrócić, gdy pojawi się źródło |
 | Parkingi | **zaakceptowane:** 2 opcje w legendzie, znaczek białe „P” w niebieskim kółku | — | do wdrożenia |
 | Fotoradary CANARD | **odłożone** (nie jest priorytetem) | ok. 15–17 urządzeń we Wrocławiu i 5 sąsiednich powiatach; 5 kategorii; plik CSV na dane.gov.pl (zbiór 4364) ze współrzędnymi, aktualizowany co pół roku | wrócić później; dokładne położenia z CSV |
-| Popyt | 4 strefy, harmonogram 1–3 dla każdej godziny i dnia, pasek z 3 częściami na kafelku, bez mnożników | przypisanie punktu do strefy liczone w telefonie: 0 zł i 0 zapytań; harmonogram w Arkuszu Google | mechanizm wdrożony w 1.5.0; czeka na strefy i harmonogram |
+| Popyt | 4 strefy, **skala 1–4** (zmiana 30.11.2026), pasek na kafelku, strefy na mapie tym mniej przezroczyste, im wyższy popyt; bez mnożników; właściciel tylko przesyła zdjęcia harmonogramu, nic nie wpisuje | przypisanie punktu do strefy liczone w telefonie: 0 zł i 0 zapytań | **wdrożone w 1.6.0**; automat AI do aktualizacji: decyzja G1 |
 
 ---
 
@@ -225,7 +230,7 @@ Cel: od razu widać, ile kosztuje miesiąc, skąd to się bierze i jak wygląda 
 
 Każdą można dodać jako przełącznik pod mapą obok „Korki na ulicach”, domyślnie wyłączony.
 
-**Stan 30.11.2026:** warstwa wdrożona w 1.4.0 jako przełącznik pod mapą, domyślnie wyłączona, z zielonymi odcinkami (w tej warstwie nie da się ich ukryć).
+**Stan 30.11.2026:** komunikacja miejska, trasy rowerowe i widok satelitarny wdrożone w 1.6.0 (komunikacja = linie i przystanki, bez pozycji pojazdów na żywo; pozycje MPK na żywo odłożone, bo wymagają pośrednika). Warstwa korków wdrożona w 1.4.0 jako przełącznik pod mapą, domyślnie wyłączona, z zielonymi odcinkami (w tej warstwie nie da się ich ukryć).
 
 **Odłożone do czasu znalezienia darmowej metody:** pokazywanie samych korków (pomarańczowe i czerwone odcinki) na naszych 8 trasach. Google daje to tylko w droższym wariancie tras (Compute Routes Enterprise: 1000 darmowych zapytań miesięcznie, potem 15 USD za 1000), który zastąpiłby obecne trasy Pro. Główne trasy z korkami na kafelkach zostają bez zmian: mieszczą się w darmowych 5000 tras miesięcznie.
 
@@ -239,7 +244,7 @@ Każdą można dodać jako przełącznik pod mapą obok „Korki na ulicach”, 
 | Fotoradary, odcinkowe pomiary, RedLight | interaktywna mapa CANARD (nowe lokalizacje są tam publikowane od razu) | nie znalazłem pliku do pobrania; przepiszę urządzenia z Wrocławia i okolic (np. 50 km) do pliku `fotoradary.json` | raz w miesiącu lub po komunikacie CANARD | 0 zł |
 | Parkingi oficjalne: strefa płatnego parkowania, parkingi miejskie, P&R | Geoportal Wrocławia (dane ZDiUM), mapa parkingów na wroclaw.pl | plik `parkingi.json` z danych miasta | kilka razy w roku | 0 zł |
 | Parkingi i miejsca polecane przez moderatorów | społeczność | najpierw zgłoszenia do właściciela i plik `miejsca.json`; potem formularz w aplikacji → Arkusz Google → zatwierdzenie przez moderatora | na bieżąco | 0 zł |
-| Popyt (strefy N/S/W) | punkt 7 | plik `popyt.json` | po zmianie harmonogramu | 0 zł |
+| Strefy popytu (wdrożone 1.6.0) | punkt 7 | pliki `popyt.json` i `strefy.geojson` | po zmianie harmonogramu | 0 zł |
 
 Kontrole policyjne (mobilne) nie są dostępne w żadnym oficjalnym źródle i nie będą pokazywane.
 
@@ -269,38 +274,45 @@ Moderacja: punkt pojawia się w aplikacji dopiero po zatwierdzeniu w Arkuszu (ko
 
 ---
 
-## 7. Prognoza popytu na kafelkach (mechanizm wdrożony w 1.5.0)
+## 7. Prognoza popytu (wdrożone: 1.5.0 mechanizm, 1.6.0 dane, skala 1–4 i strefy na mapie)
 
 ### Ustalenia właściciela (30.11.2026)
 
 - Źródło: zagregowane, publicznie dostępne dane (nie dane platformy przewozowej).
-- Mapa z 4 strefami i harmonogram popytu 1–3 dla każdej godziny każdego dnia tygodnia.
-- Na kafelku pasek z 3 częściami po prawej stronie: niski = dolna część czerwona, średni = dwie dolne żółte, wysoki = wszystkie zielone; pod spodem drobny napis.
-- **Bez mnożników**: pasek tylko informuje, nie zmienia wyboru najlepszych kierunków.
+- 4 strefy: Wrocław Centrum, Przedmieścia Zachodnie, Wschodnie, Południowe; harmonogram **1–4** dla każdej godziny każdego dnia tygodnia.
+- Na kafelku pasek z 4 częściami; na mapie strefy tym mniej przezroczyste, im wyższy popyt; widoczna data ostatniej zmiany danych.
+- **Bez mnożników**: popyt tylko informuje.
+- Właściciel **niczego nie wpisuje ręcznie**: przesyła tylko zdjęcia harmonogramu. Zgoda na użycie AI do odczytu zdjęć.
 
-### Jak to działa
+### Stan 1.6.0
+
+- Dane z `harmonogram_popytu_gotowy.csv` (30.11.2026, 14:52) w pliku `popyt.json`; granice stref w `strefy.geojson`. Szczegóły: `DOKUMENTACJA.md`, sekcja 6.
+- Kontrola: 672 wartości zgodne z CSV; strefy pokrywają 98,7% obszaru stref z mapy źródłowej.
+- **Do sprawdzenia po wgraniu na Netlify:** granice stref na prawdziwej mapie Google (dokładność ok. 1 km; poprawki w `popyt2json.py`).
+- Wygląd: spokojny fiolet `#8E7CFF` (nie myli się z korkami i trasami), wypełnienie 6% / 15% / 26% / 40%, obrys wyraźniejszy przy wyższym popycie, plakietki z nazwą strefy i 4 kreskami popytu (widoczne przy powiększeniu 10–14), miniaturowa skala przy przełączniku.
+
+### Do zrobienia: aktualizacja ze zdjęć przez AI (G1, ustalone 30.11.2026)
+
+**Ustalenie (potwierdzone 30.11.2026):** odczyt działa **tylko na przycisk** administratora („Odczytaj harmonogram”), gdy wrzucisz nowe zdjęcia albo plik z tabelą. Plik z tabelą (CSV, Excel) skrypt odczyta bez AI; AI jest potrzebne tylko do zdjęć. Aplikacja kierowców nigdy nie wywołuje AI: przełącznik „Strefy popytu” w legendzie i paski na kafelkach tylko pokazują gotowy plik z harmonogramem (0 zł, bez AI). Przy kilku odczytach w tygodniu darmowy poziom Gemini wystarcza z ogromnym zapasem.
 
 ```
-Administrator: Arkusz Google z harmonogramem (strefa, dzień, h0 … h23 = 1/2/3), opublikowany jako CSV
-               + plik strefy.geojson z granicami 4 stref (w folderze strona)
-        │  aplikacja pobiera harmonogram najwyżej raz na godzinę, bezpłatnie
-        ▼
-Telefon przy każdym „Sprawdź teraz”:
-  ├─ bierze punkt docelowy każdego kafelka (z trasy Google, bez dodatkowych zapytań)
-  ├─ sam sprawdza, w której strefie leży punkt (algorytm „rzutu promienia”, 0 zł)
-  ├─ odczytuje popyt dla tej strefy w bieżącym dniu i godzinie (czas polski)
-  └─ rysuje pasek 1–3 na kafelku
+Administrator wrzuca zdjęcia harmonogramu do folderu na Dysku Google
+        │
+Apps Script (konto administratora, raz dziennie albo na żądanie)
+  ├─ wysyła zdjęcia do Gemini API z prośbą o tabelę 4 strefy × 7 dni × 24 h
+  ├─ odczytuje dwa razy i porównuje (różnice → nie publikuje, zapisuje ostrzeżenie)
+  ├─ sprawdza: 4 strefy, wartości 1–4, 168 godzin na strefę
+  └─ zapisuje popyt.json z datą updated_at ustawioną przez skrypt
+        │
+Aplikacja pobiera harmonogram najwyżej raz na godzinę i pokazuje datę danych
 ```
 
-- **Kto dopasowuje strefę:** kod aplikacji w telefonie. Nie Google i nie Claude. Telefon ma współrzędne punktu i granice stref, więc liczy to sam, jak sprawdzanie, czy kropka leży w narysowanym kształcie: z punktu prowadzi się linię w prawo i liczy przecięcia z granicą; nieparzysta liczba oznacza „w środku”.
-- **Plik czy arkusz:** harmonogram w jednym Arkuszu Google, który administrator edytuje, a aplikacja sama pobiera. Nie trzeba niczego wysyłać ani wgrywać nowej wersji. Strefy zmieniają się rzadko, więc są w pliku obok aplikacji.
-- **Koszt:** 0 zł. Pobranie opublikowanego arkusza jest bezpłatne, przypisanie strefy liczy telefon.
-- **Co jest potrzebne do uruchomienia:** (1) granice 4 stref (zrzut mapy wystarczy: narysuję strefy jako `strefy.geojson`), (2) Arkusz Google z harmonogramem (mogę przygotować wzór do wypełnienia), (3) adres opublikowanego CSV wklejony w Ustawieniach.
-- **Następny krok (propozycja):** kolory stref na mapie jako warstwa w legendzie (0 zł, zmiana kolorów bez nowego wczytania mapy).
+| Wariant G1 | Koszt | Uwagi |
+| --- | --- | --- |
+| **Gemini w darmowym poziomie** (polecany na start) | 0 zł | limit ok. 20 zapytań dziennie (Flash) albo ok. 500 (Flash-Lite), wystarczy z zapasem; **dane mogą być używane przez Google do ulepszania usług** (tu: harmonogram popytu, bez danych osobowych) |
+| Gemini płatny | grosze miesięcznie | wymaga podpięcia płatności; dane nie służą do ulepszania usług |
 
-### Aktualizacja z 7 grafik JPG co tydzień (odłożone)
-
-Odczytanie liczb z obrazów automatycznie i za darmo nie jest możliwe bez modelu AI (rozpoznawanie obrazu), a to łamie zasadę autonomii i kosztuje. Darmowe rozwiązanie: administrator raz w tygodniu przepisuje zmiany do Arkusza (kilka minut, tylko różnice), a aplikacja pobiera je sama. Ewentualnie jednorazowo: przesłanie grafik Claude'owi w czacie, który przepisze je do arkusza (praca przy rozwoju, nie w codziennym działaniu).
+Limity darmowego poziomu Google zmienia bez uprzedzenia. Przed wdrożeniem sprawdzę je ponownie.
 
 ---
 
@@ -375,6 +387,73 @@ Jeśli wydawcą miałoby być Dolnośląskie Laboratorium Nowych Technologii, pr
 - Użytkownik widzi szczegóły tylko swojego klucza i sumę „pozostali użytkownicy łącznie”; pełną tabelę widzi tylko administrator w Arkuszu.
 - Pseudonim klucza powiązany z kontem to nadal dane osobowe (RODO), więc trzeba to opisać w polityce prywatności i ustalić okres przechowywania danych zużycia (np. 13 miesięcy).
 - Treść polityki warto przed publikacją skonsultować z osobą od ochrony danych.
+
+---
+
+## 10. Rogatki: szacowane zamknięcia przejazdu (pilotaż: ul. Ibn Siny Awicenny)
+
+### Ustalenia (30.11.2026)
+
+- Pilotaż **tylko** na przejeździe przy ul. Ibn Siny Awicenny (potocznie Awicenny), tuż przy stacji Wrocław Zachodni, między Muchoborem Wielkim a Oporowem. Według źródła wtórnego (Wikipedia): przejazd nr 751 005 660, linia 751, kategoria A (z rogatkami, obsługiwany przez pracownika kolei). Jeżdżą tamtędy pociągi Kolei Dolnośląskich (po południu 2–3 na godzinę) i pociągi towarowe.
+- Stanu rogatek na żywo nikt nie udostępnia. **Szacujemy** z czasów pociągów: skoro widać, kiedy pociąg jest na stacji Wrocław Zachodni, a przejazd leży przy peronie, czas przyjazdu pociągu to praktycznie czas przy przejeździe.
+- **DoLab Infra tylko jako inspiracja:** nie ma API, a dane na żywo bierze z Transitous (rozkłady i opóźnienia ze źródeł społecznościowych), a nie z PKP PLK.
+
+### Stan 1.6.0 (30.11.2026): wdrożone na danych Transitous
+
+Właściciel zdecydował: na etapie testów (korzysta tylko administrator) pokazujemy pociągi na żywo i szacujemy zamknięcia już teraz.
+
+- **Źródło:** Transitous (otwarte API bez klucza, to samo, którego używa DoLab Infra): rozkłady i opóźnienia pociągów pasażerskich (dane PKP PLK ze zbioru Polish Trains, CC BY 4.0). Pobieranie tylko po włączeniu warstwy „Pociągi i rogatki Awicenny” i co 2 min, gdy aplikacja jest na ekranie. 0 zł, ok. 0,5 MB na pobranie.
+- **Kafelki:** jeśli trasa prowadzi przez przejazd, plakietka pokazuje, czy przy dojeździe rogatki będą prawdopodobnie zamknięte i ile można czekać.
+- **Pomiary:** tryb „Pomiary w terenie” w aplikacji (przyciski przy przejeździe, porównanie z prognozą, CSV). Pomiaru w terenie nie da się zrobić zdalnie, bo nikt nie publikuje stanu rogatek: trzeba stać przy przejeździe.
+- **Sprawdzenie na prawdziwych danych (30.11.2026, 16:10):** prognoza zamknięć do 19:12: 16:15–16:18, 16:42–16:45, 17:05–17:09, 17:28–17:32, 17:55–18:00, 18:37–18:40, 18:45–18:49, 19:09–19:12 (pociągi D6, D60, KD Sprinter i REG z Kątów Wrocławskich). Do porównania na miejscu.
+- Szczegóły działania: `DOKUMENTACJA.md`, sekcja 6 „Pociągi i rogatki”.
+
+### Źródło danych (docelowo)
+
+- **API PKP PLK „Otwarte Dane Kolejowe”** (pdp-api.plk-sa.pl), pakiet Basic: 100 zapytań na godzinę, 1000 na dobę, 0 zł. Rozkład i rzeczywiste czasy na stacjach, **tylko pociągi pasażerskie**.
+- Pośrednik: Google Apps Script na koncie administratora pyta o stację Wrocław Zachodni co 2–3 minuty w godzinach ruchu (ok. 400–700 zapytań na dobę), trzyma wynik w pamięci, a aplikacje kierowców czytają tylko tę kopię. Liczba kierowców nie zwiększa zużycia. **Klucz tylko w ustawieniach skryptu**, nigdy w `index.html`.
+- Zapas na czas bez klucza lub przy awarii: rozkład z GTFS „Polish Trains” (mkuran.pl), bez pewnych opóźnień na żywo.
+
+### Regulamin API PKP PLK (wersja 1.0 od 31.12.2025), przeczytany 30.11.2026, najważniejsze punkty
+
+| Temat | Co mówi regulamin |
+| --- | --- |
+| Kto | osoba fizyczna lub prawna z aktywnym kluczem |
+| Do czego | m.in. aplikacje i serwisy informacyjne dla pasażerów, planowanie podróży, analizy, cele edukacyjne; zakaz komercyjnej odsprzedaży surowych danych bez zgody PLK |
+| Atrybucja | przy publikacji trzeba podać źródło: **PKP Polskie Linie Kolejowe S.A.**; nie wolno wprowadzać w błąd co do źródła |
+| Klucz | nie wolno go udostępniać osobom trzecim |
+| Gwarancje | PLK nie gwarantuje kompletności ani bezbłędności danych; dane są informacyjne; korzystanie na własną odpowiedzialność |
+| Przerwy | stała przerwa: pierwszy wtorek miesiąca, 20:00–24:00; dostępność „dążą do” 98% |
+| Zmiany | o istotnych zmianach regulaminu PLK informuje 14 dni wcześniej; dostęp można zablokować za naruszenia |
+
+**Niejasne:** regulamin nie mówi wprost o publikowaniu danych **przetworzonych** (nasz szacunek zamknięć) w publicznej aplikacji. Przed udostępnieniem funkcji innym kierowcom warto zapytać PLK (pdp-api@plk-sa.pl). Na etapie testów, gdy korzysta tylko administrator, problem nie występuje. To nie jest porada prawna.
+
+### Jak liczymy (do kalibracji)
+
+- Przepisy: rogatki na przejeździe obsługiwanym zamyka się od **120 s** przed nadjechaniem pociągu (można skrócić do 60 s) do zjechania pociągu z przejazdu.
+- Okno zamknięcia: od [przyjazd − 2 min − zapas] do [odjazd + 0,5–1 min]. Dwa pociągi w odstępie kilku minut łączymy w jedno okno.
+- Pokazujemy trzy stany: „prawdopodobnie zamknięty”, „możliwe zamknięcie”, „brak pociągów pasażerskich w rozkładzie”. **Nigdy „otwarte”**, bo pociągów towarowych nie ma w danych.
+- Dokładność szacunkowa ±2–5 minut, do sprawdzenia w terenie.
+
+### Do zrobienia
+
+1. **Później (pomysł):** wniosek o klucz Basic na pdp-api.plk-sa.pl (formularz, potwierdzenie e-mail; rozpatrzenie 3–5 dni roboczych; klucz wyświetla się raz, trzeba go zapisać). Jeśli wniosek ma być w imieniu Dolnośląskiego Laboratorium Nowych Technologii, uzgodnić to z Zarządem.
+2. Potwierdzić dokładne położenie przejazdu w OpenStreetMap (wstępnie: odcinek ul. Ibn Siny Awicenny ok. 51,0904–51,0917 N, 16,9504–16,9512 E) i numer z żółtej naklejki PLK na miejscu.
+3. Pomiary w terenie przez 2–3 popołudnia trybem „Pomiary w terenie” w aplikacji. Kryterium: co najmniej 80% zamknięć w prognozowanym oknie ±3 min. Na tej podstawie poprawić zapasy `XING_LEAD` i `XING_TRAIL`.
+4. Zastrzeżenie w aplikacji: **wdrożone** (panel pociągów: szacunek, bez pociągów towarowych, zawsze stosuj się do rogatek; źródła Transitous, PKP PLK i OpenStreetMap).
+5. Przed udostępnieniem innym kierowcom: zapytać PLK o publikację danych przetworzonych; sprawdzić warunki Transitous (użytek niekomercyjny, „lekki”); rozważyć więcej przejazdów.
+6. Koszt: 0 zł; transfer do ok. 15 MB na godzinę z włączoną warstwą.
+
+## 11. Nawigacja z kafelka (N1, wdrożone w 1.6.0)
+
+- Przyciski w barwach aplikacji (Google Maps niebieski, Waze błękitny) z prostymi, własnymi ikonami. Oryginalnych logo nie odtwarzamy (to znaki towarowe).
+- W szczegółach kafelka blok **„Nawiguj”** z przyciskami **Google Maps** i **Waze**; po pobraniu szczegółowych tras osobny wiersz dla punktów L i P. Na Androidzie dodatkowo **„Inna aplikacja”** (link `geo:`), który pozwala wybrać inną nawigację, np. Yanosika, jeśli obsługuje taki link.
+- To zwykłe linki: 0 zapytań do Google Maps Platform, 0 zł z klucza Róży.
+- **Yanosik:** nie ma udokumentowanych linków z adresem; zostaje jako pomysł. Do sprawdzenia na telefonie z Androidem, czy Yanosik pojawia się po naciśnięciu „Inna aplikacja”.
+
+## 12. Pomiar zużycia Apps Script (do dziennika zużycia)
+
+Automat zapisze przy każdym przebiegu czas pracy (`Date.now()` na początku i końcu) oraz liczbę pobrań (licznik przy każdym `UrlFetch`). W Arkuszu powstaną kolumny: czas przebiegu, suma dnia, **% z 90 minut dziennie** oraz **% z 20 000 pobrań dziennie** (limity wspólne dla wszystkich skryptów administratora).
 
 ---
 

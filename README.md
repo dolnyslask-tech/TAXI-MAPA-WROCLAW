@@ -6,7 +6,7 @@ Aplikacja na telefon dla kierowców przewozu osób we Wrocławiu. Jedno naciśni
 
 Projekt w repozytorium Dolnośląskiego Laboratorium Nowych Technologii.
 
-**Wersja:** 1.5.0 · **Stan:** działający prototyp, testy w trasie · **Licencja:** do ustalenia
+**Wersja:** 1.6.0 · **Stan:** działający prototyp, testy w trasie · **Licencja:** do ustalenia
 
 | Kafelki kierunków | Ustawienia | Zestawienie kosztów |
 | :---: | :---: | :---: |
@@ -18,10 +18,12 @@ Projekt w repozytorium Dolnośląskiego Laboratorium Nowych Technologii.
 
 - **8 kafelków:** czas dojazdu w minutach, ulica i osiedle w punkcie docelowym, dystans, minuty korka i średnia prędkość. Biała ramka oznacza najlepszy kierunek, gwiazdka najszybszy.
 - **Pomiar z GPS, adresu albo punktu na mapie**, więc aplikację może obsługiwać też dyspozytor.
-- **Mapa poglądowa** z trasami i przełączaną warstwą korków Google.
+- **Mapa poglądowa** z trasami i przełączanymi warstwami: korki Google, komunikacja miejska, trasy rowerowe, widok satelitarny i strefy popytu.
 - **Szczegółowe trasy na żądanie:** dodatkowe punkty w połowie drogi do sąsiednich kierunków.
 - **Zestawienie kosztów:** każda usługa z limitem darmowej puli, zużyciem i wyjaśnieniem, kto i za co płaci.
-- **Prognoza popytu** w 4 strefach (mechanizm gotowy, czeka na strefy i harmonogram).
+- **Prognoza popytu** w 4 strefach Wrocławia: skala 1–4 dla każdej godziny i dnia tygodnia, pasek na kafelkach i kolor stref na mapie.
+- **Nawigacja z kafelka:** jedno dotknięcie otwiera trasę w Google Maps albo Waze.
+- **Pociągi i rogatki (pilotaż):** pociągi na żywo z Transitous i prognoza zamknięć przejazdu na ul. Ibn Siny Awicenny, z ostrzeżeniem na kafelkach i trybem pomiarów w terenie.
 - **Instalacja jak aplikacja (PWA)** na Androidzie i iPhonie, bez sklepu.
 - **Tryb demo** do pokazów i testów bez klucza.
 
@@ -32,19 +34,21 @@ telefon (strona/index.html)
   ├─ GPS / adres / punkt na mapie
   ├─ Google Routes API      → czasy przejazdu z korkami do 8 punktów
   ├─ Google Geocoding API   → nazwy ulic i adres pomiaru
-  ├─ Google Maps JavaScript → mapa i warstwa korków
+  ├─ Google Maps JavaScript → mapa i warstwy (korki, komunikacja, rowery, satelita)
+  ├─ strefy.geojson, popyt.json → prognoza popytu liczona w telefonie
+  ├─ Transitous (bez klucza) → pociągi na żywo, tylko przy włączonej warstwie
   └─ pamięć przeglądarki    → ustawienia, klucz API, liczniki zużycia
 ```
 
 - Cała aplikacja to jeden plik `strona/index.html` (HTML, CSS, JavaScript), bez serwera i bez budowania.
 - **Bez sztucznej inteligencji w działaniu:** wszystkie obliczenia (kierunki, przycinanie tras, wybór najlepszych, strefy, koszty) wykonuje kod w telefonie.
-- Nazwy osiedli pochodzą z otwartych danych Geoportalu Wrocławia (`strona/osiedla.json`).
+- Nazwy osiedli pochodzą z otwartych danych Geoportalu Wrocławia (`strona/osiedla.json`), a pociągi z otwartego projektu Transitous.
 - Przy zwykłym użyciu koszt wynosi 0 zł: darmowa pula Google to 5000 tras miesięcznie, a dzienne limity i alert budżetu pilnują kosztów. Szczegóły: [dokumentacja, sekcja 8](dokumentacja/DOKUMENTACJA.md).
 
 ## Uruchomienie
 
 1. **Klucz API Google Maps Platform** z włączonymi usługami Maps JavaScript API, Routes API i Geocoding API. Ogranicz go do adresu aplikacji i tych 3 usług oraz ustaw dzienne limity (dokumentacja, sekcja 5).
-2. **Hosting:** wgraj folder `strona` na hosting stron statycznych (dziś Netlify: „Drop new files”). Tylko ten folder, bo wszystko w nim jest publiczne.
+2. **Hosting:** wgraj folder `strona` na hosting stron statycznych (dziś Netlify: „Drop new files”). Tylko ten folder, bo wszystko w nim jest publiczne. Po zmianie adresu dopisz go do ograniczeń klucza API.
 3. **Telefon:** otwórz adres aplikacji, dodaj ją do ekranu głównego i wklej klucz w Ustawieniach.
 
 Podgląd bez klucza: otwórz `strona/index.html` w przeglądarce i wybierz w Ustawieniach „Pokaż demo”.
@@ -53,7 +57,7 @@ Podgląd bez klucza: otwórz `strona/index.html` w przeglądarce i wybierz w Ust
 
 - **W repozytorium nie ma kluczy API ani haseł.** Klucz wkleja użytkownik w Ustawieniach i jest zapisany tylko w pamięci przeglądarki jego telefonu.
 - Klucz Map jest widoczny dla przeglądarki (tak działa Google Maps), dlatego chronią go ograniczenie do adresu aplikacji, ograniczenie do 3 usług i dzienne limity.
-- Lokalizacja nie jest nigdzie zapisywana. Trafia tylko do Google w zapytaniach o trasy i adresy.
+- Lokalizacja nie jest nigdzie zapisywana. Trafia tylko do Google w zapytaniach o trasy i adresy. Warstwa pociągów wysyła do Transitous tylko obszar Wrocławia, nie lokalizację użytkownika.
 - `.gitignore` blokuje `.env` i podobne pliki. Sekretów administratora (np. adresów skryptów Apps Script) nie zapisujemy w repozytorium.
 
 ## Struktura
@@ -61,7 +65,7 @@ Podgląd bez klucza: otwórz `strona/index.html` w przeglądarce i wybierz w Ust
 ```
 strona/          aplikacja: tylko ten folder trafia na hosting
 dokumentacja/    DOKUMENTACJA.md (stan aktualnej wersji), CHANGELOG.md, POMYSLY.md
-narzedzia/       skrypty Pythona: ikony aplikacji i osiedla z Geoportalu
+narzedzia/       skrypty Pythona: popyt (strefy i harmonogram), ikony aplikacji, osiedla z Geoportalu
 grafiki/         zrzuty ekranu i baner do tego pliku
 ```
 

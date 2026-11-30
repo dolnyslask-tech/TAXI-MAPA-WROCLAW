@@ -1,4 +1,5 @@
 # Biblioteki dla skryptów w folderze narzedzia/ (aplikacja w strona/ ich nie potrzebuje)
+# popyt2json.py korzysta tylko z biblioteki standardowej Pythona.
 # Instalacja: pip install -r narzedzia/requirements.txt
 Pillow        # ikony.py
 pyshp         # osiedla2json.py (import shapefile)
