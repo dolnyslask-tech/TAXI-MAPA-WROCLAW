@@ -1,6 +1,6 @@
 # Róża kierunków: dokumentacja
 
-**Aktualna wersja: 1.8.0** · stan na 2026-11-30
+**Aktualna wersja: 1.7.0** · stan na 2026-11-30
 
 > Ten plik zawsze opisuje **aktualną** wersję narzędzia. Historia zmian jest w `CHANGELOG.md`.
 > Dokumentacja jest prowadzona wyłącznie w plikach .md (od 2026-11-29), od 2026-11-30 w repozytorium Dolnośląskiego Laboratorium Nowych Technologii na GitHubie. Większe pomysły i propozycje z researchem są w `POMYSLY.md`.
@@ -37,7 +37,7 @@ Narzędzie może też obsługiwać osoba z boku, np. dyspozytor: miejsce pomiaru
 | Przycisk „Sprawdź teraz” | pobiera aktualne dane dla miejsca pomiaru |
 | Pasek popytu na kafelku (po prawej) | prognozowany popyt w punkcie docelowym w bieżącej godzinie, skala 1–4: 1 segment czerwony = niski, 2 pomarańczowe = umiarkowany, 3 żółte = wysoki, 4 zielone = bardzo wysoki, puste = brak prognozy; w legendzie data danych („dane popytu z: …”) |
 | Mapa | miejsce pomiaru (mała biała kropka), 8 tras w swoich kolorach z numerami na końcu, subtelne nazwy osiedli w miejscach, których dotyczą (pod trasami) |
-| Warstwy mapy (pod mapą) | przełączniki: **Korki na ulicach** (kolory ruchu na wszystkich ulicach, odświeżane przez Google), **Strefy popytu** (4 strefy, im wyższy popyt w tej godzinie, tym mocniejszy fiolet; domyślnie włączone; obok przycisk **↻ Odśwież popyt** i bieżący przedział, np. „popyt: poniedziałek, 17:00–18:00 (czas polski)”), **Komunikacja miejska** (linie tramwajowe i autobusowe oraz przystanki MPK, bez pojazdów na żywo), **Trasy rowerowe** (drogi i pasy rowerowe), **Widok satelitarny** (zdjęcia z nazwami ulic), **Pociągi i rogatki Awicenny (na żywo)** (pociągi na mapie, znak przejazdu i panel z prognozą zamknięć; domyślnie wyłączone, sekcja 6 „Pociągi i rogatki”). Wybory są zapamiętane; warstwy Google są w cenie jednego wczytania mapy, pociągi pochodzą z bezpłatnego Transitous |
+| Warstwy mapy (pod mapą) | przełączniki: **Korki na ulicach** (kolory ruchu na wszystkich ulicach, odświeżane przez Google), **Strefy popytu** (4 strefy, im wyższy popyt w tej godzinie, tym mniej przezroczysty róż; domyślnie włączone), **Komunikacja miejska** (linie tramwajowe i autobusowe oraz przystanki MPK, bez pojazdów na żywo), **Trasy rowerowe** (drogi i pasy rowerowe), **Widok satelitarny** (zdjęcia z nazwami ulic), **Pociągi i rogatki Awicenny (na żywo)** (pociągi na mapie, znak przejazdu i panel z prognozą zamknięć; domyślnie wyłączone, sekcja 6 „Pociągi i rogatki”). Wybory są zapamiętane; warstwy Google są w cenie jednego wczytania mapy, pociągi pochodzą z bezpłatnego Transitous |
 | Plakietka „✕ rogatki” na kafelku (u góry) | gdy warstwa pociągów jest włączona, a trasa kafelka przechodzi przez przejazd: czerwona „✕ rogatki +3′” = przy dojeździe przejazd prawdopodobnie zamknięty (możliwe czekanie ok. 3 min), żółta „✕ rogatki?” = możliwe zamknięcie, szara „✕ przejazd” = przejazd na trasie bez pociągów w prognozie; czasu i kolejności kafelków nie zmienia |
 | Panele pod mapą (od 1.7.0) | 4 osobne, zwijane panele; otwarcie jednego zamyka pozostałe. W nagłówku każdego krótki stan. **⚙ Ustawienia**: suwak odległości 1–100 km, kolor kafelków, odświeżanie, ulice i adres pomiaru, czcionka, „Zapisz”, „Pokaż demo”, numer wersji. **🔑 Klucze API**: klucz Google Maps (pokaż / ukryj, „Zapisz klucz”), końcówka klucza w nagłówku, link do kluczy w Google Cloud. **💰 Koszty i zużycie**: zestawienie kosztów (sekcja 8), w nagłówku kwota miesiąca i % puli tras. **📈 Dane popytu**: obecne dane i ich data, wgrywanie pliku z tabelą (CSV), pobranie nowego `popyt.json`, zdjęcia (odczyt przez AI wkrótce), inny adres harmonogramu |
 | Komunikat pod przyciskiem | ostrzeżenie, gdy zużycie w miesiącu przekroczy 80% darmowej puli, i informacja o koszcie, gdy pula się skończy |
@@ -231,7 +231,6 @@ W szczegółach kafelka blok „Nawiguj” ma przyciski **Google Maps** (`https:
 7. **Strefy na mapie:** warstwa „Strefy popytu” (domyślnie włączona). Spokojny fiolet `#8E7CFF` (nie myli się z kolorami korków i tras). Wypełnienie według popytu w bieżącej godzinie: 1 → 6%, 2 → 15%, 3 → 26%, 4 → 40% (stała `DEMAND_ZONE_OPACITY`), obrys tym wyraźniejszy, im wyższy popyt (`DEMAND_ZONE_STROKE`). W każdej strefie plakietka z krótką nazwą (Centrum, Zachód, Wschód, Południe) i 4 kreskami popytu, widoczna przy powiększeniu 10–14. Przy przełączniku miniaturowa skala 4 odcieni. Strefy leżą pod trasami i nie reagują na dotyk. Mapa właściciela z 30.11.2026 była prototypem kształtów, kolory są projektem aplikacji.
 8. **Data danych:** „dane popytu z: 30.11.2026, 14:52” w legendzie; przy danych starszych niż 8 dni (stała `DEMAND_STALE_DAYS`) dopisek „starsze niż 8 dni”. Data pochodzi z pola `updated_at`, czyli z chwili przygotowania harmonogramu, a nie z chwili pobrania.
 9. **Pobieranie:** najwyżej raz na godzinę (stała `DEMAND_TTL`), kopia w pamięci telefonu na wypadek braku internetu. Błędny plik jest odrzucany, a aplikacja zostaje przy poprzedniej wersji.
-9a. **Przycisk „↻ Odśwież popyt” (od 1.8.0):** obok warstwy „Strefy popytu”. Pobiera harmonogram od nowa (bez czekania na godzinny odstęp), sprawdza bieżący dzień tygodnia i godzinę w czasie polskim i od razu przelicza paski na kafelkach oraz kolory stref na mapie. Pod przyciskiem: „✓ popyt: poniedziałek, 17:00–18:00 (czas polski) · dane popytu z: …”. Bez zapytań do Google: 0 zł (ok. 2,5 KB z hostingu). Niezależnie od przycisku aplikacja co minutę sama sprawdza zmianę godziny.
 10. **Bez mnożników:** popyt tylko informuje. Nie zmienia kolorów kafelków ani wyboru najlepszych kierunków.
 11. **Aktualizacja harmonogramu:** obecnie przez Claude przy rozwoju (zdjęcia albo CSV → `narzedzia/popyt2json.py` → nowe `popyt.json`, pull request i wgranie folderu `strona` na hosting). Automatyczna aktualizacja ze zdjęć: `POMYSLY.md`, punkt 7.
 
@@ -530,7 +529,6 @@ Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.5.0)
 | Ceny paliw | odłożone | brak darmowego, legalnego źródła cen na stacjach; `POMYSLY.md`, punkt 6 |
 | Prognoza popytu: pasek 1–4 na kafelku, 4 strefy, harmonogram z datą | wdrożone (1.5.0 mechanizm, 1.6.0 dane i skala 1–4) | 0 zł |
 | Strefy popytu na mapie, przezroczystość wg popytu, plakietki stref | wdrożone (1.6.0) | 0 zł; granice do sprawdzenia na mapie Google po wgraniu |
-| Przycisk „Odśwież popyt” (bieżący dzień i godzina, czas polski) | wdrożone (1.8.0) | 0 zł |
 | Aktualizacja popytu ze zdjęć przez AI, na przycisk administratora | ustalone (G1), do wdrożenia | `POMYSLY.md`, punkt 7 |
 | Rogatki: szacowane zamknięcia przejazdu ul. Ibn Siny Awicenny (pilotaż), pociągi na żywo na mapie, pomiary w terenie | wdrożone (1.6.0) na danych Transitous; klucz PKP PLK jako przyszłe, oficjalne źródło | 0 zł; `POMYSLY.md`, punkt 10 |
 | Przyciski „Nawiguj”: Google Maps, Waze, na Androidzie „Inna aplikacja” | wdrożone (1.6.0) | 0 zł; Yanosik nadal jako pomysł (`POMYSLY.md`, punkt 11) |
@@ -571,7 +569,7 @@ Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.5.0)
 | Wgrywanie na Netlify tylko po zakończeniu pakietu zmian | każde wgranie to 15 z 300 darmowych kredytów miesięcznie |
 | Doba i miesiąc liczników w czasie pacyficznym | tak liczy Google: limity dzienne i darmowe pule; liczniki zgadzają się z konsolą |
 
-## 17. Stan testów (wersja 1.8.0)
+## 17. Stan testów (wersja 1.7.0)
 
 Test wersji 1.1.1 na wdrożonej stronie (2026-11-28, ok. 22:00, przeglądarka w aplikacji Claude na komputerze, widok telefonu 375×812, prawdziwy klucz):
 
@@ -662,15 +660,6 @@ Symulowana przeglądarka z podstawionym Google i Chrome bez prawdziwych zapytań
 | Zestawienie: 9 pozycji, końcówka klucza, chmurka przy każdej pozycji, opis działania aplikacji | OK |
 | Czcionka: podgląd wczytuje tylko wybraną, zapis przyciskiem | OK |
 
-### Test wersji 1.8.0 przed wdrożeniem (2026-11-30)
-
-| Obszar | Wynik |
-| --- | --- |
-| Przycisk „↻ Odśwież popyt” widoczny przy danych popytu | OK |
-| Odświeżenie pobiera harmonogram od nowa mimo godzinnego odstępu | OK |
-| Bieżący dzień i godzina w czasie polskim w opisie pod przyciskiem | OK |
-| Wszystkie wcześniejsze testy (7 zestawów) | OK |
-
 ### Test wersji 1.7.0 przed wdrożeniem (2026-11-30)
 
 Symulowana przeglądarka z podstawionym Google i Transitous oraz Chrome (zrzuty ekranu); wszystkie wcześniejsze testy powtórzone: OK.
@@ -704,12 +693,11 @@ Symulowana przeglądarka z podstawionym Google i Chrome (zrzuty ekranu), bez pra
 | Błąd dodatkowej warstwy nie przerywa rysowania mapy | OK |
 | Manifest „Róża Taxi”, ikona TAXI czytelna w rozmiarze 48 px | OK |
 
-### Lista kontrolna po wdrożeniu (wersje 1.2.0–1.8.0)
+### Lista kontrolna po wdrożeniu (wersje 1.2.0–1.7.0)
 
 Na telefonie, z internetem:
 
-- [ ] W Ustawieniach widać „Wersja 1.8.0”.
-- [ ] „↻ Odśwież popyt”: opis pokazuje bieżący dzień i godzinę w czasie polskim, kolory stref i paski zgadzają się z harmonogramem.
+- [ ] W Ustawieniach widać „Wersja 1.7.0”.
 - [ ] Na GitHub Pages: klucz Google Maps działa (adres `https://dolnyslask-tech.github.io/*` dopisany do ograniczeń klucza).
 - [ ] Instalacja PWA: „Zainstaluj aplikację” (Android) albo „Do ekranu początk.” (iPhone); ikona róży z napisem TAXI i nazwa „Róża Taxi”, aplikacja otwiera się na pełnym ekranie.
 - [ ] Zestawienie kosztów: „liczone od 28.11”, 9 pozycji, chmurki rozwijają się dotykiem, koszt 0,00 USD.
@@ -731,7 +719,7 @@ Na telefonie, z internetem:
 Na początku nowej rozmowy z Claude:
 
 1. Podepnij repozytorium projektu (albo dołącz `dokumentacja/DOKUMENTACJA.md`, `CHANGELOG.md`, w razie potrzeby `POMYSLY.md` i `strona/index.html`).
-2. Napisz: „Kontynuujemy projekt Róża kierunków, wersja 1.8.0. Chcę: [opis zmiany]. Pracuj na nowym branchu, zaktualizuj kod, wersję, CHANGELOG i dokumentację, potem otwórz pull request.”
+2. Napisz: „Kontynuujemy projekt Róża kierunków, wersja 1.7.0. Chcę: [opis zmiany]. Pracuj na nowym branchu, zaktualizuj kod, wersję, CHANGELOG i dokumentację, potem otwórz pull request.”
 3. Po scaleniu wgraj folder `strona` na hosting i sprawdź numer wersji w Ustawieniach.
 
 Pierwsze wdrożenie (Google Cloud, hosting, telefon) opisują sekcje 5, 8 i 13 tej dokumentacji.
