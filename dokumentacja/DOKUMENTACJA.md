@@ -89,7 +89,7 @@ Aplikacja nie ma własnego serwera ani bazy danych. Cała logika działa w przeg
 | Składnik | Rola | Gdzie |
 | --- | --- | --- |
 | `index.html` | cała aplikacja (HTML, CSS, JavaScript w jednym pliku) | repozytorium, hosting |
-| GitHub Pages (od 1.7.0) | hosting z repozytorium: po każdym scaleniu do `main` folder `strona` publikuje się sam | https://dolnyslask-tech.github.io/taxi-mapa-wroclaw/ |
+| GitHub Pages (od 1.7.0) | hosting z repozytorium: po każdym scaleniu do `main` folder `strona` publikuje się sam | https://dolnyslask-tech.github.io/TAXI-MAPA-WROCLAW/ |
 | Netlify | wcześniejszy hosting administratora, wgrywany ręcznie | adres aplikacji (podaje administrator) |
 | Google Maps Platform | dane: trasy, czasy, korki, adresy, mapa | projekt Google Cloud administratora |
 | Pamięć przeglądarki (localStorage) | ustawienia, klucz API, liczniki zużycia i historia kosztów, tylko na danym urządzeniu (opis niżej) | telefon |
@@ -148,7 +148,7 @@ Klucz API nie jest zapisany w tej dokumentacji ani w pliku `index.html`. Przecho
 
 | Ustawienie | Wartość |
 | --- | --- |
-| Adres | https://dolnyslask-tech.github.io/taxi-mapa-wroclaw/ |
+| Adres | https://dolnyslask-tech.github.io/TAXI-MAPA-WROCLAW/ |
 | Wdrażanie | automatyczne: workflow `.github/workflows/pages.yml` publikuje folder `strona` po każdej zmianie w nim na `main` (ok. 1 minuty); można też uruchomić ręcznie w zakładce Actions |
 | Koszt i limity | bez opłat dla publicznego repozytorium; miękki limit ok. 100 GB transferu miesięcznie, strona do 1 GB |
 | Klucz Google Maps | **dopisz `https://dolnyslask-tech.github.io/*` do ograniczeń klucza** (Google Cloud → Dane logowania → klucz → Ograniczenia stron), inaczej mapa i trasy nie zadziałają; tryb demo i pociągi (Transitous) działają bez klucza |
