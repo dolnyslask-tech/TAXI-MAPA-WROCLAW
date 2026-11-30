@@ -1,6 +1,6 @@
 # Róża kierunków: dokumentacja
 
-**Aktualna wersja: 1.6.0** · stan na 2026-11-30
+**Aktualna wersja: 1.7.0** · stan na 2026-11-30
 
 > Ten plik zawsze opisuje **aktualną** wersję narzędzia. Historia zmian jest w `CHANGELOG.md`.
 > Dokumentacja jest prowadzona wyłącznie w plikach .md (od 2026-11-29), od 2026-11-30 w repozytorium Dolnośląskiego Laboratorium Nowych Technologii na GitHubie. Większe pomysły i propozycje z researchem są w `POMYSLY.md`.
@@ -21,7 +21,7 @@ Narzędzie może też obsługiwać osoba z boku, np. dyspozytor: miejsce pomiaru
 - **Bez sztucznej inteligencji:** żaden element codziennego działania nie używa modelu AI ani Claude. Wszystkie obliczenia (kierunki, przycinanie tras, wybór najlepszych, strefy popytu, koszty) wykonuje kod w telefonie.
 - **Administrator** (właściciel) zarządza kluczami, limitami, kosztami i w przyszłości kontami użytkowników.
 - **Claude** służy wyłącznie do rozwoju: nowe wersje, poprawki, dokumentacja.
-- **Jawność kosztów:** każdy koszt i każdy limit jest opisany w Ustawieniach, w Zestawieniu kosztów (sekcja 8).
+- **Jawność kosztów:** każdy koszt i każdy limit jest opisany w panelu „Koszty i zużycie” (sekcja 8).
 
 ## 2. Co widzi użytkownik
 
@@ -39,7 +39,7 @@ Narzędzie może też obsługiwać osoba z boku, np. dyspozytor: miejsce pomiaru
 | Mapa | miejsce pomiaru (mała biała kropka), 8 tras w swoich kolorach z numerami na końcu, subtelne nazwy osiedli w miejscach, których dotyczą (pod trasami) |
 | Warstwy mapy (pod mapą) | przełączniki: **Korki na ulicach** (kolory ruchu na wszystkich ulicach, odświeżane przez Google), **Strefy popytu** (4 strefy, im wyższy popyt w tej godzinie, tym mniej przezroczysty róż; domyślnie włączone), **Komunikacja miejska** (linie tramwajowe i autobusowe oraz przystanki MPK, bez pojazdów na żywo), **Trasy rowerowe** (drogi i pasy rowerowe), **Widok satelitarny** (zdjęcia z nazwami ulic), **Pociągi i rogatki Awicenny (na żywo)** (pociągi na mapie, znak przejazdu i panel z prognozą zamknięć; domyślnie wyłączone, sekcja 6 „Pociągi i rogatki”). Wybory są zapamiętane; warstwy Google są w cenie jednego wczytania mapy, pociągi pochodzą z bezpłatnego Transitous |
 | Plakietka „✕ rogatki” na kafelku (u góry) | gdy warstwa pociągów jest włączona, a trasa kafelka przechodzi przez przejazd: czerwona „✕ rogatki +3′” = przy dojeździe przejazd prawdopodobnie zamknięty (możliwe czekanie ok. 3 min), żółta „✕ rogatki?” = możliwe zamknięcie, szara „✕ przejazd” = przejazd na trasie bez pociągów w prognozie; czasu i kolejności kafelków nie zmienia |
-| Ustawienia | klucz API, suwak odległości 1–100 km, kolor kafelków (wg korków albo wg prędkości), odświeżanie, pokazywanie ulic i adresu pomiaru, czcionka aplikacji, adres harmonogramu popytu, przycisk „Zapisz” z potwierdzeniem, panel **Zestawienie kosztów** (sekcja 8), numer wersji |
+| Panele pod mapą (od 1.7.0) | 4 osobne, zwijane panele; otwarcie jednego zamyka pozostałe. W nagłówku każdego krótki stan. **⚙ Ustawienia**: suwak odległości 1–100 km, kolor kafelków, odświeżanie, ulice i adres pomiaru, czcionka, „Zapisz”, „Pokaż demo”, numer wersji. **🔑 Klucze API**: klucz Google Maps (pokaż / ukryj, „Zapisz klucz”), końcówka klucza w nagłówku, link do kluczy w Google Cloud. **💰 Koszty i zużycie**: zestawienie kosztów (sekcja 8), w nagłówku kwota miesiąca i % puli tras. **📈 Dane popytu**: obecne dane i ich data, wgrywanie pliku z tabelą (CSV), pobranie nowego `popyt.json`, zdjęcia (odczyt przez AI wkrótce), inny adres harmonogramu |
 | Komunikat pod przyciskiem | ostrzeżenie, gdy zużycie w miesiącu przekroczy 80% darmowej puli, i informacja o koszcie, gdy pula się skończy |
 
 **Numeracja kierunków** (zgodnie z ruchem wskazówek zegara od północy):
@@ -64,6 +64,7 @@ Narzędzie może też obsługiwać osoba z boku, np. dyspozytor: miejsce pomiaru
 4. Wynik jest aktualny przez około 5–10 minut albo do momentu, gdy odjedziesz ponad kilometr. Godzina w środku róży mówi, jak świeży jest wynik.
 5. **Szczegóły kierunku:** stuknij kafelek, a potem „Szczegółowe trasy”. Pod różą pojawią się 3 warianty: główny kierunek oraz punkty w połowie drogi do sąsiednich kierunków róży (obrót o 22,5° w lewo i w prawo), a na mapie ich trasy. Pozostałe trasy zostaną przygaszone. Ponowne stuknięcie kafelka albo „Zamknij” chowa szczegóły. Szczegóły są zapamiętane: ponowne otwarcie kafelka pokazuje je bez nowych zapytań, aż do następnego „Sprawdź teraz”.
 6. **Inne miejsce pomiaru:** stuknij środek róży. Wpisz adres i naciśnij „Szukaj” albo wybierz „Wskaż punkt na mapie” i stuknij miejsce na mapie. Aplikacja od razu policzy trasy z tego miejsca. Wybór obowiązuje do zamknięcia aplikacji, a „Moja lokalizacja (GPS)” przywraca GPS.
+7. **Nowe dane popytu:** otwórz panel „Dane popytu”, wybierz plik CSV z tabelą (z Excela: „Zapisz jako” → CSV). Aplikacja sprawdzi strefy, dni, godziny i wartości 1–4. „Użyj na tym telefonie” działa od razu na tym telefonie. „Pobierz popyt.json” daje plik do podmiany w folderze `strona`; po wgraniu na Netlify nowe dane zobaczą wszyscy.
 
 Zasada bezpieczeństwa: podczas jazdy nie bierz telefonu do ręki. Naciskaj przycisk tylko na postoju.
 
@@ -87,8 +88,9 @@ Aplikacja nie ma własnego serwera ani bazy danych. Cała logika działa w przeg
 
 | Składnik | Rola | Gdzie |
 | --- | --- | --- |
-| `index.html` | cała aplikacja (HTML, CSS, JavaScript w jednym pliku) | Netlify + kopia na komputerze |
-| Netlify | hosting strony pod adresem https | adres aplikacji (podaje administrator) |
+| `index.html` | cała aplikacja (HTML, CSS, JavaScript w jednym pliku) | repozytorium, hosting |
+| GitHub Pages (od 1.7.0) | hosting z repozytorium: po każdym scaleniu do `main` folder `strona` publikuje się sam | https://dolnyslask-tech.github.io/taxi-mapa-wroclaw/ |
+| Netlify | wcześniejszy hosting administratora, wgrywany ręcznie | adres aplikacji (podaje administrator) |
 | Google Maps Platform | dane: trasy, czasy, korki, adresy, mapa | projekt Google Cloud administratora |
 | Pamięć przeglądarki (localStorage) | ustawienia, klucz API, liczniki zużycia i historia kosztów, tylko na danym urządzeniu (opis niżej) | telefon |
 | Pamięć robocza (zmienne JavaScript) | ostatni pomiar i zapamiętane szczegółowe trasy, do zamknięcia lub odświeżenia aplikacji | telefon |
@@ -141,6 +143,15 @@ Wnioski:
 | Budżet | „Roza limit”, 10 zł miesięcznie, alerty mailowe przy 50%, 80%, 100% (tylko powiadamia, nie blokuje) |
 
 Klucz API nie jest zapisany w tej dokumentacji ani w pliku `index.html`. Przechowuj go w menedżerze haseł.
+
+### GitHub Pages (od 1.7.0)
+
+| Ustawienie | Wartość |
+| --- | --- |
+| Adres | https://dolnyslask-tech.github.io/taxi-mapa-wroclaw/ |
+| Wdrażanie | automatyczne: workflow `.github/workflows/pages.yml` publikuje folder `strona` po każdej zmianie w nim na `main` (ok. 1 minuty); można też uruchomić ręcznie w zakładce Actions |
+| Koszt i limity | bez opłat dla publicznego repozytorium; miękki limit ok. 100 GB transferu miesięcznie, strona do 1 GB |
+| Klucz Google Maps | **dopisz `https://dolnyslask-tech.github.io/*` do ograniczeń klucza** (Google Cloud → Dane logowania → klucz → Ograniczenia stron), inaczej mapa i trasy nie zadziałają; tryb demo i pociągi (Transitous) działają bez klucza |
 
 ### Netlify
 
@@ -205,7 +216,7 @@ W szczegółach kafelka blok „Nawiguj” ma przyciski **Google Maps** (`https:
 7. **Stany:** „prawdopodobnie zamknięty”, „możliwe zamknięcie” (do 5 min) i „brak pociągów pasażerskich w prognozie”. Aplikacja **nigdy nie pisze „otwarty”**, bo pociągów towarowych nie ma w danych.
 8. **Na mapie:** znak przejazdu ✕ (czerwony = prawdopodobnie zamknięty, żółty = możliwe zamknięcie, szary = brak pociągów w prognozie) i pociągi w ruchu. Pod mapą panel: stan przejazdu, kolejne okna, liczba pociągów, czas danych, transfer, źródła i zastrzeżenie.
 9. **Kafelki:** jeśli trasa kafelka przechodzi w odległości do 30 m od przejazdu (`XING_ROUTE_NEAR`), aplikacja liczy czas dojazdu do przejazdu przy wyjeździe teraz (część trasy × czas trasy) i sprawdza, czy przejazd będzie wtedy zamknięty. Plakietka u góry kafelka pokazuje wynik i możliwe czekanie. Czas trasy i kolejność kafelków się nie zmieniają (zasada bez mnożników).
-10. **Pomiary w terenie:** w panelu „Pomiary w terenie” przyciski „Rogatki opadły” i „Rogatki podniesione”. Każde naciśnięcie zapisuje czas (`xingLog`), a aplikacja porównuje go z prognozą zapamiętaną przy pobraniach (`xingPred`, ostatnie 24 h) i pokazuje odsetek zgodnych w ±3 min. „Pobierz CSV” zapisuje plik `pomiary-rogatek.csv`. Kryterium pilotażu: co najmniej 80% zgodnych.
+10. **Pociąg zbliżający się do przejazdu (od 1.7.0):** gdy pociąg jedzie już odcinkiem prowadzącym przez przejazd (jest na mapie przed przejazdem), aplikacja liczy z jego pozycji na mapie odległość po torze do przejazdu i szacowaną godzinę przejazdu. Panel pokazuje „Zbliża się: D6 → Jelenia Góra: 1,8 km od przejazdu, przejazd ok. 16:47 (za 2 min), rogatki ok. 16:44–16:48”. Ten pociąg jest na mapie wyróżniony na żółto, a przy znaku przejazdu widać godziny zamknięcia. Ręcznych pomiarów nie robimy: tryb „Pomiary w terenie” z wersji 1.6.0 usunięto w 1.7.0.
 11. **Koszt:** 0 zł. Transitous jest bezpłatny do użytku niekomercyjnego i „lekkiego”, wymaga widocznego linku do źródeł (jest w panelu). Kosztem jest transfer danych komórkowych: do ok. 15 MB na godzinę przy włączonej warstwie. Zestawienie kosztów liczy pobrania i megabajty.
 12. **Później:** oficjalne API PKP PLK (klucz na wniosek, bezpłatne) może zastąpić Transitous jako pewniejsze źródło (`POMYSLY.md`, punkt 10).
 
@@ -213,7 +224,7 @@ W szczegółach kafelka blok „Nawiguj” ma przyciski **Google Maps** (`https:
 
 1. **Strefy:** plik `strefy.geojson` w folderze `strona`: 4 wielokąty z nazwami Wrocław Centrum, Przedmieścia Zachodnie, Przedmieścia Wschodnie, Przedmieścia Południowe. Przerysowane ze zrzutu mapy stref (30.11.2026) skryptem `popyt2json.py`: piksele obrazu przeliczone na współrzędne GPS według punktów kontrolnych. **Dokładność granic: ok. 1 km**; punkty blisko granicy mogą trafić do sąsiedniej strefy. Kontrola: Rynek, pl. Grunwaldzki, Nadodrze → Centrum; Psie Pole, Sołtysowice, Swojczyce → Wschodnie; Kozanów, Leśnica → Zachodnie; Krzyki, Fabryczna, Biskupin, Jagodno, Brochów → Południowe.
 2. **Harmonogram:** plik `popyt.json` z polami `updated_at` (data aktualizacji), `zrodlo`, `skala` (4) i `strefy` (dla każdej strefy 7 dni × 24 godziny, wartości 1–4). Powstaje skryptem `popyt2json.py` z pliku CSV w układzie `Strefa;Godzina;Pon;Wt;Śr;Czw;Pt;Sob;Nd`. Aktualny: `harmonogram_popytu_gotowy.csv`, dane z 30.11.2026, 14:52.
-3. **Inne źródło (opcjonalnie):** w Ustawieniach można podać inny adres harmonogramu: plik JSON jak `popyt.json` albo CSV (np. z Arkusza Google opublikowanego jako CSV) w układzie powyżej lub `strefa,dzien,h0…h23`.
+3. **Inne źródło (opcjonalnie):** w panelu „Dane popytu” można wgrać plik z tabelą (sekcja 3, punkt 7; plik wgrany na telefonie wygrywa, gdy jest nowszy niż dane aplikacji) albo podać inny adres harmonogramu: plik JSON jak `popyt.json` albo CSV (np. z Arkusza Google opublikowanego jako CSV) w układzie powyżej lub `strefa,dzien,h0…h23`.
 4. **Kto przypisuje strefę:** sam telefon, czyli kod aplikacji w przeglądarce. Nie Google i nie Claude. Algorytm „rzutu promienia”: z punktu docelowego kafelka prowadzi się w myślach linię w prawo i liczy, ile razy przecina granicę strefy. Nieparzysta liczba przecięć oznacza, że punkt leży w strefie. 0 zapytań, 0 zł.
 5. **Godzina:** dzień tygodnia i godzina zawsze w czasie polskim (`Europe/Warsaw`). Co minutę aplikacja sprawdza, czy zmieniła się godzina, i wtedy odświeża paski oraz kolory stref, bez zapytań.
 6. **Pasek na kafelku:** 4 segmenty od dołu; liczba wypełnionych = poziom popytu, kolor: 1 czerwony, 2 pomarańczowy, 3 żółty, 4 zielony. Puste obrysy = punkt poza strefami albo brak danych. Pełna nazwa „Prognozowany popyt”, skala i data danych są w legendzie pod kafelkami.
@@ -256,7 +267,7 @@ Zmiany zapisuje przycisk **Zapisz**, a pod nim pojawia się komunikat „Zapisan
 | `font` | czcionka aplikacji: `system` (systemowa, bez łączenia z Google), `atkinson` (Atkinson Hyperlegible, bardzo czytelna), `inter`, `roboto`; czcionki Google są wczytywane tylko po wybraniu, bez opłat | `system` |
 | `demandUrl` | inny adres harmonogramu popytu (JSON albo CSV); puste = plik `popyt.json` aplikacji | brak |
 | `lyrDemand`, `lyrTransit`, `lyrBike`, `lyrSat`, `lyrTrain` | warstwy mapy: strefy popytu, komunikacja miejska, trasy rowerowe, widok satelitarny, pociągi i rogatki (1/0) | `1`, `0`, `0`, `0`, `0` |
-| `xingLog`, `xingPred` | pomiary rogatek w terenie i prognozy zamknięć z ostatnich 24 h (do porównania) | — |
+| `demandLocal` | harmonogram wgrany w panelu „Dane popytu” (tylko ten telefon), z datą zmiany pliku | — |
 | `demandCache` | ostatni poprawnie pobrany harmonogram, jego data aktualizacji i czas pobrania | — |
 | `usage` | zużycie z bieżącej doby Google: trasy `r`, adresy `g`, wczytania mapy `map`, otwarcia aplikacji `open` | — |
 | `usageMonth` | zużycie w bieżącym miesiącu (`mo`), data początku liczenia (`since`) i przyczyny zużycia (`by`, od 1.5.0) | od pierwszego uruchomienia 1.2.0 |
@@ -294,14 +305,14 @@ Kiedy zaczyna się płacenie przy obecnym limicie:
 - Każde sprawdzenie ponad pulę kosztuje ok. 0,08 USD za trasy (ok. 30 groszy) plus ewentualne adresy ponad ich pulę. Najpierw pokrywa to ewentualne saldo przedpłaty, potem karta podpięta do konta rozliczeniowego.
 - Przykłady: 30 sprawdzeń dziennie przez 22 dni = 5280 tras, czyli ok. 2,80 USD ponad pulę; maksimum przy 400 trasach przez 31 dni = 12 400 tras, czyli ok. 74 USD.
 - Alert budżetu (10 zł) wyśle mail przy pierwszych kosztach.
-- Panel **Zestawienie kosztów** w Ustawieniach pokazuje sumę miesięczną i szacowany koszt (opis niżej). Liczy tylko to urządzenie, więc pełną sumę sprawdzisz w Google Cloud (Interfejsy API i usługi → Routes API → Wskaźniki, a koszty w Płatnościach).
+- Panel **Koszty i zużycie** pokazuje sumę miesięczną i szacowany koszt (opis niżej). Liczy tylko to urządzenie, więc pełną sumę sprawdzisz w Google Cloud (Interfejsy API i usługi → Routes API → Wskaźniki, a koszty w Płatnościach).
 - Aby wrócić do pewnych 0 zł, ustaw w Google Cloud limit tras **160** i adresów **320**.
 
 Każde „Szczegółowe trasy” zużywa 2 trasy (5 szczegółów = 10 tras, czyli o ok. 1 sprawdzenie mniej). Odległość z suwaka nie zmienia liczby zapytań ani ceny. Kwota ponad pulę za jedno sprawdzenie jest podana wyżej (ok. 0,08 USD za trasy); gdyby skończyła się też pula adresów, doszłoby do ok. 0,045 USD.
 
 Ceny i darmowe pule według cennika Google Maps Platform (https://developers.google.com/maps/billing-and-pricing/pricing), sprawdzone 2026-11-30. Mogą się zmienić.
 
-### Zestawienie kosztów w aplikacji (Ustawienia)
+### Zestawienie kosztów w aplikacji (panel „Koszty i zużycie”)
 
 **Kto to liczy:** sama aplikacja na telefonie, zwykłym rachunkiem: liczba zapytań × cena z cennika. Bez żadnego API i bez modelu AI, więc liczenie nic nie kosztuje. Okresy jak w Google: **doba i miesiąc w czasie pacyficznym** (doba zaczyna się ok. 9:00 czasu polskiego, miesiąc 1. dnia ok. 9:00).
 
@@ -313,8 +324,8 @@ Co pokazuje panel (od 1.5.0):
     - 4. Zapis danych: dziś pamięć telefonu; po wdrożeniu kont Firebase (plan Spark): dziennie 50 000 odczytów, 20 000 zapisów, 20 000 usunięć, 1 GiB miejsca, do 50 000 aktywnych użytkowników miesięcznie,
     - 5. Dziennik zużycia kluczy (Apps Script + Arkusz Google, zaplanowany),
     - 6. Licznik Google (Cloud Monitoring, zaplanowany),
-    - 7. Hosting aplikacji (Netlify): zużycia nie da się zmierzyć w aplikacji, więc pozycja opisuje limity i pokazuje szacunek dla tego urządzenia (otwarcia aplikacji × ok. 60 KB),
-    - 8. Prognoza popytu i strefy na mapie (od 1.6.0): 0 zł; pliki `popyt.json` i `strefy.geojson` (ok. 4,5 KB) pobierane z Netlify najwyżej raz na godzinę, wliczone w hosting; strefę i kolory liczy telefon, strefy nie zwiększają liczby wczytań mapy,
+    - 7. Hosting aplikacji (GitHub Pages albo Netlify): zużycia nie da się zmierzyć w aplikacji, więc pozycja opisuje limity i pokazuje szacunek dla tego urządzenia (otwarcia aplikacji × ok. 60 KB),
+    - 8. Prognoza popytu i strefy na mapie (od 1.6.0): 0 zł; pliki `popyt.json` i `strefy.geojson` (ok. 4,5 KB) pobierane z hostingu najwyżej raz na godzinę, wliczone w hosting; strefę i kolory liczy telefon, strefy nie zwiększają liczby wczytań mapy,
     - 9. Pociągi na żywo i rogatki (Transitous, od 1.6.0): 0 zł, bez klucza; licznik pobrań i megabajtów danych komórkowych na tym urządzeniu,
     - 10. Nawigacja z kafelka (od 1.6.0): zwykłe linki do Google Maps i Waze, 0 zł, bez zapytań z klucza Róży,
     - 11. Czcionki (Google Fonts, wybrana czcionka),
@@ -386,19 +397,20 @@ Wynik pojawia się zwykle 2–5 s po naciśnięciu przycisku (szacunek): GPS 1�
 | Kafelek ✕ „brak drogi” | punkt bez dojazdu | zmień odległość w Ustawieniach |
 | Brak nazw ulic | Geocoding wyłączony albo wyczerpany limit | sprawdź usługę i limit „v3 requests per day” |
 | „…mapy nie udało się narysować (…)” | błąd rysowania mapy | przepisz tekst z nawiasu i zgłoś przy aktualizacji |
-| „Uwaga: zużyto …% darmowej puli” | w tym miesiącu zużyto ponad 80% darmowej puli | ogranicz sprawdzenia albo przyjmij niewielki koszt; zajrzyj do Zestawienia kosztów w Ustawieniach |
+| „Uwaga: zużyto …% darmowej puli” | w tym miesiącu zużyto ponad 80% darmowej puli | ogranicz sprawdzenia albo przyjmij niewielki koszt; zajrzyj do panelu „Koszty i zużycie” |
 | „Darmowa pula … wyczerpana” | każde kolejne zapytanie w tym miesiącu jest płatne | sprawdź szacowany koszt w panelu; aby zatrzymać koszty, ustaw w Google Cloud limit tras 160 (sekcja 8) |
 | Liczniki w aplikacji różnią się od Google Cloud | używasz klucza na kilku urządzeniach albo liczniki zaczęły liczyć w trakcie miesiąca | rozstrzygają dane w Google Cloud |
 | Mail z alertem budżetu | pojawił się koszt | sprawdź w Płatnościach, która usługa, i czy limity są zapisane |
 | „Nie znalazłem tego adresu” | Google nie rozpoznał wpisanego adresu | dopisz miasto, np. „Legnicka 50, Wrocław” |
 | Stuknięcie mapy nic nie robi | tryb wskazywania nie jest włączony | stuknij środek róży, potem „Wskaż punkt na mapie” (mapa dostaje niebieską ramkę) |
 | Klucz API „znika” po odświeżeniu | tryb prywatny (incognito) albo wyczyszczone dane przeglądarki; zwykłe odświeżenie klucza nie usuwa | otwórz aplikację w zwykłym trybie, najlepiej z ikony PWA, i wklej klucz ponownie |
-| Brak paska popytu na kafelkach | brak plików `strefy.geojson` lub `popyt.json` na Netlify albo błędny adres w Ustawieniach | wgraj cały folder `strona`; w Ustawieniach zostaw puste pole adresu harmonogramu |
+| Brak paska popytu na kafelkach | brak plików `strefy.geojson` lub `popyt.json` na Netlify albo błędny adres w panelu „Dane popytu” | wgraj cały folder `strona`; w panelu „Dane popytu” zostaw puste pole adresu harmonogramu |
 | „dane popytu z: … (starsze niż 8 dni)” | harmonogram nie był aktualizowany od ponad tygodnia | prześlij nowe zdjęcia lub CSV harmonogramu do aktualizacji |
 | Kafelek ma inny popyt, niż się spodziewasz | punkt docelowy leży blisko granicy stref (granice z dokładnością ok. 1 km) | włącz warstwę „Strefy popytu” i sprawdź, gdzie leży koniec trasy; granice można poprawić w `popyt2json.py` |
 | Na satelicie trasy i strefy słabiej widać | zdjęcia są jasne i kolorowe | wyłącz „Widok satelitarny”, gdy nie jest potrzebny |
 | „Transitous nie odpowiada” w panelu pociągów | przerwa w bezpłatnej usłudze albo brak internetu | poczekaj; aplikacja spróbuje ponownie za 2 min, reszta działa |
-| Rogatki były zamknięte, a aplikacja nic nie pokazała | pociąg towarowy albo manewry (brak w danych) lub opóźnienie nieznane w chwili pobrania | to ograniczenie szacunku; zapisz zdarzenie w „Pomiarach w terenie” |
+| Rogatki były zamknięte, a aplikacja nic nie pokazała | pociąg towarowy albo manewry (brak w danych) lub opóźnienie nieznane w chwili pobrania | to ograniczenie szacunku: aplikacja widzi tylko pociągi pasażerskie |
+| „Błędy: …” po wgraniu pliku popytu | inna nazwa strefy, brak godzin albo wartość spoza 1–4 | popraw tabelę (nazwy stref jak na mapie, 24 godziny × 7 dni) i wgraj ponownie |
 | Plakietki „✕ rogatki” nie ma na kafelku | warstwa pociągów wyłączona albo trasa nie przechodzi przez przejazd | włącz „Pociągi i rogatki Awicenny” |
 | Pasek popytu pusty (same obrysy) | punkt docelowy poza strefami albo brak wartości dla tej godziny | rozszerz strefy albo uzupełnij harmonogram (wartości 1–3) |
 | Zmiany w harmonogramie nie widać | aplikacja pobiera harmonogram najwyżej raz na godzinę | poczekaj albo zamknij i otwórz aplikację po godzinie |
@@ -466,7 +478,7 @@ Każda zmiana przechodzi przez te kroki:
 5. **DOKUMENTACJA.md:** aktualizacja wszystkich sekcji, których dotyczy zmiana, oraz numeru wersji i daty w nagłówku.
 6. **POMYSLY.md:** aktualizacja, jeśli zmiana dotyczy pomysłu (np. wdrożenie albo nowa decyzja).
 7. **Pull request:** opis zmiany według szablonu, recenzja i scalenie do `main`. Po scaleniu branch można usunąć.
-8. **Wdrożenie:** z aktualnego `main` wgraj folder `strona` na hosting. Wydaną wersję oznacz tagiem (release), np. `v1.6.0`.
+8. **Wdrożenie:** po scaleniu do `main` GitHub Pages publikuje folder `strona` sam (sekcja 5). Na Netlify wgrywa się go ręcznie, jeśli jest używany. Wydaną wersję oznacz tagiem (release), np. `v1.7.0`.
 9. **Test:** na telefonie zamknij i otwórz aplikację, w Ustawieniach sprawdź numer wersji i naciśnij „Sprawdź teraz”.
 
 Przy zleceniu zmiany Claude'owi napisz: „Aktualizacja Róży kierunków: [opis]. Pracuj na nowym branchu, zaktualizuj kod, wersję, CHANGELOG i dokumentację, potem otwórz pull request”.
@@ -557,7 +569,7 @@ Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.5.0)
 | Wgrywanie na Netlify tylko po zakończeniu pakietu zmian | każde wgranie to 15 z 300 darmowych kredytów miesięcznie |
 | Doba i miesiąc liczników w czasie pacyficznym | tak liczy Google: limity dzienne i darmowe pule; liczniki zgadzają się z konsolą |
 
-## 17. Stan testów (wersja 1.6.0)
+## 17. Stan testów (wersja 1.7.0)
 
 Test wersji 1.1.1 na wdrożonej stronie (2026-11-28, ok. 22:00, przeglądarka w aplikacji Claude na komputerze, widok telefonu 375×812, prawdziwy klucz):
 
@@ -648,6 +660,18 @@ Symulowana przeglądarka z podstawionym Google i Chrome bez prawdziwych zapytań
 | Zestawienie: 9 pozycji, końcówka klucza, chmurka przy każdej pozycji, opis działania aplikacji | OK |
 | Czcionka: podgląd wczytuje tylko wybraną, zapis przyciskiem | OK |
 
+### Test wersji 1.7.0 przed wdrożeniem (2026-11-30)
+
+Symulowana przeglądarka z podstawionym Google i Transitous oraz Chrome (zrzuty ekranu); wszystkie wcześniejsze testy powtórzone: OK.
+
+| Obszar | Wynik |
+| --- | --- |
+| Zbliżający się pociąg: odległość po torze i godzina przejazdu w panelu, wyróżnienie na mapie, godziny zamknięcia przy znaku przejazdu; awaria Transitous nie psuje aplikacji; wyłączenie zatrzymuje pobieranie | OK |
+| Panele: 4 osobne (Ustawienia, Klucze API, Koszty i zużycie, Dane popytu), akordeon, stan w nagłówkach | OK |
+| Dane popytu: plik CSV sprawdzony i użyty (data z pliku w czasie polskim), błędny plik odrzucony | OK |
+| Ręczne pomiary rogatek usunięte (brak przycisków i zapisu) | OK |
+| Hosting w zestawieniu kosztów: GitHub Pages albo Netlify | OK |
+
 ### Test wersji 1.6.0 przed wdrożeniem (2026-11-30)
 
 Symulowana przeglądarka z podstawionym Google i Chrome (zrzuty ekranu), bez prawdziwych zapytań; wszystkie wcześniejsze testy powtórzone: OK.
@@ -665,15 +689,16 @@ Symulowana przeglądarka z podstawionym Google i Chrome (zrzuty ekranu), bez pra
 | Pociągi: warstwa domyślnie wyłączona (0 pobrań); włączenie = jedno pobranie Transitous dla Wrocławia; tramwaje i autokary odrzucone | OK |
 | Rogatki: okna zamknięcia, stan „prawdopodobnie zamknięty”, plakietki na kafelkach przez przejazd, pociągi i znak na mapie | OK |
 | Pomiary w terenie: zapis, porównanie z prognozą, podsumowanie; awaria Transitous nie psuje aplikacji; wyłączenie zatrzymuje pobieranie | OK |
-| Prawdziwe dane Transitous (30.11.2026, z adresu aplikacji na Netlify): CORS działa, 96% kursów z danymi na żywo, prognoza zamknięć Awicenny zgodna z rozkładem D6, D60 i KD | OK |
+| Prawdziwe dane Transitous (30.11.2026, z adresu aplikacji na Netlify; tak samo działa na github.io): CORS działa, 96% kursów z danymi na żywo, prognoza zamknięć Awicenny zgodna z rozkładem D6, D60 i KD | OK |
 | Błąd dodatkowej warstwy nie przerywa rysowania mapy | OK |
 | Manifest „Róża Taxi”, ikona TAXI czytelna w rozmiarze 48 px | OK |
 
-### Lista kontrolna po wdrożeniu (wersje 1.2.0–1.6.0 wgrywane razem)
+### Lista kontrolna po wdrożeniu (wersje 1.2.0–1.7.0)
 
 Na telefonie, z internetem:
 
-- [ ] W Ustawieniach widać „Wersja 1.6.0”.
+- [ ] W Ustawieniach widać „Wersja 1.7.0”.
+- [ ] Na GitHub Pages: klucz Google Maps działa (adres `https://dolnyslask-tech.github.io/*` dopisany do ograniczeń klucza).
 - [ ] Instalacja PWA: „Zainstaluj aplikację” (Android) albo „Do ekranu początk.” (iPhone); ikona róży z napisem TAXI i nazwa „Róża Taxi”, aplikacja otwiera się na pełnym ekranie.
 - [ ] Zestawienie kosztów: „liczone od 28.11”, 9 pozycji, chmurki rozwijają się dotykiem, koszt 0,00 USD.
 - [ ] Po „Sprawdź teraz” trasy rosną o 8, a w „Na co” pojawia się „Sprawdź teraz 8”.
@@ -686,7 +711,7 @@ Na telefonie, z internetem:
 - [ ] Komunikacja miejska, trasy rowerowe i widok satelitarny: włączanie i wyłączanie.
 - [ ] „Nawiguj” w szczegółach kafelka: Google Maps i Waze otwierają nawigację do właściwego punktu; na Androidzie sprawdzić, czy „Inna aplikacja” proponuje Yanosika.
 - [ ] Pociągi i rogatki: włączyć warstwę, sprawdzić pociągi na mapie, znak przejazdu i panel; przy pomiarze w okolicy ul. Awicenny plakietki na kafelkach.
-- [ ] Pomiary w terenie przy przejeździe (2–3 popołudnia): przyciski „Rogatki opadły / podniesione”, na końcu „Pobierz CSV”.
+- [ ] Panele: otwieranie i zamykanie, klucz w „Klucze API” (po zapisaniu nie znika po odświeżeniu), koszty w „Koszty i zużycie”, wgranie testowego pliku CSV w „Dane popytu”.
 - [ ] Test w trasie przy prawdziwych kursach.
 
 ## 18. Kontynuacja pracy w nowej rozmowie
@@ -694,7 +719,7 @@ Na telefonie, z internetem:
 Na początku nowej rozmowy z Claude:
 
 1. Podepnij repozytorium projektu (albo dołącz `dokumentacja/DOKUMENTACJA.md`, `CHANGELOG.md`, w razie potrzeby `POMYSLY.md` i `strona/index.html`).
-2. Napisz: „Kontynuujemy projekt Róża kierunków, wersja 1.6.0. Chcę: [opis zmiany]. Pracuj na nowym branchu, zaktualizuj kod, wersję, CHANGELOG i dokumentację, potem otwórz pull request.”
+2. Napisz: „Kontynuujemy projekt Róża kierunków, wersja 1.7.0. Chcę: [opis zmiany]. Pracuj na nowym branchu, zaktualizuj kod, wersję, CHANGELOG i dokumentację, potem otwórz pull request.”
 3. Po scaleniu wgraj folder `strona` na hosting i sprawdź numer wersji w Ustawieniach.
 
 Pierwsze wdrożenie (Google Cloud, hosting, telefon) opisują sekcje 5, 8 i 13 tej dokumentacji.
