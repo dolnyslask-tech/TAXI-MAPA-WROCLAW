@@ -62,4 +62,4 @@ strona/index.html          link do Mapy Dijkstry pod legendą
 
 ## Wersja
 
-Numer wersji i wpis w `CHANGELOG.md` dopisujemy przy scaleniu do `main`. Na branchu `wersja/1.7.0` trwają prace nad 1.7.0, więc ta funkcja wejdzie jako kolejny numer (np. 1.8.0), żeby nie było konfliktu w `APP_VERSION`, `sw.js` i historii zmian.
+Numer wersji (`APP_VERSION`, pamięć w `sw.js`) i wpis w `CHANGELOG.md` dopisujemy przy scaleniu do `main`, jako kolejny numer po wersji, która będzie wtedy w `main` (dziś 1.7.0, więc np. 1.8.0). Dzięki temu równoległe poprawki nie wchodzą sobie w drogę.
