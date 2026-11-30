@@ -26,6 +26,7 @@ Projekt w repozytorium Dolnośląskiego Laboratorium Nowych Technologii.
 - **Pociągi i rogatki (pilotaż):** pociągi na żywo z Transitous i prognoza zamknięć przejazdu na ul. Ibn Siny Awicenny, z ostrzeżeniem na kafelkach i trybem pomiarów w terenie.
 - **Instalacja jak aplikacja (PWA)** na Androidzie i iPhonie, bez sklepu.
 - **Tryb demo** do pokazów i testów bez klucza.
+- **Mapa Dijkstry (prototyp):** ciemna mapa Wrocławia, dwa adresy lub punkty i animacja algorytmu Dijkstry na ulicach z OpenStreetMap, bez klucza i bez kosztów. Opis: [`dokumentacja/MAPA-DIJKSTRY.md`](dokumentacja/MAPA-DIJKSTRY.md).
 
 ## Jak to działa
 

@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1417">
+<title>Mapa Dijkstry · Róża kierunków</title>
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="stylesheet" href="lib/leaflet/leaflet.css">
+<style>
+/* Mapa Dijkstry: osobna strona aplikacji. Ciemna mapa Wrocławia, dwa punkty, algorytm Dijkstry
+   na sieci ulic z OpenStreetMap i animacja: niebieskie ulice sprawdzane przez algorytm, zielona trasa.
+   Bez klucza API i bez kosztów. Opis: dokumentacja/MAPA-DIJKSTRY.md */
+:root{
+  --bg:#0f1417; --panel:#182025; --line:#26323a; --text:#eef3f5; --muted:#8fa1ab; --accent:#4fb3d9;
+  --blue:#2b8cff; --green:#39ff6a; --red:#ff3b3b; --bad:#d64541;
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);font-family:var(--font);font-variant-numeric:tabular-nums}
+#map{position:fixed;inset:0;background:#0b0f12}
+.leaflet-container{background:#0b0f12;font-family:var(--font)}
+.fx{position:absolute;left:0;top:0;pointer-events:none;z-index:450}
+.fx.hide{opacity:0}
+.leaflet-control-attribution{background:rgba(15,20,23,.75)!important;color:var(--muted)!important;font-size:10px}
+.leaflet-control-attribution a{color:var(--accent)!important}
+.leaflet-bar a{background:var(--panel)!important;color:var(--text)!important;border-color:var(--line)!important}
+
+.panel{position:fixed;z-index:1000;top:max(10px,env(safe-area-inset-top));left:max(10px,env(safe-area-inset-left));
+  width:min(360px,calc(100vw - 20px));max-height:calc(100vh - 20px);overflow:auto;
+  background:rgba(24,32,37,.94);border:1px solid var(--line);border-radius:14px;padding:10px 12px;
+  box-shadow:0 8px 30px rgba(0,0,0,.45);backdrop-filter:blur(6px)}
+.panel header{display:flex;align-items:center;gap:8px}
+.panel h1{font-size:17px;margin:0;font-weight:700;flex:1}
+.panel h1 small{display:block;font-size:11px;font-weight:500;color:var(--muted)}
+.back,.fold{display:inline-flex;align-items:center;justify-content:center;min-width:34px;height:34px;border-radius:9px;
+  border:1px solid var(--line);background:#11181c;color:var(--text);text-decoration:none;font-size:16px;cursor:pointer;padding:0}
+.panel.folded .form,.panel.folded details.how{display:none}
+.panel.folded .body{margin-top:8px}
+.panel.folded .fold{transform:rotate(180deg)}
+.body,.form{display:flex;flex-direction:column;gap:8px}
+.body{margin-top:10px}
+.pt{display:flex;align-items:center;gap:6px}
+.dot{flex:none;width:14px;height:14px;border-radius:50%}
+.dot.a{background:var(--green);box-shadow:0 0 8px var(--green)}
+.dot.b{background:var(--red);box-shadow:0 0 8px var(--red)}
+input[type=text],select{flex:1;min-width:0;height:40px;border-radius:10px;border:1px solid var(--line);background:#0f1417;color:var(--text);
+  padding:0 10px;font:inherit;font-size:15px}
+input[type=text]:focus,select:focus{outline:2px solid var(--accent);outline-offset:0}
+.pick{flex:none;width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:#11181c;color:var(--text);font-size:18px;cursor:pointer}
+.pick.on{border-color:var(--accent);color:var(--accent)}
+.hint{font-size:12px;color:var(--muted);line-height:1.35}
+.row{display:flex;gap:8px;align-items:flex-end}
+.row label{flex:1;display:flex;flex-direction:column;gap:3px;font-size:12px;color:var(--muted)}
+input[type=range]{width:100%;accent-color:var(--accent);height:40px;margin:0}
+button{font:inherit}
+.btns button{height:44px;border-radius:10px;border:1px solid var(--line);background:#11181c;color:var(--text);font-size:15px;font-weight:600;cursor:pointer;padding:0 12px}
+.btns .go{flex:1;background:var(--blue);border-color:var(--blue);color:#fff}
+.btns .go:disabled{opacity:.55;cursor:wait}
+.msg{font-size:13px;min-height:0}
+.msg:empty{display:none}
+.msg.err{color:#ff8a80}
+.stats{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.stats:empty{display:none}
+.stat{background:#11181c;border-radius:10px;padding:7px 9px}
+.stat b{display:block;font-size:18px}
+.stat span{font-size:11px;color:var(--muted)}
+.stats .note{grid-column:1/-1;font-size:11px;color:var(--muted)}
+details.how{border-top:1px solid var(--line);padding-top:8px;font-size:12px;color:#b7c4cb}
+details.how summary{cursor:pointer;color:var(--accent);font-size:13px}
+details.how ol{padding-left:18px;margin:8px 0;display:flex;flex-direction:column;gap:5px}
+details.how p{margin:6px 0 0}
+.legend{position:fixed;z-index:1000;left:max(10px,env(safe-area-inset-left));bottom:max(22px,env(safe-area-inset-bottom));
+  display:flex;gap:10px;flex-wrap:wrap;font-size:11px;color:var(--muted);background:rgba(15,20,23,.8);border-radius:9px;padding:5px 9px}
+.legend i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:4px}
+@media (max-width:640px){
+  .panel{width:calc(100vw - 20px)}
+  .panel h1{font-size:16px}
+}
+</style>
+</head>
+<body>
+<div id="map" aria-label="Mapa Wrocławia"></div>
+
+<div class="panel" id="panel">
+  <header>
+    <a class="back" href="index.html" title="Wróć do Róży kierunków" aria-label="Wróć do Róży kierunków">←</a>
+    <h1>Mapa Dijkstry<small>jak algorytm szuka trasy po Wrocławiu</small></h1>
+    <button class="fold" id="fold" aria-label="Zwiń lub rozwiń panel" aria-expanded="true">▴</button>
+  </header>
+  <div class="body">
+    <div class="form">
+    <div class="pt"><span class="dot a" aria-hidden="true"></span>
+      <input id="inA" type="text" placeholder="Start, np. Rynek 1" autocomplete="off" aria-label="Punkt startowy">
+      <button class="pick" data-p="A" title="Wskaż start na mapie" aria-label="Wskaż start na mapie">⌖</button></div>
+    <div class="pt"><span class="dot b" aria-hidden="true"></span>
+      <input id="inB" type="text" placeholder="Cel, np. Dworzec Główny" autocomplete="off" aria-label="Punkt docelowy">
+      <button class="pick" data-p="B" title="Wskaż cel na mapie" aria-label="Wskaż cel na mapie">⌖</button></div>
+    <div class="hint">Wpisz dwa adresy we Wrocławiu albo dotknij mapy: pierwsze dotknięcie to start, drugie cel.</div>
+    <div class="row">
+      <label for="mode">Szukaj
+        <select id="mode"><option value="time">najszybszej trasy</option><option value="dist">najkrótszej trasy</option></select>
+      </label>
+      <label for="speed">Tempo animacji
+        <input id="speed" type="range" min="1" max="5" step="1" value="3">
+      </label>
+    </div>
+    <div class="row btns">
+      <button id="run" class="go">Uruchom Dijkstrę</button>
+      <button id="swap" title="Zamień start i cel" aria-label="Zamień start i cel">⇅</button>
+      <button id="clear">Wyczyść</button>
+    </div>
+    </div>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <div class="stats" id="stats"></div>
+    <details class="how">
+      <summary>Jak to działa</summary>
+      <ol>
+        <li>Ulice Wrocławia z OpenStreetMap zamieniamy na <b>graf</b>: skrzyżowania i załamania ulic to wierzchołki, odcinki ulic to krawędzie. Każda krawędź ma wagę: długość w metrach albo czas przejazdu przy dozwolonej prędkości. Ulice jednokierunkowe działają tylko w jedną stronę.</li>
+        <li><b>Dijkstra</b> startuje z zielonego punktu i zawsze bierze najbliższy jeszcze niesprawdzony wierzchołek. Niebieskie linie pokazują kolejność sprawdzania: rozchodzą się od startu jak fala.</li>
+        <li>Gdy fala dotrze do czerwonego punktu, algorytm cofa się po zapamiętanych poprzednikach. Tak powstaje <b>zielona trasa</b>, najkrótsza albo najszybsza w tym grafie.</li>
+      </ol>
+      <p>Czas to szacunek z ograniczeń prędkości, bez korków i świateł. Prawdziwe czasy z korkami liczy Róża kierunków przez Google.</p>
+      <p>Dane: OpenStreetMap (Overpass API), adresy: Nominatim, mapa: CARTO. Bez klucza i bez opłat. Obliczenia wykonuje telefon.</p>
+    </details>
+  </div>
+</div>
+
+<div class="legend" aria-hidden="true"><span><i style="background:var(--blue)"></i>sprawdzone ulice</span><span><i style="background:var(--green)"></i>znaleziona trasa</span></div>
+
+<script src="lib/leaflet/leaflet.js"></script>
+<script>
+"use strict";
+/* ---------- Ustawienia ---------- */
+const WRO=[51.1079,17.0385];                       // środek mapy na starcie (Rynek)
+const VIEWBOX="16.70,51.25,17.30,50.97";           // obszar wyszukiwania adresów: zachód,północ,wschód,południe
+const NOMINATIM="https://nominatim.openstreetmap.org/search";
+const OVERPASS=["https://overpass-api.de/api/interpreter","https://overpass.kumi.systems/api/interpreter","https://maps.mail.ru/osm/tools/overpass/api/interpreter"];
+const HIGHWAYS="motorway|motorway_link|trunk|trunk_link|primary|primary_link|secondary|secondary_link|tertiary|tertiary_link|unclassified|residential|living_street|road";
+/* Prędkość (km/h), gdy ulica nie ma znaku maxspeed w OpenStreetMap. */
+const SPEED={motorway:120,motorway_link:60,trunk:90,trunk_link:50,primary:50,primary_link:40,secondary:50,secondary_link:40,
+  tertiary:40,tertiary_link:30,unclassified:40,residential:30,living_street:20,road:30};
+const MAX_KM=30;                                   // maks. odległość start–cel w linii prostej
+const ANIM_SECONDS=[0,12,7,4,2.5,1.2];             // czas fali dla tempa 1–5
+const REDUCED=matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+const $=id=>document.getElementById(id);
+const fmt=(n,d=0)=>n.toLocaleString("pl-PL",{minimumFractionDigits:d,maximumFractionDigits:d});
+
+/* ---------- Mapa ---------- */
+const map=L.map("map",{zoomControl:false,attributionControl:true}).setView(WRO,13);
+L.control.zoom({position:"bottomright"}).addTo(map);
+L.tileLayer("https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png",{
+  subdomains:"abcd",maxZoom:19,
+  attribution:'&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> &copy; <a href="https://carto.com/attributions">CARTO</a>'
+}).addTo(map);
+
+/* Dwie warstwy rysunku nad mapą: dolna (fala Dijkstry, rysowana przyrostowo) i górna (trasa i punkty). */
+function makeCanvas(){ const c=document.createElement("canvas"); c.className="fx"; map.getContainer().appendChild(c); return c; }
+const cvE=makeCanvas(), cvT=makeCanvas(); cvT.style.zIndex=451;
+const ctxE=cvE.getContext("2d"), ctxT=cvT.getContext("2d");
+function sizeCanvas(){
+  const s=map.getSize(), dpr=window.devicePixelRatio||1;
+  for(const [c,x] of [[cvE,ctxE],[cvT,ctxT]]){
+    c.width=Math.round(s.x*dpr); c.height=Math.round(s.y*dpr); c.style.width=s.x+"px"; c.style.height=s.y+"px";
+    x.setTransform(dpr,0,0,dpr,0,0); x.lineCap="round"; x.lineJoin="round";
+  }
+}
+
+/* Rzut Mercatora jak w Leaflet (zoom 0, kafel 256 px). Wierzchołki liczymy raz, a przy przesuwaniu mapy tylko skalujemy i przesuwamy. */
+function merc(lat,lng){ const s=Math.sin(lat*Math.PI/180); return [256*(lng+180)/360, 256*(0.5-Math.log((1+s)/(1-s))/(4*Math.PI))]; }
+const T={k:1,tx:0,ty:0};
+function calcT(){
+  const z=map.getZoom(), o=map.getPixelOrigin(), l0=map.containerPointToLayerPoint([0,0]);
+  T.k=Math.pow(2,z); T.tx=-(o.x+l0.x); T.ty=-(o.y+l0.y);
+}
+function lw(){ return Math.max(1,Math.min(4,(map.getZoom()-10)*0.55)); }
+
+/* ---------- Stan ---------- */
+const pts={A:null,B:null};        // {lat,lng,label}
+let G=null;                       // graf ulic
+let R=null;                       // wynik Dijkstry + stan animacji
+let raf=0, picking=null, busy=false, lastNominatim=0;
+
+/* ---------- Rysowanie ---------- */
+function drawExplored(i0,i1){
+  if(!R||i1<=i0) return;
+  const {k,tx,ty}=T, px=G.px, py=G.py, par=R.parent, ord=R.order;
+  ctxE.beginPath();
+  for(let i=i0;i<i1;i++){ const v=ord[i], p=par[v]; if(p<0) continue;
+    ctxE.moveTo(px[p]*k+tx,py[p]*k+ty); ctxE.lineTo(px[v]*k+tx,py[v]*k+ty); }
+  const w=lw();
+  ctxE.strokeStyle="rgba(43,140,255,.22)"; ctxE.lineWidth=w*3.2; ctxE.stroke();
+  ctxE.strokeStyle="#2b8cff"; ctxE.lineWidth=w; ctxE.stroke();
+}
+function dot(lat,lng,color,inner){
+  const [x,y]=merc(lat,lng), X=x*T.k+T.tx, Y=y*T.k+T.ty, r=Math.max(6,lw()*2.6);
+  ctxT.save(); ctxT.shadowColor=color; ctxT.shadowBlur=14;
+  ctxT.beginPath(); ctxT.arc(X,Y,r,0,Math.PI*2); ctxT.fillStyle=color; ctxT.fill(); ctxT.restore();
+  ctxT.beginPath(); ctxT.arc(X,Y,r*0.42,0,Math.PI*2); ctxT.fillStyle=inner; ctxT.fill();
+}
+function drawTop(){
+  ctxT.clearRect(0,0,cvT.width,cvT.height);
+  if(R&&R.path&&R.pathFrac>0){
+    const P=R.path, n=Math.max(2,Math.floor(R.pathFrac*(P.length-1))+1), {k,tx,ty}=T;
+    ctxT.beginPath(); ctxT.moveTo(G.px[P[0]]*k+tx,G.py[P[0]]*k+ty);
+    for(let i=1;i<n;i++) ctxT.lineTo(G.px[P[i]]*k+tx,G.py[P[i]]*k+ty);
+    const w=lw();
+    ctxT.strokeStyle="rgba(57,255,106,.25)"; ctxT.lineWidth=w*5.5; ctxT.stroke();
+    ctxT.strokeStyle="#39ff6a"; ctxT.lineWidth=w*2.2; ctxT.stroke();
+  }
+  /* Po obliczeniu kropki stoją na najbliższym punkcie ulicy, żeby trasa zaczynała się dokładnie w nich. */
+  const a=R?{lat:G.lat[R.src],lng:G.lon[R.src]}:pts.A, b=R?{lat:G.lat[R.dst],lng:G.lon[R.dst]}:pts.B;
+  if(a) dot(a.lat,a.lng,"#39ff6a","#0b3d1a");
+  if(b) dot(b.lat,b.lng,"#ff3b3b","#4a0b0b");
+}
+function redrawAll(){
+  calcT();
+  ctxE.clearRect(0,0,cvE.width,cvE.height);
+  if(R) drawExplored(0,R.shown);
+  drawTop();
+}
+map.on("zoomstart",()=>{cvE.classList.add("hide");cvT.classList.add("hide");});
+map.on("zoomend",()=>{redrawAll();cvE.classList.remove("hide");cvT.classList.remove("hide");});
+map.on("move",redrawAll);
+map.on("resize",()=>{sizeCanvas();redrawAll();});
+sizeCanvas(); redrawAll();
+
+/* ---------- Animacja ---------- */
+function stopAnim(){ if(raf) cancelAnimationFrame(raf); raf=0; }
+function animate(){
+  stopAnim();
+  const total=R.order.length, secs=REDUCED?0:ANIM_SECONDS[+$("speed").value||3];
+  R.shown=0; R.pathFrac=0; redrawAll();
+  if(!secs){ R.shown=total; R.pathFrac=1; redrawAll(); return; }
+  const perSec=total/secs, pathSecs=Math.max(0.6,secs*0.22);
+  let last=performance.now(), acc=0;
+  const step=now=>{
+    const dt=Math.min(0.1,(now-last)/1000); last=now;
+    if(R.shown<total){
+      acc+=perSec*dt; const add=Math.max(1,Math.floor(acc)); acc-=add;
+      const a=R.shown, b=Math.min(total,a+add); calcT(); drawExplored(a,b); R.shown=b;
+    }else if(R.path&&R.pathFrac<1){
+      R.pathFrac=Math.min(1,R.pathFrac+dt/pathSecs); calcT(); drawTop();
+    }else{ raf=0; return; }
+    raf=requestAnimationFrame(step);
+  };
+  raf=requestAnimationFrame(step);
+}
+
+/* ---------- Graf ulic z OpenStreetMap ---------- */
+function hav(la1,lo1,la2,lo2){
+  const r=Math.PI/180, dLa=(la2-la1)*r, dLo=(lo2-lo1)*r;
+  const h=Math.sin(dLa/2)**2+Math.cos(la1*r)*Math.cos(la2*r)*Math.sin(dLo/2)**2;
+  return 12742000*Math.asin(Math.min(1,Math.sqrt(h)));
+}
+function oneway(t){
+  const o=t.oneway;
+  if(o==="-1"||o==="reverse") return -1;
+  if(o==="yes"||o==="true"||o==="1") return 1;
+  if(o==="no"||o==="false"||o==="0") return 0;
+  if(t.junction==="roundabout"||t.junction==="circular"||t.highway==="motorway") return 1;
+  return 0;
+}
+function speedOf(t){
+  const m=t.maxspeed;
+  if(m){ const v=parseFloat(m); if(v>0) return /mph/.test(m)?v*1.609:v;
+    if(/urban/.test(m)) return 50; if(/rural/.test(m)) return 90; if(/living|walk/.test(m)) return 20; }
+  return SPEED[t.highway]||30;
+}
+function buildGraph(data,bb){
+  const coords=new Map(), ways=[];
+  for(const el of data.elements){ if(el.type==="node") coords.set(el.id,el); else if(el.type==="way") ways.push(el); }
+  const idx=new Map(), lat=[], lon=[];
+  const ix=id=>{ let i=idx.get(id); if(i===undefined){ const c=coords.get(id); if(!c) return -1; i=lat.length; idx.set(id,i); lat.push(c.lat); lon.push(c.lon); } return i; };
+  const eu=[], ev=[], ed=[], et=[];
+  for(const w of ways){
+    const t=w.tags||{}, dir=oneway(t), mps=speedOf(t)/3.6, nd=w.nodes||[];
+    for(let i=0;i+1<nd.length;i++){
+      const a=ix(nd[i]), b=ix(nd[i+1]); if(a<0||b<0||a===b) continue;
+      const d=hav(lat[a],lon[a],lat[b],lon[b]), s=d/mps;
+      if(dir>=0){ eu.push(a); ev.push(b); ed.push(d); et.push(s); }
+      if(dir<=0){ eu.push(b); ev.push(a); ed.push(d); et.push(s); }
+    }
+  }
+  const n=lat.length, m=eu.length;
+  if(!n||!m) throw new Error("W tym obszarze nie ma ulic dla samochodów.");
+  const off=new Int32Array(n+1); for(let e=0;e<m;e++) off[eu[e]+1]++;
+  for(let i=0;i<n;i++) off[i+1]+=off[i];
+  const fill=off.slice(0,n), to=new Int32Array(m), wd=new Float64Array(m), wt=new Float64Array(m);
+  for(let e=0;e<m;e++){ const p=fill[eu[e]]++; to[p]=ev[e]; wd[p]=ed[e]; wt[p]=et[e]; }
+  const LA=Float64Array.from(lat), LO=Float64Array.from(lon), px=new Float64Array(n), py=new Float64Array(n);
+  for(let i=0;i<n;i++){ const p=merc(LA[i],LO[i]); px[i]=p[0]; py[i]=p[1]; }
+  return {bb,n,m,lat:LA,lon:LO,px,py,off,to,wd,wt};
+}
+const inside=(o,i)=>o&&i.s>=o.s&&i.w>=o.w&&i.n<=o.n&&i.e<=o.e;
+function bboxFor(a,b){
+  const s=Math.min(a.lat,b.lat), n=Math.max(a.lat,b.lat), w=Math.min(a.lng,b.lng), e=Math.max(a.lng,b.lng);
+  const padLa=Math.max(0.012,(n-s)*0.3), padLo=Math.max(0.018,(e-w)*0.3);  // min. ok. 1,3 km zapasu
+  const r=v=>Math.round(v*1e4)/1e4;
+  return {s:r(s-padLa),w:r(w-padLo),n:r(n+padLa),e:r(e+padLo)};
+}
+async function loadGraph(bb){
+  if(inside(G&&G.bb,bb)) return G;
+  const q=`[out:json][timeout:90];way["highway"~"^(${HIGHWAYS})$"]["area"!="yes"]["access"!~"^(no|private)$"]["motor_vehicle"!~"^(no|private)$"](${bb.s},${bb.w},${bb.n},${bb.e});out body qt;>;out skel qt;`;
+  let lastErr=null;
+  for(const url of OVERPASS){
+    try{
+      const r=await fetch(url,{method:"POST",body:"data="+encodeURIComponent(q),headers:{"Content-Type":"application/x-www-form-urlencoded"}});
+      if(!r.ok) throw new Error("HTTP "+r.status);
+      const data=await r.json();
+      G=buildGraph(data,bb); return G;
+    }catch(e){ lastErr=e; }
+  }
+  throw new Error("Nie udało się pobrać sieci ulic z OpenStreetMap ("+(lastErr&&lastErr.message||"brak odpowiedzi")+"). Spróbuj za chwilę.");
+}
+function nearest(p){
+  const c=Math.cos(p.lat*Math.PI/180); let best=-1, bd=Infinity;
+  for(let i=0;i<G.n;i++){ if(G.off[i+1]===G.off[i]&&!hasIncoming(i)) continue;
+    const dy=G.lat[i]-p.lat, dx=(G.lon[i]-p.lng)*c, d=dx*dx+dy*dy; if(d<bd){bd=d;best=i;} }
+  return {i:best,m:Math.sqrt(bd)*111320};
+}
+let incoming=null;
+function hasIncoming(i){
+  if(!incoming||incoming.g!==G){ const a=new Uint8Array(G.n); for(let e=0;e<G.m;e++) a[G.to[e]]=1; incoming={g:G,a}; }
+  return incoming.a[i]===1;
+}
+
+/* ---------- Algorytm Dijkstry (kopiec binarny) ---------- */
+function dijkstra(src,dst,W){
+  const n=G.n, off=G.off, to=G.to;
+  const dist=new Float64Array(n).fill(Infinity), parent=new Int32Array(n).fill(-1), pedge=new Int32Array(n).fill(-1);
+  const done=new Uint8Array(n), order=new Int32Array(n); let oc=0;
+  let hk=new Float64Array(1024), hv=new Int32Array(1024), hs=0;
+  const push=(k,v)=>{
+    if(hs===hk.length){ const k2=new Float64Array(hs*2), v2=new Int32Array(hs*2); k2.set(hk); v2.set(hv); hk=k2; hv=v2; }
+    let i=hs++; while(i>0){ const p=(i-1)>>1; if(hk[p]<=k) break; hk[i]=hk[p]; hv[i]=hv[p]; i=p; } hk[i]=k; hv[i]=v;
+  };
+  const pop=()=>{
+    const v=hv[0], lk=hk[--hs], lv=hv[hs]; let i=0;
+    while(true){ let c=2*i+1; if(c>=hs) break; if(c+1<hs&&hk[c+1]<hk[c]) c++; if(hk[c]>=lk) break; hk[i]=hk[c]; hv[i]=hv[c]; i=c; }
+    hk[i]=lk; hv[i]=lv; return v;
+  };
+  dist[src]=0; push(0,src);
+  while(hs>0){
+    const u=pop(); if(done[u]) continue;
+    done[u]=1; order[oc++]=u;
+    if(u===dst) break;
+    const du=dist[u];
+    for(let e=off[u];e<off[u+1];e++){ const v=to[e], nd=du+W[e];
+      if(nd<dist[v]){ dist[v]=nd; parent[v]=u; pedge[v]=e; push(nd,v); } }
+  }
+  let path=null, km=0, sec=0;
+  if(done[dst]){
+    path=[]; for(let v=dst;v>=0;v=parent[v]){ path.push(v); if(pedge[v]>=0){ km+=G.wd[pedge[v]]; sec+=G.wt[pedge[v]]; } }
+    path.reverse();
+  }
+  return {src,dst,order:order.subarray(0,oc),parent,path,km:km/1000,min:sec/60,shown:0,pathFrac:0};
+}
+
+/* ---------- Adresy (Nominatim, maks. 1 zapytanie na sekundę) ---------- */
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+async function geocode(q){
+  const wait=lastNominatim+1100-Date.now(); if(wait>0) await sleep(wait);
+  lastNominatim=Date.now();
+  const u=`${NOMINATIM}?format=jsonv2&limit=1&countrycodes=pl&accept-language=pl&bounded=1&viewbox=${VIEWBOX}&q=${encodeURIComponent(q)}`;
+  let j; try{ const r=await fetch(u); if(!r.ok) throw 0; j=await r.json(); }catch(e){ throw new Error("Wyszukiwarka adresów nie odpowiada. Spróbuj za chwilę albo wskaż punkt na mapie."); }
+  if(!j.length) throw new Error(`Nie znaleziono adresu „${q}” we Wrocławiu i okolicy.`);
+  const name=j[0].display_name.split(",").slice(0,3).join(",").trim();
+  return {lat:+j[0].lat,lng:+j[0].lon,label:name};
+}
+async function ensurePoint(k){
+  const inp=$("in"+k), q=inp.value.trim(), p=pts[k];
+  if(p&&(q===p.label||q==="")){ if(!q) inp.value=p.label; return p; }
+  if(!q) throw new Error(k==="A"?"Wpisz start albo dotknij mapy.":"Wpisz cel albo dotknij mapy.");
+  msg(`Szukam adresu: ${q}…`);
+  const r=await geocode(q); setPoint(k,r); return r;
+}
+
+/* ---------- Interfejs ---------- */
+function msg(t,err){ const m=$("msg"); m.textContent=t||""; m.classList.toggle("err",!!err); }
+function clearRun(){ stopAnim(); R=null; $("stats").innerHTML=""; redrawAll(); }
+function setPoint(k,p){ pts[k]=p; $("in"+k).value=p?p.label:""; clearRun(); }
+const coordLabel=ll=>`Punkt na mapie (${ll.lat.toFixed(4)}, ${ll.lng.toFixed(4)})`;
+function setPicking(k){ picking=k; document.querySelectorAll(".pick").forEach(b=>b.classList.toggle("on",b.dataset.p===k));
+  map.getContainer().style.cursor=k?"crosshair":""; if(k) msg(k==="A"?"Dotknij mapy, żeby ustawić start.":"Dotknij mapy, żeby ustawić cel."); }
+document.querySelectorAll(".pick").forEach(b=>b.addEventListener("click",()=>setPicking(picking===b.dataset.p?null:b.dataset.p)));
+map.on("click",e=>{
+  if(busy) return;
+  const empty=k=>!pts[k]&&!$("in"+k).value.trim();      // wolne pole: bez punktu i bez wpisanego adresu
+  const k=picking||(empty("A")?"A":empty("B")?"B":!pts.A?"A":"B");
+  setPoint(k,{lat:e.latlng.lat,lng:e.latlng.lng,label:coordLabel(e.latlng)});
+  setPicking(null); msg(pts.A&&pts.B?"Gotowe. Naciśnij „Uruchom Dijkstrę”.":"Teraz wskaż cel.");
+});
+for(const k of ["A","B"]){
+  $("in"+k).addEventListener("keydown",async e=>{
+    if(e.key!=="Enter") return; e.preventDefault();
+    if(pts.A&&pts.B&&k==="B"){ go(); return; }
+    try{ const p=await ensurePoint(k); map.panTo([p.lat,p.lng]); msg(""); if(k==="A") $("inB").focus(); }catch(err){ msg(err.message,true); }
+  });
+}
+$("swap").addEventListener("click",()=>{
+  const a=pts.A, b=pts.B, va=$("inA").value, vb=$("inB").value;
+  pts.A=b; pts.B=a; $("inA").value=vb; $("inB").value=va; clearRun();
+});
+$("clear").addEventListener("click",()=>{ pts.A=pts.B=null; $("inA").value=$("inB").value=""; setPicking(null); msg(""); clearRun(); });
+$("fold").addEventListener("click",()=>{ const f=$("panel").classList.toggle("folded"); $("fold").setAttribute("aria-expanded",String(!f)); });
+$("run").addEventListener("click",()=>go());
+
+function fitPadding(){
+  const wide=innerWidth>640, p=$("panel").getBoundingClientRect();
+  return wide?{paddingTopLeft:[p.right+20,30],paddingBottomRight:[60,50]}:{paddingTopLeft:[20,p.bottom+20],paddingBottomRight:[50,60]};
+}
+function renderStats(nodes){
+  const r=R, el=$("stats");
+  el.innerHTML=`<div class="stat"><b>${fmt(r.km,1)} km</b><span>długość trasy</span></div>
+    <div class="stat"><b>${r.min<1?"&lt;1":fmt(Math.round(r.min))} min</b><span>szacunek bez korków</span></div>
+    <div class="stat"><b>${fmt(r.order.length)}</b><span>sprawdzone punkty (z ${fmt(nodes)})</span></div>
+    <div class="stat"><b>${fmt(r.ms<1?1:Math.round(r.ms))} ms</b><span>czas obliczeń w telefonie</span></div>
+    ${r.snap>150?`<div class="note">Punkt leżał ${fmt(Math.round(r.snap))} m od najbliższej ulicy, więc trasa startuje lub kończy się na tej ulicy.</div>`:""}`;
+}
+async function go(){
+  if(busy) return;
+  busy=true; $("run").disabled=true; stopAnim(); setPicking(null);
+  try{
+    const A=await ensurePoint("A"), B=await ensurePoint("B");
+    const km=hav(A.lat,A.lng,B.lat,B.lng)/1000;
+    if(km>MAX_KM) throw new Error(`Punkty są za daleko od siebie (${fmt(km,1)} km). Wybierz punkty bliżej niż ${MAX_KM} km.`);
+    const bb=bboxFor(A,B);
+    if(!inside(G&&G.bb,bb)) msg("Pobieram sieć ulic z OpenStreetMap… (przy dużym obszarze do kilkunastu sekund)");
+    await loadGraph(bb);
+    const s=nearest(A), d=nearest(B);
+    if(s.i<0||d.i<0) throw new Error("Nie znaleziono ulicy w pobliżu punktu.");
+    msg("Liczę trasę…");
+    const W=$("mode").value==="dist"?G.wd:G.wt;
+    const t0=performance.now(); R=dijkstra(s.i,d.i,W); R.ms=performance.now()-t0; R.snap=Math.max(s.m,d.m);
+    if(R.path) renderStats(G.n);
+    if(innerWidth<=640){ $("panel").classList.add("folded"); $("fold").setAttribute("aria-expanded","false"); }
+    map.fitBounds(L.latLngBounds([[A.lat,A.lng],[B.lat,B.lng]]),Object.assign({animate:false,maxZoom:16},fitPadding()));
+    sizeCanvas();
+    if(!R.path){ animate(); R.path=null;
+      throw new Error("Algorytm sprawdził wszystkie dostępne ulice i nie dotarł do celu (np. ulice jednokierunkowe na brzegu pobranego obszaru). Przesuń punkt i spróbuj ponownie."); }
+    msg(""); animate();
+  }catch(e){ msg(e.message,true); }
+  finally{ busy=false; $("run").disabled=false; }
+}
+</script>
+</body>
+</html>
