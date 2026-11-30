@@ -106,6 +106,8 @@ h1{font-size:17px;margin:0;font-weight:700}
 .zlabel .zb{display:inline-flex;gap:2px;align-items:flex-end}
 .zlabel .zb i{display:block;width:4px;height:9px;border-radius:1px;background:rgba(142,124,255,.25)}
 .zlabel .zb i.on{background:#8E7CFF}
+.layers .lbtn{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;background:rgba(142,124,255,.18);border:1px solid rgba(142,124,255,.6);color:#e9e6ff;width:auto}
+.layers .lslot{font-size:11px;color:var(--muted);align-self:center}
 .zscale{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
 .zscale i{display:inline-block;width:14px;height:10px;border-radius:2px;border:1px solid rgba(142,124,255,.6)}
 .oslabel{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;pointer-events:none;
@@ -230,6 +232,8 @@ label b{color:var(--text)}
     <div class="layers" id="layers"><b>Warstwy mapy:</b>
       <label><input type="checkbox" id="lyrTraffic"> Korki na ulicach (Google)</label>
       <label id="lyrDemandWrap" hidden><input type="checkbox" id="lyrDemand"> Strefy popytu <span class="zscale" aria-hidden="true"><i style="background:rgba(142,124,255,.06)"></i><i style="background:rgba(142,124,255,.15)"></i><i style="background:rgba(142,124,255,.26)"></i><i style="background:rgba(142,124,255,.40)"></i></span></label>
+      <button type="button" id="demRefresh" class="lbtn" hidden aria-describedby="demSlot">↻ Odśwież popyt</button>
+      <span id="demSlot" class="lslot" hidden role="status"></span>
       <label><input type="checkbox" id="lyrTransit"> Komunikacja miejska</label>
       <label><input type="checkbox" id="lyrBike"> Trasy rowerowe</label>
       <label><input type="checkbox" id="lyrSat"> Widok satelitarny</label>
@@ -309,7 +313,7 @@ label b{color:var(--text)}
 </div>
 
 <script>
-const APP_VERSION="1.7.0"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
+const APP_VERSION="1.8.0"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
 const DIRS=[ /* nr: 1 = północ, dalej zgodnie z ruchem wskazówek zegara; c: kolor trasy na mapie */
   {n:"Pn-Zach",b:315,nr:8,c:"#9fa8da"},{n:"Północ",b:0,nr:1,c:"#4fc3f7"},{n:"Pn-Wsch",b:45,nr:2,c:"#ce93d8"},
   {n:"Zachód",b:270,nr:7,c:"#4db6ac"},null,{n:"Wschód",b:90,nr:3,c:"#ff8a65"},
@@ -1106,6 +1110,18 @@ function warsawNow(){
   const wd=p.find(x=>x.type==="weekday").value, h=+p.find(x=>x.type==="hour").value;
   return {day:{Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6,Sun:7}[wd], hour:h%24};
 }
+const DAY_NAMES={1:"poniedziałek",2:"wtorek",3:"środa",4:"czwartek",5:"piątek",6:"sobota",7:"niedziela"};
+function demandSlotText(){ const n=warsawNow(); return `popyt: ${DAY_NAMES[n.day]}, ${String(n.hour).padStart(2,"0")}:00–${String((n.hour+1)%24).padStart(2,"0")}:00 (czas polski)`; }
+/* Przycisk „Odśwież popyt”: pobiera harmonogram od nowa (bez czekania na godzinny odstęp) i przelicza paski oraz strefy
+   dla bieżącego dnia i godziny w czasie polskim. Nie wysyła zapytań do Google: 0 zł. */
+async function refreshDemand(){
+  const b=$("demRefresh"); b.disabled=true; b.textContent="↻ Odświeżam…";
+  try{ const c=readJSON("demandCache"); if(c){ c.at=0; store.set("demandCache",JSON.stringify(c)); } await loadDemand(); }catch(e){}
+  const n=warsawNow(); demandHourKey=n.day+"-"+n.hour;
+  paint(); drawDemandZones();
+  $("demSlot").textContent="✓ "+demandSlotText()+" · "+demandDateText();
+  b.disabled=false; b.textContent="↻ Odśwież popyt";
+}
 function zoneLevel(z){ const n=warsawNow(), row=demand.table&&(demand.table[z.id]||demand.table[z.name]||{})[n.day]; return row?row[n.hour]||0:0; }
 function demandLevel(pt){
   const z=zoneOf(pt); if(!z||!demand.table) return null;
@@ -1188,6 +1204,8 @@ function drawDemandZones(){ try{
   if(demandLabels){ demandLabels.setMap(null); demandLabels=null; }
   const on=store.get("lyrDemand","1")==="1";
   $("lyrDemandWrap").hidden=!(demand.zones&&demand.table);
+  $("demRefresh").hidden=$("demSlot").hidden=!(demand.zones&&demand.table);
+  if(!$("demSlot").textContent.startsWith("✓")) $("demSlot").textContent=demandSlotText();
   $("lyrDemand").checked=on;
   if(!gmap||!on||!demand.zones||!demand.table) return;
   const labels=[];
@@ -1203,7 +1221,7 @@ function drawDemandZones(){ try{
   try{ drawDemandLabels(labels); }catch(e){ console.warn("Etykiety stref niedostępne:",e); }
   const n=warsawNow(); demandHourKey=n.day+"-"+n.hour;
  }catch(e){ console.warn("Strefy popytu niedostępne:",e); } }
-setInterval(()=>{ const n=warsawNow(), k=n.day+"-"+n.hour; if(k!==demandHourKey&&demand.table){ demandHourKey=k; paint(); drawDemandZones(); } },60000);
+setInterval(()=>{ const n=warsawNow(), k=n.day+"-"+n.hour; if(k!==demandHourKey&&demand.table){ demandHourKey=k; paint(); drawDemandZones(); $("demSlot").textContent=demandSlotText(); } },60000);
 
 /* ---------- pociągi na żywo i przejazd kolejowy (Transitous, bez klucza) ---------- */
 const TRAIN_API="https://api.transitous.org/api/v1/map/trips";
@@ -1502,6 +1520,7 @@ $("originClose").addEventListener("click",closeOrigin);
 drawEmpty(); legend(); renderUsage(); saveUsage(usageState());
 $("lyrTraffic").onchange=e=>{ store.set("trafficLayer",e.target.checked?"1":"0"); applyTrafficLayer(); };
 ["lyrTransit","lyrBike","lyrSat"].forEach(id=>{ $(id).onchange=e=>{ store.set(id,e.target.checked?"1":"0"); applyMapLayers(); }; });
+$("demRefresh").onclick=refreshDemand;
 $("lyrTrain").onchange=e=>{ store.set("lyrTrain",e.target.checked?"1":"0"); applyTrains(); };
 applyTrains();
 $("lyrDemand").onchange=e=>{ store.set("lyrDemand",e.target.checked?"1":"0"); drawDemandZones(); };

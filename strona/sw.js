@@ -2,7 +2,7 @@
    Zasada „najpierw sieć”: zawsze pobiera najnowszą wersję z Netlify, a kopię zapisuje w telefonie.
    Bez internetu pokazuje ostatnią zapisaną wersję aplikacji (trasy i mapa i tak wymagają internetu).
    Obsługuje tylko pliki z adresu aplikacji; zapytania do Google przechodzą bez zmian i nie są zapisywane. */
-const CACHE = "roza-v1.7.0";
+const CACHE = "roza-v1.8.0";
 const FILES = ["./", "index.html", "osiedla.json", "strefy.geojson", "popyt.json", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

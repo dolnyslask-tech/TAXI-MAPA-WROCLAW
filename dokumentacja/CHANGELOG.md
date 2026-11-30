@@ -15,6 +15,20 @@ Szablon wpisu:
 
 ---
 
+## [1.8.0] - 2026-11-30
+
+### Dodano
+- Przycisk „↻ Odśwież popyt” obok warstwy „Strefy popytu”: pobiera harmonogram od nowa (bez czekania na godzinny odstęp) i przelicza paski na kafelkach oraz kolory stref dla bieżącego dnia i godziny w czasie polskim.
+- Opis bieżącego przedziału pod przyciskiem, np. „popyt: poniedziałek, 17:00–18:00 (czas polski)”, z datą danych; odświeżany co godzinę.
+
+### Zmieniono
+- `sw.js`: pamięć `roza-v1.8.0`.
+
+### Dokumentacja
+- `DOKUMENTACJA.md`: przycisk w sekcjach 2 i 6, testy 1.8.0 i lista kontrolna (sekcja 17).
+
+---
+
 ## [1.7.0] - 2026-11-30
 
 ### Dodano
