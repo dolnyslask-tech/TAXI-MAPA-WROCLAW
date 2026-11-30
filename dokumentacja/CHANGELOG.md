@@ -32,6 +32,7 @@ Szablon wpisu:
 - Tryb „Pomiary w terenie” z 1.6.0 (przyciski, zapis pomiarów, eksport CSV): decyzja właściciela, zastąpiony szacunkiem z pozycji pociągu.
 
 ### Dokumentacja
+- Po wydaniu: lista kontrolna testu w praktyce (`DOKUMENTACJA.md`, sekcja 17: 9 grup, 40 punktów, tabela zgłoszonych błędów).
 - Poprawka po wydaniu: adres GitHub Pages z wielkimi literami, jak nazwa repozytorium (https://dolnyslask-tech.github.io/TAXI-MAPA-WROCLAW/); adres małymi literami zwraca 404.
 - `DOKUMENTACJA.md`: panele (sekcja 2), wgrywanie danych popytu (sekcja 3), GitHub Pages (sekcje 4, 5, 14), szacunek zbliżającego się pociągu (sekcja 6), testy 1.7.0 i lista kontrolna (sekcja 17). `README.md`: adres GitHub Pages.
 

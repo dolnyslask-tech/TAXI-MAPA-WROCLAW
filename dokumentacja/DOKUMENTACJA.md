@@ -693,26 +693,83 @@ Symulowana przeglądarka z podstawionym Google i Chrome (zrzuty ekranu), bez pra
 | Błąd dodatkowej warstwy nie przerywa rysowania mapy | OK |
 | Manifest „Róża Taxi”, ikona TAXI czytelna w rozmiarze 48 px | OK |
 
-### Lista kontrolna po wdrożeniu (wersje 1.2.0–1.7.0)
+### Lista kontrolna testu w praktyce (wersja 1.7.0)
 
-Na telefonie, z internetem:
+Cel: sprawdzić wszystkie funkcje na telefonie, w trasie, i zapisać błędy do poprawy. Każdy punkt: odhacz [x], a gdy coś nie działa, wpisz numer punktu w tabeli „Zgłoszone błędy” niżej. Adres testu: GitHub Pages albo Netlify (oba mają 1.7.0).
 
-- [ ] W Ustawieniach widać „Wersja 1.7.0”.
-- [ ] Na GitHub Pages: klucz Google Maps działa (adres `https://dolnyslask-tech.github.io/*` dopisany do ograniczeń klucza).
-- [ ] Instalacja PWA: „Zainstaluj aplikację” (Android) albo „Do ekranu początk.” (iPhone); ikona róży z napisem TAXI i nazwa „Róża Taxi”, aplikacja otwiera się na pełnym ekranie.
-- [ ] Zestawienie kosztów: „liczone od 28.11”, 9 pozycji, chmurki rozwijają się dotykiem, koszt 0,00 USD.
-- [ ] Po „Sprawdź teraz” trasy rosną o 8, a w „Na co” pojawia się „Sprawdź teraz 8”.
-- [ ] Szczegółowe trasy: punkty L i P w połowie drogi do sąsiednich kafelków; ponowne otwarcie kafelka bez nowych zapytań.
-- [ ] Pod mapą przełącznik „Korki na ulicach (Google)” z podpowiedzią; po włączeniu ulice dostają kolory ruchu; wybór zapamiętany.
-- [ ] Czcionka: zmiana na „Atkinson Hyperlegible” i z powrotem na systemową.
-- [ ] Rzeczywiste zużycie w Google Cloud (Routes API → Wskaźniki) nie mniejsze niż w aplikacji.
-- [ ] 1 grudnia po ok. 9:00 panel pokazuje grudzień od zera, a listopad w historii.
-- [ ] Paski popytu na kafelkach, legenda z datą danych; strefy na mapie z przezroczystością wg popytu; czy granice stref zgadzają się z mapą źródłową.
-- [ ] Komunikacja miejska, trasy rowerowe i widok satelitarny: włączanie i wyłączanie.
-- [ ] „Nawiguj” w szczegółach kafelka: Google Maps i Waze otwierają nawigację do właściwego punktu; na Androidzie sprawdzić, czy „Inna aplikacja” proponuje Yanosika.
-- [ ] Pociągi i rogatki: włączyć warstwę, sprawdzić pociągi na mapie, znak przejazdu i panel; przy pomiarze w okolicy ul. Awicenny plakietki na kafelkach.
-- [ ] Panele: otwieranie i zamykanie, klucz w „Klucze API” (po zapisaniu nie znika po odświeżeniu), koszty w „Koszty i zużycie”, wgranie testowego pliku CSV w „Dane popytu”.
-- [ ] Test w trasie przy prawdziwych kursach.
+**A. Przygotowanie (raz, przed testem)**
+
+- [ ] A1. W Google Cloud adres `https://dolnyslask-tech.github.io/*` jest w ograniczeniach klucza Google Maps (dla Netlify już jest).
+- [ ] A2. Aplikacja otwiera się, w panelu „Ustawienia” widać „Wersja 1.7.0”.
+- [ ] A3. Panel „Klucze API”: wklej klucz, „Zapisz klucz”; w nagłówku końcówka klucza. Po odświeżeniu strony klucz nadal jest.
+- [ ] A4. Instalacja na ekranie telefonu: Android „Zainstaluj aplikację”, iPhone „Udostępnij → Do ekranu początk.”. Ikona róży z napisem TAXI, nazwa „Róża Taxi”, pełny ekran.
+- [ ] A5. Zgoda na lokalizację: aplikacja pyta raz, kropka „Ty” w dobrym miejscu.
+
+**B. Kafelki i pomiar („Sprawdź teraz”)**
+
+- [ ] B1. „Sprawdź teraz”: 8 kafelków z czasem przejazdu, kolory wg korków, ulica i osiedle docelowe.
+- [ ] B2. Czasy są wiarygodne w porównaniu z Google Maps (2–3 kierunki, różnica do kilku minut).
+- [ ] B3. Suwak odległości (np. 3 km i 10 km) zmienia punkty docelowe po „Zapisz” i ponownym pomiarze.
+- [ ] B4. Odświeżanie automatyczne (np. co 30 min) wykonuje pomiar samo; „wyłączone” nie pobiera nic.
+- [ ] B5. Inne miejsce pomiaru (adres zamiast GPS) działa i wraca do GPS.
+- [ ] B6. Brak internetu: komunikat, aplikacja się nie zawiesza; po powrocie sieci pomiar działa.
+
+**C. Szczegóły kafelka i nawigacja**
+
+- [ ] C1. Dotknięcie kafelka: szczegóły, przyciski szczegółowych tras; punkty L i P w połowie drogi do sąsiednich kierunków; ponowne otwarcie bez nowych zapytań.
+- [ ] C2. „Nawiguj”: Google Maps i Waze otwierają nawigację do właściwego punktu (sprawdź na mapie, że to koniec kafelka).
+- [ ] C3. Android: „Inna aplikacja” pokazuje wybór nawigacji; czy jest na nim Yanosik.
+
+**D. Mapa i warstwy**
+
+- [ ] D1. Mapa wczytuje się raz; trasy w kolorach kafelków; dotknięcie trasy lub pinezki pokazuje kierunek.
+- [ ] D2. „Korki na ulicach” włącza i wyłącza kolory ruchu; wybór zapamiętany po ponownym otwarciu.
+- [ ] D3. „Komunikacja miejska”, „Trasy rowerowe”, „Widok satelitarny” działają osobno i razem; po wyłączeniu satelity wraca ciemny styl.
+- [ ] D4. Przełączanie warstw nie zwiększa „Wczytań mapy” w panelu kosztów.
+
+**E. Popyt**
+
+- [ ] E1. Paski popytu (1–4) na kafelkach; legenda „dane popytu z: 30.11.2026, 14:52”.
+- [ ] E2. Strefy na mapie: 4 strefy z plakietkami (Centrum, Zachód, Wschód, Południe); im wyższy popyt, tym mocniejszy fiolet.
+- [ ] E3. Granice stref zgadzają się z mapą źródłową (np. Rynek = Centrum, Psie Pole = Wschód, Leśnica = Zachód, Krzyki = Południe); różnice zapisz z nazwą miejsca.
+- [ ] E4. Po każdym „Sprawdź teraz” popyt odpowiada bieżącemu dniu i godzinie w czasie polskim (porównaj z tabelą harmonogramu).
+- [ ] E5. Panel „Dane popytu”: testowy plik CSV → „OK”, „Użyj na tym telefonie” zmienia paski i datę; „Wróć do danych aplikacji” przywraca stan; błędny plik jest odrzucony z opisem.
+
+**F. Pociągi i rogatki Awicenny**
+
+- [ ] F1. Warstwa „Pociągi i rogatki Awicenny”: po włączeniu pociągi na mapie z numerem linii, znak ✕ przy przejeździe, panel pod mapą.
+- [ ] F2. Panel: stan przejazdu, „Zbliża się: …” z kilometrami i godzinami rogatek, kolejne okna, czas danych.
+- [ ] F3. Na miejscu przy ul. Ibn Siny Awicenny: czy rogatki zamykają się mniej więcej w godzinach z panelu (bez mierzenia stoperem, tylko obserwacja).
+- [ ] F4. Pomiar z okolicy Awicenny: kafelki z trasą przez przejazd mają plakietkę „✕ rogatki +X′” / „✕ rogatki?” / „✕ przejazd”.
+- [ ] F5. Po wyłączeniu warstwy panel i plakietki znikają; w kosztach licznik pobrań przestaje rosnąć.
+
+**G. Panele, koszty i zużycie**
+
+- [ ] G1. Panele otwierają się dotykiem, otwarcie jednego zamyka pozostałe; nagłówki pokazują stan.
+- [ ] G2. „Koszty i zużycie”: 12 pozycji z chmurkami „Co to za koszt?”, po „Sprawdź teraz” trasy rosną o 8, w „Na co” wpis „Sprawdź teraz 8”.
+- [ ] G3. Licznik pobrań pociągów i megabajtów rośnie tylko przy włączonej warstwie.
+- [ ] G4. Rzeczywiste zużycie w Google Cloud (Routes API → Wskaźniki) nie mniejsze niż w aplikacji.
+- [ ] G5. 1 grudnia po ok. 9:00 panel pokazuje grudzień od zera, a listopad w historii.
+
+**H. Wygląd i wygoda**
+
+- [ ] H1. Czcionka: zmiana w „Ustawieniach” i powrót do systemowej.
+- [ ] H2. Tekst nie nachodzi na siebie na kafelkach (paski popytu, plakietki rogatek, długie nazwy ulic).
+- [ ] H3. Czytelność w słońcu i w nocy; przyciski łatwo trafić palcem w aucie (na postoju).
+- [ ] H4. Po kilku godzinach z aplikacją: bateria i transfer w normie (pociągi do ok. 15 MB na godzinę przy włączonej warstwie).
+
+**I. Test w trasie**
+
+- [ ] I1. Pełna zmiana pracy z aplikacją: przed kursem „Sprawdź teraz”, wybór kierunku, nawigacja.
+- [ ] I2. Czy podpowiedzi (korki, popyt, rogatki) zmieniły decyzję i czy była trafna; zapisz 2–3 przykłady.
+
+### Zgłoszone błędy (wypełniać podczas testu)
+
+| Nr punktu | Co się stało | Gdzie i kiedy (adres, godzina) | Telefon i przeglądarka | Zrzut ekranu | Priorytet (pilne / ważne / drobne) |
+| --- | --- | --- | --- | --- | --- |
+| | | | | | |
+
+Po teście: błędy z tej tabeli trafiają do jednej wersji poprawek (1.7.x), każdy jako punkt w CHANGELOG.
 
 ## 18. Kontynuacja pracy w nowej rozmowie
 
