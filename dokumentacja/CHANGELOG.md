@@ -15,6 +15,27 @@ Szablon wpisu:
 
 ---
 
+## [1.7.0] - 2026-11-30
+
+### Dodano
+- Panele pod mapą: osobno **Ustawienia**, **Klucze API**, **Koszty i zużycie** i **Dane popytu**; zwijane, jeden otwarty naraz, krótki stan w nagłówku (końcówka klucza, kwota miesiąca i % puli tras, data danych popytu).
+- Panel „Klucze API”: pokaż / ukryj klucz, osobny przycisk „Zapisz klucz”, link do kluczy w Google Cloud.
+- Panel „Dane popytu”: wgrywanie tabeli CSV ze sprawdzeniem (strefy, 7 × 24 h, wartości 1–4), data danych z daty zmiany pliku (czas polski), „Użyj na tym telefonie” (nowszy plik wygrywa z danymi aplikacji), „Pobierz popyt.json” do podmiany w `strona`, miejsce na zdjęcia (odczyt przez AI w planie), inny adres harmonogramu.
+- Szacunek dla pociągu zbliżającego się do przejazdu: z pozycji na mapie odległość po torze, godzina przejazdu i godziny rogatek w panelu; pociąg wyróżniony na żółto, godziny zamknięcia przy znaku przejazdu.
+
+### Zmieniono
+- Klucz API i adres harmonogramu przeniesione z Ustawień do własnych paneli; zestawienie kosztów poza Ustawieniami.
+- Hosting w zestawieniu kosztów i opisie działania: GitHub Pages (z repozytorium) albo Netlify.
+- `sw.js`: pamięć `roza-v1.7.0`.
+
+### Usunięto
+- Tryb „Pomiary w terenie” z 1.6.0 (przyciski, zapis pomiarów, eksport CSV): decyzja właściciela, zastąpiony szacunkiem z pozycji pociągu.
+
+### Dokumentacja
+- `DOKUMENTACJA.md`: panele (sekcja 2), wgrywanie danych popytu (sekcja 3), GitHub Pages (sekcje 4, 5, 14), szacunek zbliżającego się pociągu (sekcja 6), testy 1.7.0 i lista kontrolna (sekcja 17). `README.md`: adres GitHub Pages.
+
+---
+
 ## [1.6.0] - 2026-11-30
 
 ### Dodano

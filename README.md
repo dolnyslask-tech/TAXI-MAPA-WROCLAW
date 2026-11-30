@@ -48,7 +48,7 @@ telefon (strona/index.html)
 ## Uruchomienie
 
 1. **Klucz API Google Maps Platform** z włączonymi usługami Maps JavaScript API, Routes API i Geocoding API. Ogranicz go do adresu aplikacji i tych 3 usług oraz ustaw dzienne limity (dokumentacja, sekcja 5).
-2. **Hosting:** wgraj folder `strona` na hosting stron statycznych (dziś Netlify: „Drop new files”). Tylko ten folder, bo wszystko w nim jest publiczne. Po zmianie adresu dopisz go do ograniczeń klucza API.
+2. **Hosting:** GitHub Pages publikuje folder `strona` automatycznie po każdym scaleniu do `main`: https://dolnyslask-tech.github.io/taxi-mapa-wroclaw/ . Ręcznie można też wgrać sam folder `strona` na inny hosting stron statycznych (np. Netlify). Adres hostingu musi być dopisany do ograniczeń klucza API.
 3. **Telefon:** otwórz adres aplikacji, dodaj ją do ekranu głównego i wklej klucz w Ustawieniach.
 
 Podgląd bez klucza: otwórz `strona/index.html` w przeglądarce i wybierz w Ustawieniach „Pokaż demo”.

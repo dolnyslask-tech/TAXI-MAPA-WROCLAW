@@ -83,12 +83,13 @@ h1{font-size:17px;margin:0;font-weight:700}
 .xmark.inline{position:static;transform:none;flex:none;width:20px;height:20px;font-size:13px}
 .traininfo{margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:12px;font-size:13px}
 .traininfo .xrow{display:flex;gap:8px;align-items:flex-start}
+.traininfo .xapprh{font-size:12px;font-weight:700;margin-top:4px}
+.traininfo .xappr{font-size:12px;margin-top:2px}
+.train.appr{background:#ffb300;border-color:#1b1400}
+.xmark .xtime{position:absolute;left:26px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:11px;font-weight:800;padding:2px 6px;border-radius:6px;background:rgba(15,20,23,.85);color:#fff}
 .traininfo .xnext{font-size:12px;color:var(--muted);margin-top:2px}
 .traininfo .xmeta{font-size:11px;color:var(--muted);margin-top:6px}
 .traininfo a{color:var(--accent)}
-.traininfo .xbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
-.traininfo .xbtns button{flex:1;min-height:40px;font-size:13px}
-.traininfo .xmeas summary{margin-top:8px;font-size:12px;color:var(--accent);cursor:pointer;min-height:28px;display:flex;align-items:center}
 .nav{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
 .nav b{display:block;font-size:13px;margin-bottom:6px}
 .navrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
@@ -118,6 +119,20 @@ input[type=range]{padding:0;border:none;background:none;accent-color:var(--accen
 .row{display:flex;gap:8px;flex-wrap:wrap}
 .row>*{flex:1;min-width:0}
 details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+.panels{display:flex;flex-direction:column;gap:8px;margin-top:10px}
+details.pane{padding:0}
+details.pane>summary{list-style:none;display:flex;align-items:center;gap:10px;min-height:52px;padding:0 14px;font-size:16px}
+details.pane>summary::-webkit-details-marker{display:none}
+details.pane>summary::after{content:"›";margin-left:auto;font-size:22px;color:var(--muted);transition:transform .2s}
+details.pane[open]>summary::after{transform:rotate(90deg)}
+details.pane .pi{width:24px;text-align:center;flex:none}
+details.pane>summary{white-space:nowrap}
+details.pane button:disabled{opacity:.4;cursor:not-allowed}
+details.pane .ps{font-size:12px;font-weight:400;color:var(--muted);margin-left:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+details.pane .pbody{display:flex;flex-direction:column;gap:10px;padding:4px 14px 14px}
+details.pane .hint{font-size:12px;color:var(--muted)}
+details.pane .hint a{color:var(--accent)}
+details.pane code{font-size:11px}
 summary{cursor:pointer;font-weight:600}
 label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
 label b{color:var(--text)}
@@ -225,12 +240,10 @@ label b{color:var(--text)}
     <div class="mapcap" id="mapcap">Biała kropka: miejsce pomiaru. Numery tras odpowiadają numerom na kafelkach. Mapa jest poglądowa.</div>
   </div>
 
-  <details id="settings">
-    <summary>Ustawienia</summary>
-    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
-      <label for="key">Klucz API Google Maps
-        <input id="key" type="password" autocomplete="off" placeholder="wklej klucz">
-      </label>
+  <nav class="panels" aria-label="Panele aplikacji">
+  <details id="settings" class="pane" name="pane">
+    <summary><span class="pi" aria-hidden="true">⚙</span>Ustawienia<span class="ps">odległość, kolory, odświeżanie</span></summary>
+    <div class="pbody">
       <label for="radius">Odległość punktu docelowego: <b id="radiusVal">5 km</b>
         <input id="radius" type="range" min="1" max="100" step="1" value="5">
       </label>
@@ -246,22 +259,57 @@ label b{color:var(--text)}
       <label for="font">Czcionka aplikacji
         <select id="font"></select>
       </label>
-      <label for="demandUrl">Prognoza popytu: inny adres harmonogramu (puste = plik popyt.json aplikacji; można podać JSON albo CSV z Arkusza Google)
-        <input id="demandUrl" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/…/pub?output=csv">
-      </label>
       <div class="row">
         <button id="save">Zapisz</button>
         <button id="demo">Pokaż demo</button>
       </div>
       <div class="status" id="saveNote" role="status" style="text-align:left;color:var(--good);font-weight:700"></div>
-      <div class="ustat" id="usage"></div>
       <div class="status" id="ver" style="text-align:left"></div>
     </div>
   </details>
+  <details id="keys" class="pane" name="pane">
+    <summary><span class="pi" aria-hidden="true">🔑</span>Klucze API<span class="ps" id="keySum">brak klucza</span></summary>
+    <div class="pbody">
+      <label for="key">Klucz API Google Maps
+        <input id="key" type="password" autocomplete="off" placeholder="wklej klucz">
+      </label>
+      <div class="row"><button id="keySave" class="btn-acc">Zapisz klucz</button><button id="keyShow" type="button">Pokaż</button></div>
+      <div class="status" id="keyNote" role="status" style="text-align:left;color:var(--good);font-weight:700"></div>
+      <div class="hint">Klucz jest zapisany tylko w pamięci tego telefonu (nie znika po odświeżeniu ani restarcie; znika przy czyszczeniu danych przeglądarki). Działa tylko na adresie aplikacji i dla 3 usług Google. Zarządzanie kluczami: <a href="https://console.cloud.google.com/google/maps-apis/credentials" target="_blank" rel="noopener">Google Cloud → Dane logowania</a>.</div>
+      <div class="hint">Plan: każdy użytkownik dostanie własny klucz z konta administratora i zobaczy go po zalogowaniu (konta w Firebase). Klucz PKP PLK do rogatek nie trafi do aplikacji: będzie tylko w skrypcie administratora.</div>
+    </div>
+  </details>
+  <details id="costs" class="pane" name="pane">
+    <summary><span class="pi" aria-hidden="true">💰</span>Koszty i zużycie<span class="ps" id="costSum">ten miesiąc</span></summary>
+    <div class="pbody"><div class="ustat" id="usage"></div></div>
+  </details>
+  <details id="demandPane" class="pane" name="pane">
+    <summary><span class="pi" aria-hidden="true">📈</span>Dane popytu<span class="ps" id="demSum">harmonogram i strefy</span></summary>
+    <div class="pbody">
+      <div class="hint" id="demNow"></div>
+      <label for="demFile">Wgraj plik z tabelą (CSV)
+        <input id="demFile" type="file" accept=".csv,.txt,.json,text/csv,application/json">
+      </label>
+      <div class="hint">Układ: <code>Strefa;Godzina;Pon;Wt;Śr;Czw;Pt;Sob;Nd</code>, wartości 1–4, nazwy stref jak na mapie. Z Excela: „Zapisz jako” → CSV. Plik czyta sam telefon, bez AI i bez kosztów. Data danych = data zmiany pliku.</div>
+      <div id="demCheck" class="hint" role="status"></div>
+      <div class="row"><button id="demUse" class="btn-acc" disabled>Użyj na tym telefonie</button><button id="demDownload" disabled>Pobierz popyt.json</button></div>
+      <div class="hint">„Pobierz popyt.json” zapisuje plik do podmiany w folderze <code>strona</code>: po wgraniu na Netlify nowe dane zobaczą wszyscy. „Użyj na tym telefonie” działa od razu, tylko tutaj.</div>
+      <button id="demReset" hidden>Wróć do danych aplikacji</button>
+      <label for="demPhotos">Zdjęcia harmonogramu (odczyt przez AI)
+        <input id="demPhotos" type="file" accept="image/*" multiple disabled>
+      </label>
+      <div class="hint">Wkrótce: zdjęcia odczyta skrypt administratora (Apps Script + Gemini w darmowym poziomie) po naciśnięciu przycisku. Do tego czasu prześlij zdjęcia przy rozwoju aplikacji.</div>
+      <label for="demandUrl">Inny adres harmonogramu (puste = plik popyt.json aplikacji; JSON albo CSV z Arkusza Google)
+        <input id="demandUrl" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/…/pub?output=csv">
+      </label>
+      <button id="demUrlSave">Zapisz adres</button>
+    </div>
+  </details>
+  </nav>
 </div>
 
 <script>
-const APP_VERSION="1.6.0"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
+const APP_VERSION="1.7.0"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
 const DIRS=[ /* nr: 1 = północ, dalej zgodnie z ruchem wskazówek zegara; c: kolor trasy na mapie */
   {n:"Pn-Zach",b:315,nr:8,c:"#9fa8da"},{n:"Północ",b:0,nr:1,c:"#4fc3f7"},{n:"Pn-Wsch",b:45,nr:2,c:"#ce93d8"},
   {n:"Zachód",b:270,nr:7,c:"#4db6ac"},null,{n:"Wschód",b:90,nr:3,c:"#ff8a65"},
@@ -302,11 +350,11 @@ const OTHER_ITEMS=[
   {k:"mon", item:"Licznik Google", sku:"Google Cloud Monitoring", status:"plan",
    limits:"1 mln odczytanych szeregów miesięcznie gratis, potem 0,50 USD za milion; dziennik zużyje kilka tysięcy.",
    ff:"Oficjalny licznik Google, który wie, ile zapytań wykonał każdy klucz. Z niego dziennik zużycia bierze dane do arkusza."},
-  {k:"host", item:"Hosting aplikacji", sku:"Netlify · plan Free", status:"zewn",
-   limits:"300 kredytów miesięcznie: wgranie nowej wersji 15, 1 GB pobrań 20. Po limicie strona pauzuje do końca miesiąca, bez rachunku.",
-   ff:"Serwery Netlify wysyłają plik aplikacji (ok. 60 KB) na telefon przy otwarciu. Zużycia nie da się zmierzyć w aplikacji: sprawdzaj w panelu Netlify (Usage). Poniżej szacunek dla tego urządzenia."},
+  {k:"host", item:"Hosting aplikacji", sku:"GitHub Pages (z repozytorium, bez opłat) albo Netlify · plan Free", status:"zewn",
+   limits:"GitHub Pages: bez opłat dla publicznego repozytorium; miękki limit ok. 100 GB transferu miesięcznie i 1 GB strony. Netlify Free: 300 kredytów miesięcznie (wgranie 15, 1 GB pobrań 20); po limicie strona pauzuje, bez rachunku.",
+   ff:"Serwer hostingu wysyła plik aplikacji (ok. 60 KB) na telefon przy otwarciu. Zużycia nie da się zmierzyć w aplikacji: sprawdzaj u dostawcy. Poniżej szacunek dla tego urządzenia."},
   {k:"dem", item:"Prognoza popytu i strefy na mapie", sku:"pliki aplikacji (popyt.json, strefy.geojson) · bez opłat", status:"teraz",
-   limits:"brak osobnych limitów: ok. 4,5 KB pobierane z Netlify najwyżej raz na godzinę (wliczone w pozycję Hosting).",
+   limits:"brak osobnych limitów: ok. 4,5 KB pobierane z hostingu najwyżej raz na godzinę (wliczone w pozycję Hosting).",
    ff:"Strefę punktu docelowego i kolor stref liczy sam telefon: 0 zapytań do Google. Strefy są rysowane na już wczytanej mapie, więc nie zwiększają liczby wczytań. Aktualizacja harmonogramu ze zdjęć przez AI jest w planie (bez opłat w darmowym poziomie)."},
   {k:"trains", item:"Pociągi na żywo i rogatki (Transitous)", sku:"Transitous: otwarte API bez klucza · bez opłat", status:"teraz",
    limits:"bez opłat do użytku niekomercyjnego i „lekkiego”: pobieranie co 2 min tylko przy włączonej warstwie i otwartej aplikacji. Usługa społecznościowa, bez gwarancji dostępności. Uwaga na transfer: ok. 0,5 MB na pobranie, czyli do ok. 15 MB na godzinę z włączoną warstwą.",
@@ -329,7 +377,7 @@ const FONTS={
   roboto:{label:"Roboto",css:"Roboto:wght@400;500;700;900",family:'"Roboto",system-ui,sans-serif'}
 };
 /* Prognoza popytu: strefy w pliku strefy.geojson, harmonogram w pliku popyt.json (obok index.html).
-   Opcjonalnie inny adres w Ustawieniach: JSON jak popyt.json albo CSV „Strefa;Godzina;Pon;…;Nd” (wartości 1–4). */
+   Opcjonalnie inny adres w panelu „Dane popytu”: JSON jak popyt.json albo CSV „Strefa;Godzina;Pon;…;Nd” (wartości 1–4). */
 const DEMAND_TTL=60*60000;  // harmonogram pobierany najwyżej raz na godzinę, potem z pamięci telefonu
 const DEMAND_MAX=4;          // skala popytu 1–4
 const DEMAND_COLORS={1:"#FF6B5A",2:"#FF9F43",3:"#F5C542",4:"#3DDC84"};
@@ -338,7 +386,7 @@ const DEMAND_ZONE_COLOR="#8E7CFF";                          // kolor stref na ma
 const DEMAND_ZONE_OPACITY={0:0,1:0.06,2:0.15,3:0.26,4:0.40}; // wypełnienie: im wyższy popyt, tym mniej przezroczysta strefa
 const DEMAND_ZONE_STROKE={0:0.25,1:0.30,2:0.40,3:0.55,4:0.75}; // obrys: przy wyższym popycie wyraźniejszy
 const DEMAND_STALE_DAYS=8;    // starsze dane popytu dostają ostrzeżenie
-const PAGE_KB=60; // przybliżony rozmiar aplikacji pobieranej z Netlify przy otwarciu
+const PAGE_KB=60; // przybliżony rozmiar aplikacji pobieranej z hostingu przy otwarciu
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},
@@ -365,9 +413,9 @@ function loadMaps(key){
 }
 async function ensureMaps(){
   const key=store.get("key","");
-  if(!key){ $("settings").open=true; throw new Error("Wpisz klucz API Google Maps w Ustawieniach albo kliknij „Pokaż demo”."); }
+  if(!key){ $("keys").open=true; throw new Error("Wpisz klucz API Google Maps w panelu „Klucze API” albo kliknij „Pokaż demo” w Ustawieniach."); }
   await loadMaps(key);
-  if(authFailed) throw new Error("Google odrzucił klucz. Sprawdź go w Ustawieniach.");
+  if(authFailed) throw new Error("Google odrzucił klucz. Sprawdź go w panelu „Klucze API”.");
 }
 const sleep=ms=>new Promise(r=>setTimeout(r,ms));
 /* Chwilowe błędy Google ponawiamy do 3 razy z rosnącą przerwą.
@@ -719,7 +767,7 @@ function renderUsage(st){
   const opens=st.mon.open||0, hostMB=opens*PAGE_KB/1024, hostCr=hostMB/1024*20;
   const other=OTHER_ITEMS.map((o,n)=>{
     let extra="";
-    if(o.k==="host") extra=`<div>to urządzenie: ${opens} otwarć aplikacji ≈ ${hostMB.toFixed(1).replace(".",",")} MB ≈ ${hostCr.toFixed(2).replace(".",",")} z 300 kredytów</div>`;
+    if(o.k==="host") extra=`<div>to urządzenie: ${opens} otwarć aplikacji ≈ ${hostMB.toFixed(1).replace(".",",")} MB (na Netlify ≈ ${hostCr.toFixed(2).replace(".",",")} z 300 kredytów; na GitHub Pages bez znaczenia przy limicie 100 GB)</div>`;
     if(o.k==="data") extra=`<div>zużycie: 0 odczytów i 0 zapisów w Firebase (liczniki ruszą po wdrożeniu kont)</div>`;
     if(o.k==="font") extra=`<div>wybrana: ${esc(fontLabel())}</div>`;
     if(o.k==="trains") extra=`<div>to urządzenie: ${st.mon.trains||0} pobrań w tym miesiącu ≈ ${((st.mon.trainsKB||0)/1024).toFixed(1).replace(".",",")} MB danych komórkowych (przed kompresją)</div>`;
@@ -741,13 +789,14 @@ function renderUsage(st){
     <div>Rzeczywiste koszty całego projektu: <a href="${BILLING_URL}" target="_blank" rel="noopener">Google Cloud → Płatności</a>.</div>
     <details class="engine"><summary>Jak działa ta aplikacja i kto za co płaci</summary>
       <ol>
-        <li><b>Netlify</b> wysyła na telefon plik aplikacji (ok. ${PAGE_KB} KB). Bez opłat.</li>
+        <li><b>Hosting</b> (GitHub Pages albo Netlify) wysyła na telefon plik aplikacji (ok. ${PAGE_KB} KB). Bez opłat.</li>
         <li><b>Telefon</b> liczy kierunki, przycina trasy, wybiera najlepsze, przypisuje strefy popytu i prowadzi to zestawienie. Bez opłat.</li>
         <li><b>Google Maps Platform</b> dostarcza trasy z korkami, adresy i mapę. Za to płaci administrator z konta Google Cloud; miesięczne darmowe pule są wspólne dla wszystkich kluczy.</li>
         <li><b>Wkrótce:</b> konta i zapis danych w Firebase oraz dziennik zużycia w Arkuszu Google, w darmowych limitach.</li>
       </ol>
       <p>Zasady: aplikacja działa samodzielnie, bez sztucznej inteligencji, bez reklam i bez sprzedaży danych. Administrator pilnuje kosztów limitami dziennymi i alertem budżetu, a każdy koszt jest pokazany tutaj.</p>
     </details>`;
+  const cs=$("costSum"); if(cs) cs.textContent=`${usd(cost)} · ${Math.round((st.mon.r||0)/SERVICES[0].free*100)}% puli tras`;
 }
 function paint(){
   if(!last) return;
@@ -1091,7 +1140,11 @@ async function loadDemand(){
       }
     }catch(e){}
   }
+  demand.source="";
+  const loc=readJSON("demandLocal"); // plik wgrany w panelu „Dane popytu”: wygrywa, gdy jest nowszy niż dane aplikacji
+  if(loc&&loc.table&&(!demand.updated||String(loc.updated)>String(demand.updated))){ demand.table=loc.table; demand.updated=loc.updated; demand.source="local"; }
   paint(); drawDemandZones();
+  try{ renderDemandPane(); }catch(e){}
 }
 function demandDateText(){
   if(!demand.updated) return "dane popytu: data nieznana";
@@ -1213,7 +1266,7 @@ function trainPos(s,t){ const f=s.arr>s.dep?Math.min(1,Math.max(0,(t-s.dep)/(s.a
 function crossingWindows(segs,x){
   const passes=[];
   segs.forEach(s=>{ const at=crossAt(s.line,x.road); if(at<0) return;   // tor kursu przecina ulicę w miejscu przejazdu
-    passes.push({t:s.dep+(s.arr-s.dep)*at, name:s.name, head:s.head, rt:s.rt, trip:s.trip||s.id, from:s.from, to:s.to, late:Math.round((s.dep-s.sdep)/60000)||0}); });
+    passes.push({seg:s, at, t:s.dep+(s.arr-s.dep)*at, name:s.name, head:s.head, rt:s.rt, trip:s.trip||s.id, from:s.from, to:s.to, late:Math.round((s.dep-s.sdep)/60000)||0}); });
   passes.sort((a,b)=>a.t-b.t);
   // ten sam kurs na dwóch odcinkach (przyjazd na stację i odjazd) = jedno przejechanie, z postojem w środku
   const wins=[];
@@ -1222,6 +1275,18 @@ function crossingWindows(segs,x){
     if(last&&w.a-last.b<=XING_MERGE*1000){ last.b=Math.max(last.b,w.b); if(!last.trains.some(q=>q.trip===p.trip)) last.trains.push(p); }
     else wins.push(w); });
   return wins;
+}
+/* Pociągi zbliżające się do przejazdu: pozycja na mapie teraz, odległość po torze i szacowany czas przejazdu.
+   Liczone tylko dla pociągów, które już jadą odcinkiem prowadzącym przez przejazd (są na mapie przed przejazdem). */
+function approaching(wins,now){
+  const out=[];
+  (wins||[]).forEach(w=>w.trains.forEach(p=>{
+    const s=p.seg; if(!s||p.t<now||s.dep>now) return;
+    const f=s.arr>s.dep?(now-s.dep)/(s.arr-s.dep):0; if(f>=p.at) return;
+    let len=0; for(let i=1;i<s.line.length;i++) len+=mDist(s.line[i-1],s.line[i]);
+    out.push({p,w,km:(p.at-f)*len/1000,min:Math.max(0,(p.t-now)/60000)});
+  }));
+  return out.sort((a,b)=>a.p.t-b.p.t);
 }
 /* stan przejazdu w chwili t: closed / soon (do 5 min) / free */
 function crossingState(wins,t){
@@ -1242,7 +1307,7 @@ async function fetchTrains(force){
     const r=await fetch(u,{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status);
     const txt=await r.text(); train.kb=Math.round(txt.length/1024);
     const seen=new Set(); train.segs=trainSegments(JSON.parse(txt)).filter(s=>!seen.has(s.id)&&seen.add(s.id));
-    train.wins={}; CROSSINGS.forEach(x=>{ train.wins[x.id]=crossingWindows(train.segs,x); xingRemember(x.id,train.wins[x.id]); });
+    train.wins={}; CROSSINGS.forEach(x=>{ train.wins[x.id]=crossingWindows(train.segs,x); });
     train.at=Date.now(); train.err="";
     addUsage("trains",1,"pociągi na żywo"); addUsage("trainsKB",train.kb||0,"dane pociągów (KB)");
   }catch(e){ train.err="Transitous nie odpowiada ("+(e.message||"błąd")+"). Pozostałe funkcje działają."; }
@@ -1269,10 +1334,12 @@ function drawTrains(){ try{
       onAdd(){ this.box=document.createElement("div"); this.getPanes().overlayMouseTarget.appendChild(this.box); }
       draw(){
         const pr=this.getProjection(); if(!pr) return; const now=Date.now(); let h="";
+        const appr=new Set(); CROSSINGS.forEach(x=>approaching(train.wins[x.id],now).forEach(a=>appr.add(a.p.seg)));
         train.segs.filter(s=>s.dep<=now&&now<=s.arr).forEach(s=>{ const p=trainPos(s,now), q=pr.fromLatLngToDivPixel(new google.maps.LatLng(p[0],p[1]));
-          h+=`<div class="train${s.rt?"":" sched"}" style="left:${q.x}px;top:${q.y}px" title="${esc(s.name+" → "+s.head)}">${esc(s.name.split(" ")[0])}</div>`; });
+          h+=`<div class="train${s.rt?"":" sched"}${appr.has(s)?" appr":""}" style="left:${q.x}px;top:${q.y}px" title="${esc(s.name+" → "+s.head)}">${esc(s.name.split(" ")[0])}</div>`; });
         CROSSINGS.forEach(x=>{ const st=crossingState(train.wins[x.id]||[],now), q=pr.fromLatLngToDivPixel(new google.maps.LatLng(x.pos[0],x.pos[1]));
-          h+=`<div class="xmark ${st.k}" style="left:${q.x}px;top:${q.y}px" title="${esc(x.short+": "+XING_NAMES[st.k])}"><span aria-hidden="true">✕</span></div>`; });
+          const tag=st.w&&st.k!=="free"?`<span class="xtime">${hhmm(st.w.a)}–${hhmm(st.w.b)}</span>`:"";
+          h+=`<div class="xmark ${st.k}" style="left:${q.x}px;top:${q.y}px" title="${esc(x.short+": "+XING_NAMES[st.k])}"><span aria-hidden="true">✕</span>${tag}</div>`; });
         this.box.innerHTML=h;
       }
       onRemove(){ this.box.remove(); }
@@ -1293,50 +1360,15 @@ function renderTrainInfo(){
       :st.k==="soon"?`możliwe zamknięcie od ok. ${hhmm(st.w.a)} do ${hhmm(st.w.b)} (${who(st.w)})`
       :`w najbliższych ${TRAIN_AHEAD_MIN} min: ${wins.length?"zamknięcie od ok. "+hhmm(wins[0].a):"brak pociągów pasażerskich"}`;
     const next=wins.filter(w=>w!==st.w).slice(0,4).map(w=>`${hhmm(w.a)}–${hhmm(w.b)}`).join(" · ");
-    h+=`<div class="xrow"><span class="xmark ${st.k} inline" aria-hidden="true"><span>✕</span></span><div><b>${esc(x.short)}:</b> ${head}${next?`<div class="xnext">dalej: ${next}</div>`:""}</div></div>`;
+    const ap=approaching(wins,now).map(a=>`<div class="xappr">${esc(a.p.name.split(" ")[0])} → ${esc(a.p.head||a.p.to)}: ${a.km.toFixed(1).replace(".",",")} km od przejazdu, przejazd ok. ${hhmm(a.p.t)}${a.min<1?" (teraz)":` (za ${Math.round(a.min)} min)`}, rogatki ok. ${hhmm(a.w.a)}–${hhmm(a.w.b)}</div>`).join("");
+    h+=`<div class="xrow"><span class="xmark ${st.k} inline" aria-hidden="true"><span>✕</span></span><div><b>${esc(x.short)}:</b> ${head}${ap?`<div class="xapprh">Zbliża się:</div>${ap}`:""}${next?`<div class="xnext">dalej: ${next}</div>`:""}</div></div>`;
   });
   const n=train.segs.filter(s=>s.dep<=now&&now<=s.arr).length;
   h+=`<div class="xmeta">${train.err?esc(train.err):train.at?`pociągi na mapie: ${n} · dane z ${hhmm(train.at)}, odświeżanie co ${TRAIN_REFRESH/60000} min · ok. ${train.kb||0} KB`:"pobieram pociągi…"}</div>
   <div class="xmeta">Szacunek z rozkładu i opóźnień pociągów pasażerskich. Pozycje pociągów są wyliczone, nie z GPS. Nie obejmuje pociągów towarowych. Zawsze stosuj się do rogatek i sygnałów na miejscu.
   Źródło: <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a> (rozkłady PKP Polskie Linie Kolejowe S.A. ze zbioru Polish Trains, CC BY 4.0) · przejazd: © autorzy OpenStreetMap.</div>
-  ${xingMeasureHtml()}`;
+`;
   box.innerHTML=h;
-  box.querySelectorAll("[data-xev]").forEach(b=>b.onclick=()=>xingMark(b.dataset.xev));
-  const ex=$("xExport"); if(ex) ex.onclick=xingExport;
-  const cl=$("xClear"); if(cl) cl.onclick=()=>{ store.set("xingLog","[]"); renderTrainInfo(); };
-}
-/* Tryb pomiarów w terenie: stojąc przy przejeździe naciskasz „opadły” i „podniesione”; aplikacja porównuje z prognozą. */
-function xingRemember(id,wins){ try{
-  const day=24*3600e3, now=Date.now();
-  let hist=JSON.parse(store.get("xingPred","[]")||"[]").filter(w=>now-w.a<day);
-  wins.forEach(w=>{ const key=id+"|"+w.trains.map(p=>p.trip).join("+");
-    const i=hist.findIndex(h=>h.key===key); const rec={key,id,a:w.a,b:w.b,trains:w.trains.map(p=>p.name).join(", ")};
-    if(i>=0) hist[i]=rec; else hist.push(rec); });
-  store.set("xingPred",JSON.stringify(hist.slice(-200)));
- }catch(e){} }
-function xingMark(ev){
-  const log=JSON.parse(store.get("xingLog","[]")||"[]");
-  log.push({t:Date.now(),ev,x:CROSSINGS[0].id}); store.set("xingLog",JSON.stringify(log.slice(-500))); renderTrainInfo();
-}
-function xingCompare(){
-  const pred=JSON.parse(store.get("xingPred","[]")||"[]"), log=JSON.parse(store.get("xingLog","[]")||"[]");
-  return log.map(e=>{ const k=e.ev==="down"?"a":"b";
-    let best=null; pred.filter(w=>w.id===e.x).forEach(w=>{ const d=(e.t-w[k])/60000; if(!best||Math.abs(d)<Math.abs(best.d)) best={d,w}; });
-    return {...e,diff:best&&Math.abs(best.d)<=20?best.d:null,pred:best&&Math.abs(best.d)<=20?best.w:null}; });
-}
-function xingMeasureHtml(){
-  const rows=xingCompare(), withPred=rows.filter(r=>r.diff!==null), ok=withPred.filter(r=>Math.abs(r.diff)<=3).length;
-  const sum=rows.length?`zapisano ${rows.length} · z prognozą w pobliżu: ${withPred.length} · zgodne ±3 min: ${withPred.length?Math.round(ok/withPred.length*100):0}%`:"brak pomiarów";
-  return `<details class="xmeas"><summary>Pomiary w terenie</summary>
-    <div class="xmeta">Stojąc przy przejeździe, naciśnij przycisk w chwili, gdy rogatki opadną lub się podniosą. Aplikacja porówna to z prognozą. Kryterium pilotażu: co najmniej 80% zgodnych w ±3 min.</div>
-    <div class="xbtns"><button data-xev="down">Rogatki opadły</button><button data-xev="up">Rogatki podniesione</button></div>
-    <div class="xmeta">${sum}</div>
-    <div class="xbtns"><button id="xExport">Pobierz CSV</button>${rows.length?'<button id="xClear">Wyczyść</button>':""}</div></details>`;
-}
-function xingExport(){
-  const rows=xingCompare(), f=t=>new Date(t).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"});
-  const csv="czas;zdarzenie;prognoza_od;prognoza_do;różnica_min;pociągi\n"+rows.map(r=>[f(r.t),r.ev==="down"?"opadły":"podniesione",r.pred?f(r.pred.a):"",r.pred?f(r.pred.b):"",r.diff===null?"":r.diff.toFixed(1).replace(".",","),r.pred?r.pred.trains:""].join(";")).join("\n");
-  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"})); a.download="pomiary-rogatek.csv"; a.click();
 }
 /* Kafelek: czy trasa przechodzi przez przejazd i co prawdopodobnie zastaniesz, wyjeżdżając teraz. Nie zmienia czasu ani kolejności kafelków. */
 function routeXing(r){
@@ -1392,16 +1424,66 @@ $("font").value=fontKey(); applyFont(fontKey());
 $("font").addEventListener("change",()=>{ applyFont($("font").value); saveNote(""); }); // podgląd od razu, zapis przyciskiem
 $("demandUrl").value=store.get("demandUrl","");
 $("save").addEventListener("click",()=>{
-  const newKey=$("key").value.trim(), keyChanged=newKey!==store.get("key","");
-  store.set("key",newKey); store.set("radius",$("radius").value); store.set("auto",$("auto").value);
+  store.set("radius",$("radius").value); store.set("auto",$("auto").value);
   store.set("streets",$("streets").checked?"1":"0"); store.set("colormode",$("colormode").value);
   store.set("font",$("font").value);
-  const du=$("demandUrl").value.trim(); if(du!==store.get("demandUrl","")){ store.set("demandUrl",du); loadDemand(); }
-  if(keyChanged&&mapsReady){ location.reload(); return; } // nowy klucz wymaga ponownego wczytania Google Maps
   schedule(); paint(); if(lastRoutes) renderRoutes();
   saveNote("Zapisano. Kolor kafelków i czcionka zmieniają się od razu, odległość działa przy najbliższym „Sprawdź teraz”."); // zapis nie pobiera danych i nie zużywa zapytań
 });
 function saveNote(t){ $("saveNote").textContent=t; }
+/* ---------- panele: klucze, koszty, dane popytu ---------- */
+function keySummary(){ const k=store.get("key",""); $("keySum").textContent=k?"zapisany · …"+k.slice(-4):"brak klucza"; }
+keySummary();
+$("keyShow").onclick=()=>{ const i=$("key"); i.type=i.type==="password"?"text":"password"; $("keyShow").textContent=i.type==="password"?"Pokaż":"Ukryj"; };
+$("keySave").onclick=()=>{
+  const newKey=$("key").value.trim(), changed=newKey!==store.get("key","");
+  store.set("key",newKey); keySummary();
+  if(changed&&mapsReady){ location.reload(); return; } // nowy klucz wymaga ponownego wczytania Google Maps
+  $("keyNote").textContent=newKey?"Zapisano klucz w pamięci telefonu.":"Usunięto klucz.";
+};
+/* Panele działają jak akordeon: otwarcie jednego zamyka pozostałe (także w przeglądarkach bez atrybutu name). */
+document.querySelectorAll("details.pane").forEach(d=>d.addEventListener("toggle",()=>{
+  if(d.open) document.querySelectorAll("details.pane").forEach(o=>{ if(o!==d) o.open=false; });
+  if(d.open&&d.id==="demandPane") renderDemandPane();
+}));
+let demUpload=null;
+function renderDemandPane(){
+  const loc=readJSON("demandLocal");
+  const src=demand.source==="local"?"wgrany plik (tylko ten telefon)":store.get("demandUrl","").trim()?"własny adres":"plik popyt.json aplikacji";
+  $("demNow").textContent=demand.table?`Teraz: ${Object.keys(demand.table).length} strefy · ${demandDateText()} · źródło: ${src}`:"Teraz: brak danych popytu.";
+  $("demSum").textContent=demand.updated?fmtDemandDate(demand.updated):"harmonogram i strefy";
+  $("demReset").hidden=!loc;
+  $("demandUrl").value=store.get("demandUrl","");
+}
+function checkDemandTable(t){
+  const names=(demand.zones||[]).map(z=>z.name), errs=[];
+  const zs=Object.keys(t);
+  if(names.length) names.forEach(n=>{ if(!t[n]) errs.push("brak strefy „"+n+"”"); });
+  zs.forEach(z=>{ if(names.length&&!names.includes(z)) errs.push("nieznana strefa „"+z+"”");
+    for(let d=1;d<=7;d++){ const h=t[z][d]; if(!h||h.length<24||h.some(v=>!(v>=1&&v<=DEMAND_MAX))) { errs.push(`„${z}”, dzień ${d}: brak godzin albo wartości spoza 1–${DEMAND_MAX}`); break; } } });
+  return errs;
+}
+$("demFile").onchange=async e=>{
+  const f=e.target.files&&e.target.files[0]; demUpload=null; $("demUse").disabled=$("demDownload").disabled=true;
+  if(!f) return;
+  const parsed=parseDemand(await f.text());
+  if(!parsed){ $("demCheck").textContent="Nie rozpoznano tabeli. Sprawdź układ kolumn."; return; }
+  const errs=checkDemandTable(parsed.table);
+  if(errs.length){ $("demCheck").textContent="Błędy: "+errs.slice(0,4).join("; ")+(errs.length>4?` (i ${errs.length-4} więcej)`:""); return; }
+  const updated=parsed.updated||new Date(f.lastModified||Date.now()).toLocaleString("sv-SE",{timeZone:"Europe/Warsaw"}).replace(" ","T").slice(0,16); // czas polski zmiany pliku
+  demUpload={table:parsed.table,updated,name:f.name};
+  $("demCheck").textContent=`OK: ${Object.keys(parsed.table).length} strefy × 7 dni × 24 h, wartości 1–${DEMAND_MAX}. Data danych: ${fmtDemandDate(updated)}.`;
+  $("demUse").disabled=$("demDownload").disabled=false;
+};
+$("demUse").onclick=()=>{ if(!demUpload) return;
+  store.set("demandLocal",JSON.stringify({...demUpload,at:Date.now()}));
+  demand.table=demUpload.table; demand.updated=demUpload.updated; demand.source="local";
+  paint(); drawDemandZones(); renderDemandPane(); $("demCheck").textContent="Nowe dane działają na tym telefonie."; };
+$("demDownload").onclick=()=>{ if(!demUpload) return;
+  const out={updated_at:demUpload.updated,zrodlo:demUpload.name,skala:DEMAND_MAX,strefy:demUpload.table};
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"})); a.download="popyt.json"; a.click(); };
+$("demReset").onclick=()=>{ try{ localStorage.removeItem("demandLocal"); }catch(e){} store.set("demandCache",""); demand.source=""; loadDemand().then(renderDemandPane); };
+$("demUrlSave").onclick=()=>{ const du=$("demandUrl").value.trim(); store.set("demandUrl",du); loadDemand().then(renderDemandPane); };
 $("demo").addEventListener("click",demo);
 $("go").addEventListener("click",()=>{ keepAwake(); check("Sprawdź teraz"); });
 $("grid").addEventListener("click",e=>{
@@ -1425,7 +1507,7 @@ applyTrains();
 $("lyrDemand").onchange=e=>{ store.set("lyrDemand",e.target.checked?"1":"0"); drawDemandZones(); };
 applyTrafficLayer(); schedule(); $("ver").textContent="Wersja "+APP_VERSION;
 loadOsiedla().then(addOsiedlaLayer);
-addUsage("open",1,"otwarcie aplikacji"); // do szacunku zużycia hostingu Netlify
+addUsage("open",1,"otwarcie aplikacji"); // do szacunku zużycia hostingu
 loadDemand();
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{}); // PWA: instalacja i ekran offline
 if(store.get("key","")){ $("status").textContent="Naciśnij „Sprawdź teraz”"; autoDue(); } else demo(); // przy otwarciu pobiera tylko, gdy włączone odświeżanie i minął jego czas

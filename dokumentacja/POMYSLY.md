@@ -293,6 +293,8 @@ Moderacja: punkt pojawia się w aplikacji dopiero po zatwierdzeniu w Arkuszu (ko
 
 ### Do zrobienia: aktualizacja ze zdjęć przez AI (G1, ustalone 30.11.2026)
 
+**Stan 1.7.0:** w aplikacji jest panel „Dane popytu” (osobny, zwijany): wgranie tabeli CSV działa już teraz, bez AI; pole na zdjęcia czeka na skrypt administratora.
+
 **Ustalenie (potwierdzone 30.11.2026):** odczyt działa **tylko na przycisk** administratora („Odczytaj harmonogram”), gdy wrzucisz nowe zdjęcia albo plik z tabelą. Plik z tabelą (CSV, Excel) skrypt odczyta bez AI; AI jest potrzebne tylko do zdjęć. Aplikacja kierowców nigdy nie wywołuje AI: przełącznik „Strefy popytu” w legendzie i paski na kafelkach tylko pokazują gotowy plik z harmonogramem (0 zł, bez AI). Przy kilku odczytach w tygodniu darmowy poziom Gemini wystarcza z ogromnym zapasem.
 
 ```
@@ -404,8 +406,8 @@ Właściciel zdecydował: na etapie testów (korzysta tylko administrator) pokaz
 
 - **Źródło:** Transitous (otwarte API bez klucza, to samo, którego używa DoLab Infra): rozkłady i opóźnienia pociągów pasażerskich (dane PKP PLK ze zbioru Polish Trains, CC BY 4.0). Pobieranie tylko po włączeniu warstwy „Pociągi i rogatki Awicenny” i co 2 min, gdy aplikacja jest na ekranie. 0 zł, ok. 0,5 MB na pobranie.
 - **Kafelki:** jeśli trasa prowadzi przez przejazd, plakietka pokazuje, czy przy dojeździe rogatki będą prawdopodobnie zamknięte i ile można czekać.
-- **Pomiary:** tryb „Pomiary w terenie” w aplikacji (przyciski przy przejeździe, porównanie z prognozą, CSV). Pomiaru w terenie nie da się zrobić zdalnie, bo nikt nie publikuje stanu rogatek: trzeba stać przy przejeździe.
-- **Sprawdzenie na prawdziwych danych (30.11.2026, 16:10):** prognoza zamknięć do 19:12: 16:15–16:18, 16:42–16:45, 17:05–17:09, 17:28–17:32, 17:55–18:00, 18:37–18:40, 18:45–18:49, 19:09–19:12 (pociągi D6, D60, KD Sprinter i REG z Kątów Wrocławskich). Do porównania na miejscu.
+- **Bez ręcznych pomiarów** (decyzja 30.11.2026; tryb z 1.6.0 usunięty w 1.7.0). Zamiast nich: gdy pociąg zbliża się do przejazdu, aplikacja szacuje z jego pozycji na mapie odległość i godzinę przejazdu oraz godziny rogatek.
+- **Sprawdzenie na prawdziwych danych (30.11.2026, 16:10):** prognoza zamknięć do 19:12: 16:15–16:18, 16:42–16:45, 17:05–17:09, 17:28–17:32, 17:55–18:00, 18:37–18:40, 18:45–18:49, 19:09–19:12 (pociągi D6, D60, KD Sprinter i REG z Kątów Wrocławskich).
 - Szczegóły działania: `DOKUMENTACJA.md`, sekcja 6 „Pociągi i rogatki”.
 
 ### Źródło danych (docelowo)
@@ -439,7 +441,7 @@ Właściciel zdecydował: na etapie testów (korzysta tylko administrator) pokaz
 
 1. **Później (pomysł):** wniosek o klucz Basic na pdp-api.plk-sa.pl (formularz, potwierdzenie e-mail; rozpatrzenie 3–5 dni roboczych; klucz wyświetla się raz, trzeba go zapisać). Jeśli wniosek ma być w imieniu Dolnośląskiego Laboratorium Nowych Technologii, uzgodnić to z Zarządem.
 2. Potwierdzić dokładne położenie przejazdu w OpenStreetMap (wstępnie: odcinek ul. Ibn Siny Awicenny ok. 51,0904–51,0917 N, 16,9504–16,9512 E) i numer z żółtej naklejki PLK na miejscu.
-3. Pomiary w terenie przez 2–3 popołudnia trybem „Pomiary w terenie” w aplikacji. Kryterium: co najmniej 80% zamknięć w prognozowanym oknie ±3 min. Na tej podstawie poprawić zapasy `XING_LEAD` i `XING_TRAIL`.
+3. Ręcznych pomiarów nie robimy. Zapasy `XING_LEAD` i `XING_TRAIL` można poprawić na podstawie uwag z jazdy.
 4. Zastrzeżenie w aplikacji: **wdrożone** (panel pociągów: szacunek, bez pociągów towarowych, zawsze stosuj się do rogatek; źródła Transitous, PKP PLK i OpenStreetMap).
 5. Przed udostępnieniem innym kierowcom: zapytać PLK o publikację danych przetworzonych; sprawdzić warunki Transitous (użytek niekomercyjny, „lekki”); rozważyć więcej przejazdów.
 6. Koszt: 0 zł; transfer do ok. 15 MB na godzinę z włączoną warstwą.
