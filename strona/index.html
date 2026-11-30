@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Róża">
+<meta name="apple-mobile-web-app-title" content="Róża Taxi">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap" rel="stylesheet">
@@ -57,7 +57,7 @@ h1{font-size:17px;margin:0;font-weight:700}
   padding:3px 2px;border-radius:6px;background:rgba(11,16,19,.6)}
 .tile .dem[hidden]{display:none}
 .tile .dem .seg{display:flex;flex-direction:column-reverse;gap:2px}
-.tile .dem i{display:block;width:7px;height:11px;border-radius:2px;border:1px solid rgba(255,255,255,.6)}
+.tile .dem i{display:block;width:7px;height:9px;border-radius:2px;border:1px solid rgba(255,255,255,.6)}
 .tile .dem small{writing-mode:vertical-rl;transform:rotate(180deg);font-size:7px;line-height:1;font-weight:700;letter-spacing:.06em;color:#e6edf0;text-transform:uppercase}
 .tile.sel{box-shadow:0 0 0 3px var(--accent)}
 .center{background:var(--panel);border:1px solid var(--line);justify-content:center;gap:2px}
@@ -71,6 +71,42 @@ h1{font-size:17px;margin:0;font-weight:700}
 .pin.best{width:32px;height:32px;font-size:15px;border-width:3.5px}
 .pin.small{width:24px;height:24px;font-size:10px;border-width:2px}
 .pin.me{width:11px;height:11px;background:#fff;border:2.5px solid #4fb3d9;box-shadow:0 0 0 2px #0b1013}
+.tile.hasx{padding-top:22px}
+.tile .xing{position:absolute;left:50%;transform:translateX(-50%);top:4px;font-size:10px;font-weight:800;line-height:1;padding:3px 5px;border-radius:6px;background:rgba(15,20,23,.78);color:#fff;white-space:nowrap}
+.tile .xing.closed{background:#c62828;color:#fff} .tile .xing.soon{background:#ffb300;color:#1b1400}
+.train{position:absolute;transform:translate(-50%,-50%);padding:2px 5px;border-radius:6px;background:#f5f5f5;color:#111;font-size:10px;font-weight:800;
+  border:1.5px solid #111;box-shadow:0 1px 3px rgba(0,0,0,.5);white-space:nowrap;pointer-events:auto}
+.train.sched{background:#cfd8dc;border-style:dashed}
+.xmark{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;
+  font-size:15px;font-weight:900;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.6);background:#546e7a;color:#fff}
+.xmark.closed{background:#c62828} .xmark.soon{background:#ffb300;color:#1b1400}
+.xmark.inline{position:static;transform:none;flex:none;width:20px;height:20px;font-size:13px}
+.traininfo{margin:8px 0;padding:10px;border:1px solid var(--line);border-radius:12px;font-size:13px}
+.traininfo .xrow{display:flex;gap:8px;align-items:flex-start}
+.traininfo .xnext{font-size:12px;color:var(--muted);margin-top:2px}
+.traininfo .xmeta{font-size:11px;color:var(--muted);margin-top:6px}
+.traininfo a{color:var(--accent)}
+.traininfo .xbtns{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.traininfo .xbtns button{flex:1;min-height:40px;font-size:13px}
+.traininfo .xmeas summary{margin-top:8px;font-size:12px;color:var(--accent);cursor:pointer;min-height:28px;display:flex;align-items:center}
+.nav{margin:10px 0;padding:10px;border:1px solid var(--line);border-radius:12px;background:rgba(255,255,255,.02)}
+.nav b{display:block;font-size:13px;margin-bottom:6px}
+.navrow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:4px 0}
+.navlab{min-width:58px;font-size:12px;color:var(--muted)}
+.navbtn{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:44px;padding:0 16px 0 12px;border-radius:999px;font-size:14px;font-weight:700;text-decoration:none;border:1px solid var(--line);color:var(--text);background:var(--panel)}
+.navbtn.nav-g{background:#1A73E8;border-color:#1A73E8;color:#fff}
+.navbtn.nav-w{background:#33CCFF;border-color:#33CCFF;color:#0b2433}
+.navbtn.nav-o{background:transparent}
+.navbtn:active{transform:scale(.97)}
+.navbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.navhint{font-size:11px;color:var(--muted);margin-top:4px}
+.zlabel{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;pointer-events:none;
+  padding:3px 8px;border-radius:999px;background:rgba(15,20,23,.72);border:1px solid rgba(142,124,255,.55);font-size:11px;font-weight:600;color:#e9e6ff;letter-spacing:.02em}
+.zlabel .zb{display:inline-flex;gap:2px;align-items:flex-end}
+.zlabel .zb i{display:block;width:4px;height:9px;border-radius:1px;background:rgba(142,124,255,.25)}
+.zlabel .zb i.on{background:#8E7CFF}
+.zscale{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
+.zscale i{display:inline-block;width:14px;height:10px;border-radius:2px;border:1px solid rgba(142,124,255,.6)}
 .oslabel{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;pointer-events:none;
   font:500 11px/1.15 var(--map-font);letter-spacing:.16em;text-transform:uppercase;color:var(--label);opacity:.5}
 button,select,input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
@@ -108,7 +144,10 @@ label b{color:var(--text)}
 .mapcap{font-size:12px;color:var(--muted)}
 .layers{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);align-items:center}
 .layers b{color:var(--text);font-weight:600}
-.layers label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.layers label{display:flex;flex-direction:row;align-items:center;gap:6px;cursor:pointer;margin:0;font-size:13px;color:var(--text);padding:4px 10px 4px 6px;border:1px solid var(--line);border-radius:999px}
+.layers label[hidden]{display:none}
+.layers b{width:100%}
+.layers .lhint{width:100%}
 .layers input{width:18px;height:18px;accent-color:var(--accent);margin:0}
 .layers .lhint{font-size:11px;color:#b7c4cb}
 .ustat{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
@@ -151,7 +190,7 @@ label b{color:var(--text)}
     <div class="legend">
       <span id="legendColors"></span>
       <span>biała ramka: najlepszy · ★ najszybszy</span>
-      <span id="demLegend" hidden>pasek po prawej: prognozowany popyt (1 czerwony niski · 2 żółte średni · 3 zielone wysoki)</span>
+      <span id="demLegend" hidden>pasek po prawej: prognozowany popyt 1–4 (1 niski · 2 umiarkowany · 3 wysoki · 4 bardzo wysoki) · <span id="demDate"></span></span>
       <span>Powered by Google</span>
     </div>
 
@@ -175,8 +214,14 @@ label b{color:var(--text)}
     <div id="mapDemo"></div>
     <div class="layers" id="layers"><b>Warstwy mapy:</b>
       <label><input type="checkbox" id="lyrTraffic"> Korki na ulicach (Google)</label>
-      <span class="lhint">w cenie mapy: włączanie i wyłączanie nic nie kosztuje</span>
+      <label id="lyrDemandWrap" hidden><input type="checkbox" id="lyrDemand"> Strefy popytu <span class="zscale" aria-hidden="true"><i style="background:rgba(142,124,255,.06)"></i><i style="background:rgba(142,124,255,.15)"></i><i style="background:rgba(142,124,255,.26)"></i><i style="background:rgba(142,124,255,.40)"></i></span></label>
+      <label><input type="checkbox" id="lyrTransit"> Komunikacja miejska</label>
+      <label><input type="checkbox" id="lyrBike"> Trasy rowerowe</label>
+      <label><input type="checkbox" id="lyrSat"> Widok satelitarny</label>
+      <label><input type="checkbox" id="lyrTrain"> Pociągi i rogatki Awicenny (na żywo)</label>
+      <span class="lhint">wszystkie warstwy są w cenie mapy: włączanie i wyłączanie nic nie kosztuje</span>
     </div>
+    <div id="trainInfo" class="traininfo" hidden></div>
     <div class="mapcap" id="mapcap">Biała kropka: miejsce pomiaru. Numery tras odpowiadają numerom na kafelkach. Mapa jest poglądowa.</div>
   </div>
 
@@ -201,7 +246,7 @@ label b{color:var(--text)}
       <label for="font">Czcionka aplikacji
         <select id="font"></select>
       </label>
-      <label for="demandUrl">Prognoza popytu: adres harmonogramu (Arkusz Google opublikowany jako CSV)
+      <label for="demandUrl">Prognoza popytu: inny adres harmonogramu (puste = plik popyt.json aplikacji; można podać JSON albo CSV z Arkusza Google)
         <input id="demandUrl" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/…/pub?output=csv">
       </label>
       <div class="row">
@@ -216,7 +261,7 @@ label b{color:var(--text)}
 </div>
 
 <script>
-const APP_VERSION="1.5.0"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
+const APP_VERSION="1.6.0"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
 const DIRS=[ /* nr: 1 = północ, dalej zgodnie z ruchem wskazówek zegara; c: kolor trasy na mapie */
   {n:"Pn-Zach",b:315,nr:8,c:"#9fa8da"},{n:"Północ",b:0,nr:1,c:"#4fc3f7"},{n:"Pn-Wsch",b:45,nr:2,c:"#ce93d8"},
   {n:"Zachód",b:270,nr:7,c:"#4db6ac"},null,{n:"Wschód",b:90,nr:3,c:"#ff8a65"},
@@ -260,6 +305,15 @@ const OTHER_ITEMS=[
   {k:"host", item:"Hosting aplikacji", sku:"Netlify · plan Free", status:"zewn",
    limits:"300 kredytów miesięcznie: wgranie nowej wersji 15, 1 GB pobrań 20. Po limicie strona pauzuje do końca miesiąca, bez rachunku.",
    ff:"Serwery Netlify wysyłają plik aplikacji (ok. 60 KB) na telefon przy otwarciu. Zużycia nie da się zmierzyć w aplikacji: sprawdzaj w panelu Netlify (Usage). Poniżej szacunek dla tego urządzenia."},
+  {k:"dem", item:"Prognoza popytu i strefy na mapie", sku:"pliki aplikacji (popyt.json, strefy.geojson) · bez opłat", status:"teraz",
+   limits:"brak osobnych limitów: ok. 4,5 KB pobierane z Netlify najwyżej raz na godzinę (wliczone w pozycję Hosting).",
+   ff:"Strefę punktu docelowego i kolor stref liczy sam telefon: 0 zapytań do Google. Strefy są rysowane na już wczytanej mapie, więc nie zwiększają liczby wczytań. Aktualizacja harmonogramu ze zdjęć przez AI jest w planie (bez opłat w darmowym poziomie)."},
+  {k:"trains", item:"Pociągi na żywo i rogatki (Transitous)", sku:"Transitous: otwarte API bez klucza · bez opłat", status:"teraz",
+   limits:"bez opłat do użytku niekomercyjnego i „lekkiego”: pobieranie co 2 min tylko przy włączonej warstwie i otwartej aplikacji. Usługa społecznościowa, bez gwarancji dostępności. Uwaga na transfer: ok. 0,5 MB na pobranie, czyli do ok. 15 MB na godzinę z włączoną warstwą.",
+   ff:"Transitous łączy rozkłady i opóźnienia pociągów (dane PKP PLK ze zbioru Polish Trains). Telefon sam wylicza pozycje pociągów i okna zamknięcia rogatek. Bez klucza, bez Google, bez AI. Później może je zastąpić oficjalne API PKP PLK (klucz na wniosek, też bezpłatne)."},
+  {k:"nav", item:"Nawigacja z kafelka (Google Maps, Waze)", sku:"zwykłe linki do aplikacji nawigacji · bez opłat", status:"teraz",
+   limits:"brak: link nie jest zapytaniem do Google Maps Platform.",
+   ff:"Przycisk otwiera Google Maps albo Waze na Twoim telefonie z punktem docelowym kafelka. Trasę liczy już tamta aplikacja, na jej koszt, nie z klucza Róży."},
   {k:"font", item:"Czcionki", sku:"Google Fonts · bez opłat", status:"teraz",
    limits:"bez limitów dla takich zastosowań.",
    ff:"Google udostępnia kroje pisma za darmo. Czcionka systemowa w ogóle nie łączy się z Google."},
@@ -274,11 +328,16 @@ const FONTS={
   inter:{label:"Inter",css:"Inter:wght@400;600;700;800",family:'"Inter",system-ui,sans-serif'},
   roboto:{label:"Roboto",css:"Roboto:wght@400;500;700;900",family:'"Roboto",system-ui,sans-serif'}
 };
-/* Prognoza popytu: strefy w pliku strefy.geojson (obok index.html), harmonogram z Arkusza Google opublikowanego jako CSV.
-   Kolumny CSV: strefa, dzien (pn, wt, sr, cz, pt, so, nd), h0 … h23; wartości 1 (niski), 2 (średni), 3 (wysoki). */
+/* Prognoza popytu: strefy w pliku strefy.geojson, harmonogram w pliku popyt.json (obok index.html).
+   Opcjonalnie inny adres w Ustawieniach: JSON jak popyt.json albo CSV „Strefa;Godzina;Pon;…;Nd” (wartości 1–4). */
 const DEMAND_TTL=60*60000;  // harmonogram pobierany najwyżej raz na godzinę, potem z pamięci telefonu
-const DEMAND_COLORS={1:"#FF6B5A",2:"#F5C542",3:"#3DDC84"};
-const DEMAND_NAMES={1:"niski",2:"średni",3:"wysoki"};
+const DEMAND_MAX=4;          // skala popytu 1–4
+const DEMAND_COLORS={1:"#FF6B5A",2:"#FF9F43",3:"#F5C542",4:"#3DDC84"};
+const DEMAND_NAMES={1:"niski",2:"umiarkowany",3:"wysoki",4:"bardzo wysoki"};
+const DEMAND_ZONE_COLOR="#8E7CFF";                          // kolor stref na mapie: spokojny fiolet, nie myli się z korkami ani trasami
+const DEMAND_ZONE_OPACITY={0:0,1:0.06,2:0.15,3:0.26,4:0.40}; // wypełnienie: im wyższy popyt, tym mniej przezroczysta strefa
+const DEMAND_ZONE_STROKE={0:0.25,1:0.30,2:0.40,3:0.55,4:0.75}; // obrys: przy wyższym popycie wyraźniejszy
+const DEMAND_STALE_DAYS=8;    // starsze dane popytu dostają ostrzeżenie
 const PAGE_KB=60; // przybliżony rozmiar aplikacji pobieranej z Netlify przy otwarciu
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -450,7 +509,7 @@ async function ensureMap(center){
     addUsage("map",1,"otwarcie mapy"); // Google liczy jedno wczytanie mapy na każde utworzenie mapy
     gmap.addListener("zoom_changed",()=>{clearTimeout(zoomTimer); zoomTimer=setTimeout(renderRoutes,60);});
     addOsiedlaLayer();
-    applyTrafficLayer();
+    applyTrafficLayer(); applyMapLayers(); drawDemandZones(); drawTrains();
     gmap.addListener("click",e=>{ if(!picking) return; picking=false; $("map").classList.remove("picking");
       manualOrigin={pos:[e.latLng.lat(),e.latLng.lng()],label:null}; check("pomiar z punktu na mapie"); });
   }
@@ -563,7 +622,7 @@ function legend(){
 /* ---------- logika ---------- */
 function drawEmpty(){
   $("grid").innerHTML=DIRS.map((d,i)=>d
-    ?`<div class="tile" id="t${i}" data-i="${i}" role="button" tabindex="0" aria-label="${d.n}: szczegóły"><div class="dir"><span class="nr" style="background:${d.c}">${d.nr}</span><span class="lab">${d.n}</span><span class="star"></span></div><div class="min">–</div><div class="street"></div><div class="sub">&nbsp;</div><div class="foot"><span class="pct"></span><span class="kmh"></span></div><div class="dem" role="img" hidden><div class="seg"><i></i><i></i><i></i></div><small>popyt</small></div></div>`
+    ?`<div class="tile" id="t${i}" data-i="${i}" role="button" tabindex="0" aria-label="${d.n}: szczegóły"><div class="dir"><span class="nr" style="background:${d.c}">${d.nr}</span><span class="lab">${d.n}</span><span class="star"></span></div><div class="min">–</div><div class="street"></div><div class="sub">&nbsp;</div><div class="foot"><span class="pct"></span><span class="kmh"></span></div><div class="xing" role="img" hidden></div><div class="dem" role="img" hidden><div class="seg"><i></i><i></i><i></i><i></i></div><small>popyt</small></div></div>`
     :`<div class="tile center" id="tc" role="button" tabindex="0" aria-label="Zmień miejsce pomiaru"><div class="lbl">Pomiar z</div><div class="src" id="csrc">GPS</div><div class="addr" id="caddr">–</div><div class="time" id="ctime"></div></div>`).join("");
 }
 function dest(lat,lon,bearing,km){
@@ -663,6 +722,7 @@ function renderUsage(st){
     if(o.k==="host") extra=`<div>to urządzenie: ${opens} otwarć aplikacji ≈ ${hostMB.toFixed(1).replace(".",",")} MB ≈ ${hostCr.toFixed(2).replace(".",",")} z 300 kredytów</div>`;
     if(o.k==="data") extra=`<div>zużycie: 0 odczytów i 0 zapisów w Firebase (liczniki ruszą po wdrożeniu kont)</div>`;
     if(o.k==="font") extra=`<div>wybrana: ${esc(fontLabel())}</div>`;
+    if(o.k==="trains") extra=`<div>to urządzenie: ${st.mon.trains||0} pobrań w tym miesiącu ≈ ${((st.mon.trainsKB||0)/1024).toFixed(1).replace(".",",")} MB danych komórkowych (przed kompresją)</div>`;
     const tag=o.status==="plan"?" · zaplanowane":o.status==="zewn"?" · mierzone u dostawcy":"";
     return `<div class="svc"><div class="hd"><b>${SERVICES.length+n+1}. ${esc(o.item)}</b><b>0,00 USD</b></div>
       <div class="sku">${esc(o.sku)}${tag}</div>${extra}<div>limity: ${esc(o.limits)}</div>${ff(o.ff)}</div>`;
@@ -697,7 +757,7 @@ function paint(){
     if(!DIRS[i]) return;
     const el=$("t"+i); el.className="tile"+(openTile===i?" sel":"");
     const set=(c,v)=>el.querySelector(c).textContent=v;
-    paintDemand(el,r);
+    paintDemand(el,r); paintXing(el,r);
     if(!r||r.error){set(".min",r&&r.error?"!":"✕");set(".street","");set(".sub",r&&r.limit?"limit dzienny":r&&r.error?"błąd Google, sprawdź ponownie":"brak drogi");set(".pct","");set(".kmh","");set(".star","");return;}
     const mins=Math.round(r.t/60), delay=Math.round((r.t-r.free)/60);
     el.classList.add(r.cls); if(r.best) el.classList.add("best");
@@ -763,6 +823,29 @@ function varRow(v,label,isTop){
     <div><div class="st">${esc(v.street||"—")}</div><div class="t2">${esc(label)} · ${v.km.toFixed(1)} km · ${Math.round(v.v)} km/h${delay>0?` · +${delay} korek`:""} · ${Math.round((v.keep||1)*100)}%</div></div>
     <div class="t1">${mins}′${isTop?" ★":""}</div></div>`;
 }
+/* Nawigacja: przyciski otwierają Google Maps albo Waze z punktem docelowym kafelka. To zwykłe linki: 0 zapytań, 0 zł.
+   Na Androidzie dodatkowo „Inna aplikacja” (link geo:), który pozwala wybrać np. Yanosika, jeśli go obsługuje. */
+const IS_ANDROID=/Android/i.test(navigator.userAgent||"");
+function navLinks(pt){
+  const ll=pt[0].toFixed(6)+","+pt[1].toFixed(6);
+  return [
+    {k:"g",name:"Google Maps",href:`https://www.google.com/maps/dir/?api=1&destination=${ll}&travelmode=driving`},
+    {k:"w",name:"Waze",href:`https://waze.com/ul?ll=${encodeURIComponent(ll)}&navigate=yes`},
+    ...(IS_ANDROID?[{k:"o",name:"Inna aplikacja",href:`geo:${ll}?q=${ll}`}]:[])
+  ];
+}
+/* Proste, własne ikony (nie logo aplikacji): pinezka, strzałka nawigacji, kompas. Kolory w barwach aplikacji. */
+const NAV_ICONS={
+  g:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z" fill="currentColor"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>',
+  w:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.5 21 3l-8.5 18-2.2-7.3z" fill="currentColor"/></svg>',
+  o:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="currentColor"/></svg>'};
+function navBlock(points){
+  const ok=points.filter(p=>p&&p.pt);
+  if(!ok.length) return "";
+  const rows=ok.map(p=>`<div class="navrow">${ok.length>1?`<span class="navlab">${esc(p.label)}</span>`:""}${navLinks(p.pt).map(l=>
+    `<a class="navbtn nav-${l.k}" href="${l.href}" target="_blank" rel="noopener" aria-label="Nawiguj ${esc(p.label||"")} w ${l.name}">${NAV_ICONS[l.k]}<span>${l.name}</span></a>`).join("")}</div>`).join("");
+  return `<div class="nav"><b>Nawiguj</b>${rows}<div class="navhint">otwiera aplikację nawigacji z punktem docelowym · bez kosztów · trasa w nawigacji może się różnić od tej w Róży</div></div>`;
+}
 function openDetail(i){
   const d=DIRS[i]; if(!d||!last) return;
   openTile=i; paint(); if(lastRoutes) renderRoutes();
@@ -771,6 +854,7 @@ function openDetail(i){
   else if(last.fans&&last.fans[i]){ renderFan(i); return; } // szczegóły już pobrane: pokazujemy bez nowych zapytań
   else box.innerHTML=`<h2><span class="nr" style="background:${d.c}">${d.nr}</span>${d.n}</h2>
     ${varRow(r,"główny punkt",false)}
+    ${navBlock([{label:"główny punkt",pt:r.to}])}
     <div class="hint">Szczegółowe trasy sprawdzą 2 dodatkowe punkty w połowie drogi do sąsiednich kierunków (obrót o ${String(FAN_DEG).replace(".",",")}° w lewo i w prawo), ta sama odległość. Kosztuje to 2 zapytania o trasy. Wynik zostaje zapamiętany do następnego „Sprawdź teraz”.</div>
     ${last.demo?'<div class="hint demo-flag">W trybie demo szczegóły są niedostępne.</div>':'<button id="dFan" class="btn-acc">Szczegółowe trasy</button>'}
     <button id="dClose">Zamknij</button>`;
@@ -821,6 +905,7 @@ function renderFan(i,vars){
   const vmax=Math.max(...all.map(v=>v.v));
   box.innerHTML=`<h2><span class="nr" style="background:${d.c}">${d.nr}</span>${d.n}: szczegółowe trasy</h2>
     ${all.map(v=>varRow(v,v.label,v.v===vmax)).join("")}
+    ${navBlock([{label:"główny",pt:last.results[i].to},...vars.map((v,k)=>v&&v.path&&v.path.length?{label:d.nr+(k===0?"L":"P"),pt:[v.path[v.path.length-1].lat,v.path[v.path.length-1].lng]}:null)])}
     <div class="hint">Na mapie: linia ciągła = główny punkt, przerywane = punkty w połowie drogi do sąsiednich kierunków: w lewo (${d.nr}L) i w prawo (${d.nr}P). ★ = najszybsza jazda. Wynik jest zapamiętany do następnego „Sprawdź teraz”.</div>
     <button id="dClose">Zamknij</button>`;
   box.hidden=false;
@@ -928,31 +1013,59 @@ function zoneOf(pt){ // pt = [szerokość, długość]; GeoJSON ma kolejność [
   return null;
 }
 const DAY_KEYS={pn:1,pon:1,"poniedziałek":1,wt:2,wto:2,wtorek:2,sr:3,"śr":3,sroda:3,"środa":3,cz:4,czw:4,czwartek:4,pt:5,pia:5,"pią":5,"piątek":5,piatek:5,so:6,sob:6,sobota:6,nd:7,nie:7,ndz:7,niedziela:7};
+const okLevel=v=>Number.isInteger(v)&&v>=1&&v<=DEMAND_MAX;
+/* Harmonogram w trzech formatach: popyt.json ({updated_at, strefy:{nazwa:{1..7:[24]}}}),
+   CSV „Strefa;Godzina;Pon;Wt;Śr;Czw;Pt;Sob;Nd” albo CSV „strefa,dzien,h0…h23”. Zwraca {table, updated} albo null. */
 function parseDemand(text){
-  const lines=String(text).trim().split(/\r?\n/).map(l=>l.split(",").map(c=>c.trim().replace(/^"|"$/g,"")));
+  const t=String(text).trim();
+  if(t.startsWith("{")){
+    try{
+      const j=JSON.parse(t), table={};
+      Object.entries(j.strefy||{}).forEach(([z,days])=>{ Object.entries(days).forEach(([d,hrs])=>{
+        if(+d>=1&&+d<=7&&Array.isArray(hrs)&&hrs.length===24) (table[z]=table[z]||{})[+d]=hrs.map(v=>okLevel(v)?v:0); }); });
+      return Object.keys(table).length?{table,updated:j.updated_at||null}:null;
+    }catch(e){ return null; }
+  }
+  const sep=t.split(/\r?\n/)[0].includes(";")?";":",";
+  const lines=t.split(/\r?\n/).map(l=>l.split(sep).map(c=>c.trim().replace(/^"|"$/g,"")));
   if(lines.length<2) return null;
-  const head=lines[0].map(h=>h.toLowerCase()), iz=head.indexOf("strefa"), id=head.findIndex(h=>h==="dzien"||h==="dzień");
-  const ih=[...Array(24)].map((_,h)=>head.indexOf("h"+h));
-  if(iz<0||id<0||ih.some(x=>x<0)) return null;
-  const table={}; let ok=0;
-  lines.slice(1).forEach(c=>{
-    const z=c[iz], dRaw=(c[id]||"").toLowerCase(), d=DAY_KEYS[dRaw]||(+dRaw>=1&&+dRaw<=7?+dRaw:0);
-    if(!z||!d) return;
-    const vals=ih.map(x=>{const v=+c[x]; return v===1||v===2||v===3?v:0;});
-    (table[z]=table[z]||{})[d]=vals; ok++;
-  });
-  return ok?table:null;
+  const head=lines[0].map(h=>h.toLowerCase()), iz=head.indexOf("strefa"), table={}; let ok=0;
+  if(iz<0) return null;
+  const ig=head.indexOf("godzina");
+  if(ig>=0){ // wiersz = strefa i godzina, kolumny = dni tygodnia
+    const dayCols=head.map((h,k)=>({k,d:DAY_KEYS[h]})).filter(x=>x.d);
+    if(dayCols.length!==7) return null;
+    lines.slice(1).forEach(c=>{
+      const z=c[iz], h=parseInt(c[ig],10);
+      if(!z||!(h>=0&&h<=23)) return;
+      dayCols.forEach(({k,d})=>{ const v=+c[k]; ((table[z]=table[z]||{})[d]=table[z][d]||Array(24).fill(0))[h]=okLevel(v)?v:0; });
+      ok++;
+    });
+  }else{ // wiersz = strefa i dzień, kolumny h0…h23
+    const id=head.findIndex(h=>h==="dzien"||h==="dzień"), ih=[...Array(24)].map((_,h)=>head.indexOf("h"+h));
+    if(id<0||ih.some(x=>x<0)) return null;
+    lines.slice(1).forEach(c=>{
+      const z=c[iz], dRaw=(c[id]||"").toLowerCase(), d=DAY_KEYS[dRaw]||(+dRaw>=1&&+dRaw<=7?+dRaw:0);
+      if(!z||!d) return;
+      (table[z]=table[z]||{})[d]=ih.map(x=>{const v=+c[x]; return okLevel(v)?v:0;}); ok++;
+    });
+  }
+  return ok?{table,updated:null}:null;
 }
 function warsawNow(){
   const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Warsaw",weekday:"short",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
   const wd=p.find(x=>x.type==="weekday").value, h=+p.find(x=>x.type==="hour").value;
   return {day:{Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6,Sun:7}[wd], hour:h%24};
 }
+function zoneLevel(z){ const n=warsawNow(), row=demand.table&&(demand.table[z.id]||demand.table[z.name]||{})[n.day]; return row?row[n.hour]||0:0; }
 function demandLevel(pt){
   const z=zoneOf(pt); if(!z||!demand.table) return null;
-  const n=warsawNow(), row=(demand.table[z.id]||{})[n.day];
-  const v=row?row[n.hour]:0;
-  return {zone:z, level:v||0};
+  return {zone:z, level:zoneLevel(z)};
+}
+function fmtDemandDate(iso){
+  if(!iso) return "";
+  const d=new Date(iso); if(isNaN(d)) return esc(iso);
+  return d.toLocaleString("pl-PL",{day:"2-digit",month:"2-digit",year:"numeric",hour:"2-digit",minute:"2-digit",timeZone:"Europe/Warsaw"});
 }
 async function loadDemand(){
   try{
@@ -961,32 +1074,309 @@ async function loadDemand(){
       const g=await r.json();
       const zones=(g.features||[]).filter(f=>f.geometry&&/Polygon$/.test(f.geometry.type)).map((f,i)=>({
         id:String((f.properties&&f.properties.id)??(i+1)), name:(f.properties&&f.properties.nazwa)||"",
+        short:(f.properties&&f.properties.skrot)||"", label:(f.properties&&Array.isArray(f.properties.etykieta))?f.properties.etykieta:null,
         polys:f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.coordinates}));
       demand.zones=zones.length?zones:null;
     }
   }catch(e){}
-  const url=store.get("demandUrl","").trim(), cached=readJSON("demandCache");
-  if(cached&&cached.url===url) demand.table=cached.table;
-  if(url&&(!cached||cached.url!==url||Date.now()-cached.at>DEMAND_TTL)){
+  const url=store.get("demandUrl","").trim()||"popyt.json", cached=readJSON("demandCache");
+  if(cached&&cached.url===url&&cached.table){ demand.table=cached.table; demand.updated=cached.updated||null; }
+  if(!cached||cached.url!==url||Date.now()-cached.at>DEMAND_TTL){
     try{
-      const t=await (await fetch(url,{cache:"no-cache"})).text(), table=parseDemand(t);
-      if(table){ demand.table=table; store.set("demandCache",JSON.stringify({url,at:Date.now(),table})); }
+      const res=await fetch(url,{cache:"no-cache"});
+      if(res.ok){
+        const parsed=parseDemand(await res.text());
+        if(parsed){ demand.table=parsed.table; demand.updated=parsed.updated;
+          store.set("demandCache",JSON.stringify({url,at:Date.now(),table:parsed.table,updated:parsed.updated})); }
+      }
     }catch(e){}
   }
-  if(!url) demand.table=null;
-  paint();
+  paint(); drawDemandZones();
+}
+function demandDateText(){
+  if(!demand.updated) return "dane popytu: data nieznana";
+  const age=(Date.now()-new Date(demand.updated))/86400000;
+  return `dane popytu z: ${fmtDemandDate(demand.updated)}${age>DEMAND_STALE_DAYS?" (starsze niż "+DEMAND_STALE_DAYS+" dni)":""}`;
 }
 function paintDemand(el,r){
   const box=el.querySelector(".dem"); if(!box) return;
   const active=!!(demand.zones&&demand.table);
-  $("demLegend").hidden=!active;
+  $("demLegend").hidden=!active; if(active) $("demDate").textContent=demandDateText();
   if(!active||!r||r.error||!r.to){ box.hidden=true; el.classList.remove("hasdem"); return; }
   const d=demandLevel(r.to), lv=d?d.level:0;
   box.hidden=false; el.classList.add("hasdem");
   box.querySelectorAll("i").forEach((seg,k)=>{ seg.style.background=k<lv?DEMAND_COLORS[lv]:"transparent"; });
-  box.setAttribute("aria-label",lv?`Prognozowany popyt: ${DEMAND_NAMES[lv]}, ${lv} z 3${d.zone.name?" (strefa "+d.zone.name+")":""}`:"Prognozowany popyt: brak prognozy");
+  box.setAttribute("aria-label",lv?`Prognozowany popyt: ${DEMAND_NAMES[lv]}, ${lv} z ${DEMAND_MAX}${d.zone.name?" (strefa "+d.zone.name+")":""}`:"Prognozowany popyt: brak prognozy");
   box.title=box.getAttribute("aria-label");
 }
+/* Strefy popytu na mapie: wielokąty pod trasami; przezroczystość zależy od popytu w bieżącej godzinie.
+   Zmiana koloru co godzinę dzieje się na tej samej mapie, więc nic nie kosztuje. */
+let demandPolys=[], demandHourKey="", demandLabels=null;
+/* Etykiety stref: mała plakietka „Centrum” z 4 kreskami popytu; widoczne przy powiększeniu 10–14, nie przechwytują dotyku. */
+function demandLabelHtml(z,lv){
+  let bars=""; for(let i=1;i<=DEMAND_MAX;i++) bars+=`<i class="${i<=lv?"on":""}"></i>`;
+  return `<span class="zn">${esc(z.short||z.name)}</span><span class="zb" aria-hidden="true">${bars}</span>`;
+}
+function drawDemandLabels(list){
+  if(demandLabels){ demandLabels.setMap(null); demandLabels=null; }
+  if(!list.length) return;
+  class ZoneLabels extends google.maps.OverlayView{
+    onAdd(){ this.els=list.map(o=>{ const e=document.createElement("div"); e.className="zlabel"; e.innerHTML=o.html;
+      e.title=`${o.name}: prognozowany popyt ${o.lv} z ${DEMAND_MAX}`; this.getPanes().overlayLayer.appendChild(e); return e; }); }
+    draw(){ const pr=this.getProjection(), z=gmap.getZoom()||12, show=z>=10&&z<=14;
+      this.els.forEach((e,i)=>{ if(!show){e.style.display="none";return;}
+        const p=pr.fromLatLngToDivPixel(new google.maps.LatLng(list[i].pos[1],list[i].pos[0])); e.style.display=""; e.style.left=p.x+"px"; e.style.top=p.y+"px"; }); }
+    onRemove(){ (this.els||[]).forEach(e=>e.remove()); }
+  }
+  demandLabels=new ZoneLabels(); demandLabels.setMap(gmap);
+}
+function drawDemandZones(){ try{
+  demandPolys.forEach(p=>p.setMap(null)); demandPolys=[];
+  if(demandLabels){ demandLabels.setMap(null); demandLabels=null; }
+  const on=store.get("lyrDemand","1")==="1";
+  $("lyrDemandWrap").hidden=!(demand.zones&&demand.table);
+  $("lyrDemand").checked=on;
+  if(!gmap||!on||!demand.zones||!demand.table) return;
+  const labels=[];
+  demand.zones.forEach(z=>{
+    const lv=zoneLevel(z);
+    z.polys.forEach(poly=>{
+      demandPolys.push(new google.maps.Polygon({map:gmap,paths:poly.map(ring=>ring.map(([lng,lat])=>({lat,lng}))),
+        strokeColor:DEMAND_ZONE_COLOR,strokeOpacity:DEMAND_ZONE_STROKE[lv]??.3,strokeWeight:1.2,fillColor:DEMAND_ZONE_COLOR,
+        fillOpacity:DEMAND_ZONE_OPACITY[lv]||0,clickable:false,zIndex:0}));
+    });
+    if(z.label) labels.push({pos:z.label,name:z.name,lv,html:demandLabelHtml(z,lv)});
+  });
+  try{ drawDemandLabels(labels); }catch(e){ console.warn("Etykiety stref niedostępne:",e); }
+  const n=warsawNow(); demandHourKey=n.day+"-"+n.hour;
+ }catch(e){ console.warn("Strefy popytu niedostępne:",e); } }
+setInterval(()=>{ const n=warsawNow(), k=n.day+"-"+n.hour; if(k!==demandHourKey&&demand.table){ demandHourKey=k; paint(); drawDemandZones(); } },60000);
+
+/* ---------- pociągi na żywo i przejazd kolejowy (Transitous, bez klucza) ---------- */
+const TRAIN_API="https://api.transitous.org/api/v1/map/trips";
+const TRAIN_BBOX={min:[51.04,16.84],max:[51.18,17.18]};   // Wrocław i najbliższe okolice
+const TRAIN_MODES=/RAIL|LONG_DISTANCE|NIGHT_RAIL/;          // tylko pociągi (bez tramwajów i autobusów)
+const TRAIN_AHEAD_MIN=30;                                  // prognoza zamknięć na 30 minut naprzód
+const TRAIN_REFRESH=120000;                                // pobieranie co 2 min, tylko gdy warstwa włączona i aplikacja widoczna (między pobraniami pozycje wylicza telefon)
+const TRAIN_ZOOM=8;                                        // poziom szczegółów Transitous: 8 = tylko pociągi i autokary, bez tramwajów i autobusów (ok. 0,5 MB zamiast 10 MB)
+/* Przejazdy kolejowe (pilotaż: jeden). pos = punkt przecięcia ulicy z torami, road = odcinek ulicy przez przejazd.
+   Geometria z OpenStreetMap (© autorzy OpenStreetMap, ODbL). Kolejne przejazdy dopisuje się tutaj. */
+const CROSSINGS=[{id:"awicenny",name:"Przejazd ul. Ibn Siny Awicenny (Wrocław Zachodni)",short:"Awicenny",
+  pos:[51.090774,16.950911], road:[[51.0899,16.9518],[51.0921,16.9502]]}];
+const XING_LEAD=150, XING_TRAIL=60, XING_MERGE=120;        // s: rogatki od 2 min przed pociągiem (+30 s zapasu) do 1 min po; okna bliżej niż 2 min łączymy
+const XING_ROUTE_NEAR=30;                                  // m: trasa kafelka przechodzi przez przejazd, gdy zbliża się do niego na 30 m
+function polyDecode(str){ let i=0,lat=0,lng=0; const out=[];
+  while(i<str.length){ let b,sh=0,res=0; do{b=str.charCodeAt(i++)-63;res|=(b&31)<<sh;sh+=5;}while(b>=32); lat+=(res&1)?~(res>>1):(res>>1);
+    sh=0;res=0; do{b=str.charCodeAt(i++)-63;res|=(b&31)<<sh;sh+=5;}while(b>=32); lng+=(res&1)?~(res>>1):(res>>1); out.push([lat/1e5,lng/1e5]); }
+  return out; }
+function mDist(a,b){ const k=111320, dx=(a[1]-b[1])*k*Math.cos((a[0]+b[0])/2*Math.PI/180), dy=(a[0]-b[0])*k; return Math.hypot(dx,dy); }
+/* najbliższy punkt łamanej do p: {d: odległość w m, at: część długości 0–1} */
+function nearOnLine(line,p){
+  let best={d:Infinity,at:0}, acc=0; const seg=[];
+  for(let i=1;i<line.length;i++){ const l=mDist(line[i-1],line[i]); seg.push(l); }
+  const tot=seg.reduce((s,x)=>s+x,0)||1;
+  for(let i=1;i<line.length;i++){
+    const a=line[i-1], b=line[i], k=111320, c=Math.cos(a[0]*Math.PI/180);
+    const ax=0,ay=0,bx=(b[1]-a[1])*k*c,by=(b[0]-a[0])*k,px=(p[1]-a[1])*k*c,py=(p[0]-a[0])*k;
+    const L2=bx*bx+by*by; let u=L2?((px*bx+py*by)/L2):0; u=Math.max(0,Math.min(1,u));
+    const d=Math.hypot(px-u*bx,py-u*by);
+    if(d<best.d) best={d,at:(acc+u*seg[i-1])/tot};
+    acc+=seg[i-1];
+  }
+  return best;
+}
+/* pierwsze przecięcie łamanej [[lat,lng],…] z odcinkiem drogi: część długości łamanej 0–1 albo -1 */
+function crossAt(line,road){
+  const P=road[0],Q=road[1]; let acc=0,tot=0; const seg=[];
+  for(let i=1;i<line.length;i++){ const l=mDist(line[i-1],line[i]); seg.push(l); tot+=l; }
+  for(let i=1;i<line.length;i++){ const A=line[i-1],B=line[i];
+    const d=(B[1]-A[1])*(Q[0]-P[0])-(B[0]-A[0])*(Q[1]-P[1]);
+    if(Math.abs(d)>1e-18){ const t=((P[1]-A[1])*(Q[0]-P[0])-(P[0]-A[0])*(Q[1]-P[1]))/d, u=((P[1]-A[1])*(B[0]-A[0])-(P[0]-A[0])*(B[1]-A[1]))/d;
+      if(t>=0&&t<=1&&u>=0&&u<=1) return (acc+t*seg[i-1])/(tot||1); }
+    acc+=seg[i-1]; }
+  return -1;
+}
+function trainSegments(json){
+  return (json||[]).filter(s=>TRAIN_MODES.test(s.mode||"")&&s.polyline).map(s=>{
+    const t=(s.trips&&s.trips[0])||{};
+    return {line:polyDecode(s.polyline), dep:Date.parse(s.departure), arr:Date.parse(s.arrival),
+      sdep:Date.parse(s.scheduledDeparture), sarr:Date.parse(s.scheduledArrival), rt:!!s.realTime,
+      trip:t.tripId||"", name:String(t.routeShortName||"").split(" ").slice(0,2).join(" ")||"pociąg", head:t.headsign||(s.to&&s.to.name)||"",
+      from:(s.from&&s.from.name)||"", to:(s.to&&s.to.name)||"", id:(t.tripId||"")+"@"+s.departure};
+  }).filter(s=>s.line.length>1&&s.arr>=s.dep);
+}
+function trainPos(s,t){ const f=s.arr>s.dep?Math.min(1,Math.max(0,(t-s.dep)/(s.arr-s.dep))):0;
+  let tot=0; const seg=[]; for(let i=1;i<s.line.length;i++){ const l=mDist(s.line[i-1],s.line[i]); seg.push(l); tot+=l; }
+  let goal=f*tot, i=0; while(i<seg.length-1&&goal>seg[i]){ goal-=seg[i]; i++; }
+  const u=seg[i]?goal/seg[i]:0, a=s.line[i], b=s.line[i+1]; return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]; }
+/* przejazdy pociągów przez przejazd i okna zamknięcia (szacunek) */
+function crossingWindows(segs,x){
+  const passes=[];
+  segs.forEach(s=>{ const at=crossAt(s.line,x.road); if(at<0) return;   // tor kursu przecina ulicę w miejscu przejazdu
+    passes.push({t:s.dep+(s.arr-s.dep)*at, name:s.name, head:s.head, rt:s.rt, trip:s.trip||s.id, from:s.from, to:s.to, late:Math.round((s.dep-s.sdep)/60000)||0}); });
+  passes.sort((a,b)=>a.t-b.t);
+  // ten sam kurs na dwóch odcinkach (przyjazd na stację i odjazd) = jedno przejechanie, z postojem w środku
+  const wins=[];
+  passes.forEach(p=>{ const w={a:p.t-XING_LEAD*1000,b:p.t+XING_TRAIL*1000,trains:[p]};
+    const last=wins[wins.length-1];
+    if(last&&w.a-last.b<=XING_MERGE*1000){ last.b=Math.max(last.b,w.b); if(!last.trains.some(q=>q.trip===p.trip)) last.trains.push(p); }
+    else wins.push(w); });
+  return wins;
+}
+/* stan przejazdu w chwili t: closed / soon (do 5 min) / free */
+function crossingState(wins,t){
+  const cur=wins.find(w=>w.a<=t&&t<=w.b); if(cur) return {k:"closed",w:cur};
+  const nx=wins.find(w=>w.a>t); if(nx&&nx.a-t<=5*60000) return {k:"soon",w:nx};
+  return {k:"free",w:nx||null};
+}
+
+const XING_NAMES={closed:"prawdopodobnie zamknięty",soon:"możliwe zamknięcie",free:"brak pociągów pasażerskich w prognozie"};
+let train={on:false,segs:[],wins:{},at:0,busy:false,err:"",timer:null,anim:null,layer:null,xingLayer:null};
+async function fetchTrains(force){
+  if(!train.on||train.busy) return;
+  if(!force&&document.hidden) return;                       // aplikacja w tle: nie pobieramy
+  train.busy=true;
+  try{
+    const t0=new Date(Date.now()-2*60000), t1=new Date(Date.now()+TRAIN_AHEAD_MIN*60000);
+    const u=`${TRAIN_API}?min=${TRAIN_BBOX.min.join(",")}&max=${TRAIN_BBOX.max.join(",")}&zoom=${TRAIN_ZOOM}&startTime=${t0.toISOString()}&endTime=${t1.toISOString()}`;
+    const r=await fetch(u,{cache:"no-store"}); if(!r.ok) throw new Error("HTTP "+r.status);
+    const txt=await r.text(); train.kb=Math.round(txt.length/1024);
+    const seen=new Set(); train.segs=trainSegments(JSON.parse(txt)).filter(s=>!seen.has(s.id)&&seen.add(s.id));
+    train.wins={}; CROSSINGS.forEach(x=>{ train.wins[x.id]=crossingWindows(train.segs,x); xingRemember(x.id,train.wins[x.id]); });
+    train.at=Date.now(); train.err="";
+    addUsage("trains",1,"pociągi na żywo"); addUsage("trainsKB",train.kb||0,"dane pociągów (KB)");
+  }catch(e){ train.err="Transitous nie odpowiada ("+(e.message||"błąd")+"). Pozostałe funkcje działają."; }
+  train.busy=false;
+  drawTrains(); renderTrainInfo(); if(last) paint();
+}
+function applyTrains(){
+  train.on=store.get("lyrTrain","0")==="1"; $("lyrTrain").checked=train.on;
+  clearInterval(train.timer); clearInterval(train.anim);
+  if(train.on){
+    fetchTrains(true);
+    train.timer=setInterval(()=>fetchTrains(false),TRAIN_REFRESH);
+    train.anim=setInterval(()=>{ if(!document.hidden){ drawTrains(); renderTrainInfo(); } },5000);
+  }else{ train.segs=[]; train.wins={}; train.err=""; }
+  drawTrains(); renderTrainInfo(); if(last) paint();
+}
+document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&train.on&&Date.now()-train.at>TRAIN_REFRESH) fetchTrains(true); });
+/* Pociągi i przejazdy na mapie: jedna nakładka HTML na tej samej mapie (bez nowych wczytań, 0 zł). */
+function drawTrains(){ try{
+  if(!gmap) return;
+  if(!train.on){ if(train.layer){ train.layer.setMap(null); train.layer=null; } return; }
+  if(!train.layer){
+    class TrainLayer extends google.maps.OverlayView{
+      onAdd(){ this.box=document.createElement("div"); this.getPanes().overlayMouseTarget.appendChild(this.box); }
+      draw(){
+        const pr=this.getProjection(); if(!pr) return; const now=Date.now(); let h="";
+        train.segs.filter(s=>s.dep<=now&&now<=s.arr).forEach(s=>{ const p=trainPos(s,now), q=pr.fromLatLngToDivPixel(new google.maps.LatLng(p[0],p[1]));
+          h+=`<div class="train${s.rt?"":" sched"}" style="left:${q.x}px;top:${q.y}px" title="${esc(s.name+" → "+s.head)}">${esc(s.name.split(" ")[0])}</div>`; });
+        CROSSINGS.forEach(x=>{ const st=crossingState(train.wins[x.id]||[],now), q=pr.fromLatLngToDivPixel(new google.maps.LatLng(x.pos[0],x.pos[1]));
+          h+=`<div class="xmark ${st.k}" style="left:${q.x}px;top:${q.y}px" title="${esc(x.short+": "+XING_NAMES[st.k])}"><span aria-hidden="true">✕</span></div>`; });
+        this.box.innerHTML=h;
+      }
+      onRemove(){ this.box.remove(); }
+    }
+    train.layer=new TrainLayer(); train.layer.setMap(gmap);
+  } else train.layer.draw();
+ }catch(e){ console.warn("Pociągi niedostępne:",e); } }
+const hhmm=t=>new Date(t).toLocaleTimeString("pl-PL",{timeZone:"Europe/Warsaw",hour:"2-digit",minute:"2-digit"});
+function renderTrainInfo(){
+  const box=$("trainInfo"); if(!box) return;
+  if(!train.on){ box.hidden=true; return; }
+  box.hidden=false; const now=Date.now();
+  let h="";
+  CROSSINGS.forEach(x=>{
+    const wins=(train.wins[x.id]||[]).filter(w=>w.b>=now), st=crossingState(wins,now);
+    const who=w=>w.trains.map(p=>esc(p.name.split(" ")[0])+(p.late>0?` (+${p.late}′)`:"")).join(", ");
+    const head=st.k==="closed"?`prawdopodobnie <b>zamknięty</b> do ok. ${hhmm(st.w.b)} (${who(st.w)})`
+      :st.k==="soon"?`możliwe zamknięcie od ok. ${hhmm(st.w.a)} do ${hhmm(st.w.b)} (${who(st.w)})`
+      :`w najbliższych ${TRAIN_AHEAD_MIN} min: ${wins.length?"zamknięcie od ok. "+hhmm(wins[0].a):"brak pociągów pasażerskich"}`;
+    const next=wins.filter(w=>w!==st.w).slice(0,4).map(w=>`${hhmm(w.a)}–${hhmm(w.b)}`).join(" · ");
+    h+=`<div class="xrow"><span class="xmark ${st.k} inline" aria-hidden="true"><span>✕</span></span><div><b>${esc(x.short)}:</b> ${head}${next?`<div class="xnext">dalej: ${next}</div>`:""}</div></div>`;
+  });
+  const n=train.segs.filter(s=>s.dep<=now&&now<=s.arr).length;
+  h+=`<div class="xmeta">${train.err?esc(train.err):train.at?`pociągi na mapie: ${n} · dane z ${hhmm(train.at)}, odświeżanie co ${TRAIN_REFRESH/60000} min · ok. ${train.kb||0} KB`:"pobieram pociągi…"}</div>
+  <div class="xmeta">Szacunek z rozkładu i opóźnień pociągów pasażerskich. Pozycje pociągów są wyliczone, nie z GPS. Nie obejmuje pociągów towarowych. Zawsze stosuj się do rogatek i sygnałów na miejscu.
+  Źródło: <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a> (rozkłady PKP Polskie Linie Kolejowe S.A. ze zbioru Polish Trains, CC BY 4.0) · przejazd: © autorzy OpenStreetMap.</div>
+  ${xingMeasureHtml()}`;
+  box.innerHTML=h;
+  box.querySelectorAll("[data-xev]").forEach(b=>b.onclick=()=>xingMark(b.dataset.xev));
+  const ex=$("xExport"); if(ex) ex.onclick=xingExport;
+  const cl=$("xClear"); if(cl) cl.onclick=()=>{ store.set("xingLog","[]"); renderTrainInfo(); };
+}
+/* Tryb pomiarów w terenie: stojąc przy przejeździe naciskasz „opadły” i „podniesione”; aplikacja porównuje z prognozą. */
+function xingRemember(id,wins){ try{
+  const day=24*3600e3, now=Date.now();
+  let hist=JSON.parse(store.get("xingPred","[]")||"[]").filter(w=>now-w.a<day);
+  wins.forEach(w=>{ const key=id+"|"+w.trains.map(p=>p.trip).join("+");
+    const i=hist.findIndex(h=>h.key===key); const rec={key,id,a:w.a,b:w.b,trains:w.trains.map(p=>p.name).join(", ")};
+    if(i>=0) hist[i]=rec; else hist.push(rec); });
+  store.set("xingPred",JSON.stringify(hist.slice(-200)));
+ }catch(e){} }
+function xingMark(ev){
+  const log=JSON.parse(store.get("xingLog","[]")||"[]");
+  log.push({t:Date.now(),ev,x:CROSSINGS[0].id}); store.set("xingLog",JSON.stringify(log.slice(-500))); renderTrainInfo();
+}
+function xingCompare(){
+  const pred=JSON.parse(store.get("xingPred","[]")||"[]"), log=JSON.parse(store.get("xingLog","[]")||"[]");
+  return log.map(e=>{ const k=e.ev==="down"?"a":"b";
+    let best=null; pred.filter(w=>w.id===e.x).forEach(w=>{ const d=(e.t-w[k])/60000; if(!best||Math.abs(d)<Math.abs(best.d)) best={d,w}; });
+    return {...e,diff:best&&Math.abs(best.d)<=20?best.d:null,pred:best&&Math.abs(best.d)<=20?best.w:null}; });
+}
+function xingMeasureHtml(){
+  const rows=xingCompare(), withPred=rows.filter(r=>r.diff!==null), ok=withPred.filter(r=>Math.abs(r.diff)<=3).length;
+  const sum=rows.length?`zapisano ${rows.length} · z prognozą w pobliżu: ${withPred.length} · zgodne ±3 min: ${withPred.length?Math.round(ok/withPred.length*100):0}%`:"brak pomiarów";
+  return `<details class="xmeas"><summary>Pomiary w terenie</summary>
+    <div class="xmeta">Stojąc przy przejeździe, naciśnij przycisk w chwili, gdy rogatki opadną lub się podniosą. Aplikacja porówna to z prognozą. Kryterium pilotażu: co najmniej 80% zgodnych w ±3 min.</div>
+    <div class="xbtns"><button data-xev="down">Rogatki opadły</button><button data-xev="up">Rogatki podniesione</button></div>
+    <div class="xmeta">${sum}</div>
+    <div class="xbtns"><button id="xExport">Pobierz CSV</button>${rows.length?'<button id="xClear">Wyczyść</button>':""}</div></details>`;
+}
+function xingExport(){
+  const rows=xingCompare(), f=t=>new Date(t).toLocaleString("pl-PL",{timeZone:"Europe/Warsaw"});
+  const csv="czas;zdarzenie;prognoza_od;prognoza_do;różnica_min;pociągi\n"+rows.map(r=>[f(r.t),r.ev==="down"?"opadły":"podniesione",r.pred?f(r.pred.a):"",r.pred?f(r.pred.b):"",r.diff===null?"":r.diff.toFixed(1).replace(".",","),r.pred?r.pred.trains:""].join(";")).join("\n");
+  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["﻿"+csv],{type:"text/csv"})); a.download="pomiary-rogatek.csv"; a.click();
+}
+/* Kafelek: czy trasa przechodzi przez przejazd i co prawdopodobnie zastaniesz, wyjeżdżając teraz. Nie zmienia czasu ani kolejności kafelków. */
+function routeXing(r){
+  if(!train.on||!r||!r.path||r.path.length<2) return null;
+  const line=r.path.map(p=>[p.lat,p.lng]);
+  for(const x of CROSSINGS){
+    const n=nearOnLine(line,x.pos); if(n.d>XING_ROUTE_NEAR) continue;
+    const eta=Date.now()+n.at*r.t*1000, wins=train.wins[x.id]||[];
+    if(!train.at) return {x,k:"wait",eta};
+    if(eta>train.at+TRAIN_AHEAD_MIN*60000) return {x,k:"far",eta};
+    const st=crossingState(wins,eta);
+    const wait=st.k==="closed"?Math.max(1,Math.round((st.w.b-eta)/60000)):0;
+    return {x,k:st.k,eta,wait,w:st.w};
+  }
+  return null;
+}
+function paintXing(el,r){
+  const b=el.querySelector(".xing"); if(!b) return;
+  const z=routeXing(r); if(!z){ b.hidden=true; return; }
+  b.hidden=false; b.className="xing "+z.k; el.classList.add("hasx");
+  b.textContent=z.k==="closed"?`✕ rogatki +${z.wait}′`:z.k==="soon"?"✕ rogatki?":"✕ przejazd";
+  const at=hhmm(z.eta);
+  b.title=`${z.x.short}: na trasie, dojazd ok. ${at}. `+(z.k==="closed"?`Prawdopodobnie zamknięty, możliwe czekanie ok. ${z.wait} min.`:z.k==="soon"?"Możliwe zamknięcie w czasie dojazdu.":z.k==="wait"?"Pobieram pociągi…":z.k==="far"?"Dojazd poza zakresem prognozy.":"Brak pociągów pasażerskich w prognozie przy dojeździe.")+" Szacunek, bez pociągów towarowych.";
+  b.setAttribute("aria-label",b.title);
+}
+
+/* ---------- dodatkowe warstwy mapy (w cenie jednego wczytania mapy) ---------- */
+const EXTRA_LAYERS={lyrTransit:"TransitLayer",lyrBike:"BicyclingLayer"};
+const extraLayerObjs={};
+let satOn=false;
+async function applyMapLayers(){ try{
+  for(const [id,cls] of Object.entries(EXTRA_LAYERS)){
+    const on=store.get(id,"0")==="1"; $(id).checked=on;
+    if(!gmap) continue;
+    if(on&&!extraLayerObjs[id]){ const lib=await google.maps.importLibrary("maps"); extraLayerObjs[id]=new lib[cls](); }
+    if(extraLayerObjs[id]) extraLayerObjs[id].setMap(on?gmap:null);
+  }
+  const sat=store.get("lyrSat","0")==="1"; $("lyrSat").checked=sat;
+  if(gmap&&sat!==satOn){ satOn=sat; gmap.setMapTypeId(sat?"hybrid":"roadmap"); gmap.setOptions({styles:sat?null:DARK}); }
+ }catch(e){ console.warn("Warstwa mapy niedostępna:",e); } } // dodatkowa warstwa nigdy nie blokuje mapy
 
 /* ---------- zdarzenia ---------- */
 $("key").value=store.get("key","");
@@ -1029,6 +1419,10 @@ $("originClose").addEventListener("click",closeOrigin);
 
 drawEmpty(); legend(); renderUsage(); saveUsage(usageState());
 $("lyrTraffic").onchange=e=>{ store.set("trafficLayer",e.target.checked?"1":"0"); applyTrafficLayer(); };
+["lyrTransit","lyrBike","lyrSat"].forEach(id=>{ $(id).onchange=e=>{ store.set(id,e.target.checked?"1":"0"); applyMapLayers(); }; });
+$("lyrTrain").onchange=e=>{ store.set("lyrTrain",e.target.checked?"1":"0"); applyTrains(); };
+applyTrains();
+$("lyrDemand").onchange=e=>{ store.set("lyrDemand",e.target.checked?"1":"0"); drawDemandZones(); };
 applyTrafficLayer(); schedule(); $("ver").textContent="Wersja "+APP_VERSION;
 loadOsiedla().then(addOsiedlaLayer);
 addUsage("open",1,"otwarcie aplikacji"); // do szacunku zużycia hostingu Netlify

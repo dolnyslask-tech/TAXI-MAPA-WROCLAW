@@ -15,6 +15,35 @@ Szablon wpisu:
 
 ---
 
+## [1.6.0] - 2026-11-30
+
+### Dodano
+- Prognoza popytu z danymi: 4 strefy (Wrocław Centrum, Przedmieścia Zachodnie, Wschodnie, Południowe) w `strefy.geojson` i harmonogram w `popyt.json`, przygotowane z mapy i pliku `harmonogram_popytu_gotowy.csv` właściciela; domyślne źródło bez wpisywania adresu.
+- Strefy popytu na mapie (warstwa „Strefy popytu”, domyślnie włączona): fiolet `#8E7CFF`, im wyższy popyt w tej godzinie, tym mniej przezroczysta strefa i wyraźniejszy obrys; plakietki z nazwą strefy i 4 kreskami popytu; miniaturowa skala przy przełączniku; odświeżanie co godzinę bez kosztów.
+- Data danych popytu w legendzie („dane popytu z: …”, ostrzeżenie po 8 dniach).
+- Warstwy mapy: komunikacja miejska (linie i przystanki), trasy rowerowe, widok satelitarny; przełączniki łączone, bez dodatkowych wczytań mapy.
+- Pozycja „Prognoza popytu i strefy na mapie” w zestawieniu kosztów (0 zł, liczone w telefonie).
+- Blok „Nawiguj” w szczegółach kafelka: przyciski Google Maps (niebieski) i Waze (błękitny) z prostymi ikonami, także dla punktów L i P; na Androidzie „Inna aplikacja” (`geo:`); pozycja „Nawigacja z kafelka” w zestawieniu kosztów (0 zł).
+- Warstwa „Pociągi i rogatki Awicenny (na żywo)”: pociągi na mapie z Transitous (bez klucza, co 2 min tylko przy włączonej warstwie), znak przejazdu i panel z prognozą zamknięć rogatek na ul. Ibn Siny Awicenny (pilotaż), plakietka „✕ rogatki +X′” na kafelkach, których trasa prowadzi przez przejazd i trafia na zamknięcie.
+- Tryb „Pomiary w terenie”: przyciski „Rogatki opadły / podniesione”, porównanie z prognozą (zgodność ±3 min) i eksport CSV.
+- Pozycja „Pociągi na żywo i rogatki (Transitous)” w zestawieniu kosztów: 0 zł, licznik pobrań i megabajtów danych komórkowych.
+- Ikony z napisem TAXI, nazwa na telefonie „Róża Taxi”.
+- Skrypty w `narzedzia`: `popyt2json.py` (strefy i harmonogram), `ikony.py` (ikony z napisem TAXI).
+
+### Zmieniono
+- Skala popytu z 1–3 na 1–4 (czerwony, pomarańczowy, żółty, zielony).
+- Obsługa CSV harmonogramu w układzie „Strefa;Godzina;Pon…Nd”.
+- Przełączniki warstw jako poziome „pigułki”.
+- `sw.js`: pamięć `roza-v1.6.0` z plikami popytu.
+
+### Poprawiono
+- Błąd dodatkowej warstwy nie przerywa rysowania mapy i tras.
+
+### Dokumentacja
+- `DOKUMENTACJA.md`: struktura repozytorium z plikami popytu (sekcja 13), praca na branchach i pull requestach (sekcja 14); usunięte ponownie dane prywatnych kont; ostrzeżenie o dopisaniu nowego adresu hostingu do ograniczeń klucza (sekcja 5).
+
+---
+
 ## [Repozytorium] - 2026-11-30
 
 Bez zmian w aplikacji (wersja nadal 1.5.0).
