@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="pl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0f1417">
+<title>Róża kierunków</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Róża">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  /* Ciemny, wysoki kontrast: czytelne w aucie. Układ: róża 3x3 + mapa (pod spodem na telefonie, z boku na szerokim ekranie). */
+  --bg:#0f1417; --panel:#182025; --line:#26323a; --text:#eef3f5; --muted:#8fa1ab;
+  --good:#1f9d55; --mid:#d9a21b; --orange:#e2711d; --bad:#d64541; --none:#33414a; --accent:#4fb3d9;
+  --label:#f3d9a4; /* kolor nazw osiedli na mapie */
+  --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --map-font:"Oswald",system-ui,sans-serif;
+  color-scheme:dark;
+}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font-family:var(--font);min-height:100%;
+  padding:max(10px,env(safe-area-inset-top)) max(10px,env(safe-area-inset-right)) max(10px,env(safe-area-inset-bottom)) max(10px,env(safe-area-inset-left));
+  font-variant-numeric:tabular-nums}
+.app{display:grid;grid-template-columns:minmax(0,1fr);gap:10px;max-width:1100px;margin:0 auto}
+@media (min-width:760px){ .app{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start} .side{position:sticky;top:10px} #map,#mapDemo{height:calc(100vh - 80px)!important} }
+.main{display:flex;flex-direction:column;gap:10px;min-width:0}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px}
+h1{font-size:17px;margin:0;font-weight:700}
+.status{font-size:13px;color:var(--muted);text-align:right}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(118px,1fr);gap:6px}
+.tile{position:relative;border-radius:14px;background:var(--none);display:flex;flex-direction:column;align-items:center;justify-content:center;
+  padding:6px 4px 4px;text-align:center;border:3px solid transparent;transition:background .3s;min-width:0;overflow:hidden;cursor:pointer}
+.tile:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tile .dir{font-size:13px;font-weight:700;display:flex;align-items:center;gap:5px;justify-content:center}
+.tile .dir .lab{opacity:.85}
+.tile .star{font-size:13px}
+.nr{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
+  font-size:12px;font-weight:800;color:#0f1417;border:2px solid #0f1417;flex:none}
+.tile .min{font-size:clamp(28px,10vw,50px);font-weight:800;line-height:1}
+.tile .street{font-size:13px;font-weight:700;line-height:1.15;margin-top:3px;width:100%;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tile .sub{font-size:11px;opacity:.9;margin-top:2px}
+.tile .foot{display:flex;justify-content:space-between;width:100%;padding:0 4px;margin-top:3px;font-size:10px;font-weight:700;opacity:.8;line-height:1;min-height:10px}
+.tile.good{background:var(--good)} .tile.mid{background:var(--mid);color:#1b1400} .tile.orange{background:var(--orange)} .tile.bad{background:var(--bad)}
+.tile.best{border-color:#fff}
+.tile.hasdem{padding-right:24px}
+.tile .dem{position:absolute;right:3px;top:50%;transform:translateY(-50%);display:flex;flex-direction:row;align-items:center;gap:2px;
+  padding:3px 2px;border-radius:6px;background:rgba(11,16,19,.6)}
+.tile .dem[hidden]{display:none}
+.tile .dem .seg{display:flex;flex-direction:column-reverse;gap:2px}
+.tile .dem i{display:block;width:7px;height:11px;border-radius:2px;border:1px solid rgba(255,255,255,.6)}
+.tile .dem small{writing-mode:vertical-rl;transform:rotate(180deg);font-size:7px;line-height:1;font-weight:700;letter-spacing:.06em;color:#e6edf0;text-transform:uppercase}
+.tile.sel{box-shadow:0 0 0 3px var(--accent)}
+.center{background:var(--panel);border:1px solid var(--line);justify-content:center;gap:2px}
+.center .lbl{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
+.center .src{font-size:10px;color:var(--accent);font-weight:700;text-transform:uppercase;letter-spacing:.04em}
+.center .addr{font-size:13px;font-weight:700;line-height:1.2;width:100%;
+  display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.center .time{font-size:12px;color:var(--muted)}
+.pin{position:absolute;transform:translate(-50%,-50%);width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+  font:800 13px/1 system-ui,sans-serif;color:#0f1417;border:2.5px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.5);pointer-events:none}
+.pin.best{width:32px;height:32px;font-size:15px;border-width:3.5px}
+.pin.small{width:24px;height:24px;font-size:10px;border-width:2px}
+.pin.me{width:11px;height:11px;background:#fff;border:2.5px solid #4fb3d9;box-shadow:0 0 0 2px #0b1013}
+.oslabel{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;pointer-events:none;
+  font:500 11px/1.15 var(--map-font);letter-spacing:.16em;text-transform:uppercase;color:var(--label);opacity:.5}
+button,select,input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
+button{cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+input[type=range]{padding:0;border:none;background:none;accent-color:var(--accent);height:32px}
+#go{background:var(--accent);color:#06222e;font-weight:800;font-size:19px;border:none;width:100%}
+.btn-acc{background:var(--accent);color:#06222e;font-weight:800;border:none}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row>*{flex:1;min-width:0}
+details{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:10px}
+summary{cursor:pointer;font-weight:600}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+label b{color:var(--text)}
+.check{flex-direction:row;align-items:center;gap:8px;color:var(--text)}
+.msg{font-size:14px;color:var(--mid)}
+.msg:empty{display:none}
+.legend{font-size:12px;color:var(--muted);display:flex;gap:6px 12px;flex-wrap:wrap;justify-content:space-between}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:4px;vertical-align:-1px}
+.demo-flag{color:var(--mid);font-weight:700}
+.sheet{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.sheet[hidden]{display:none}
+.sheet h2{font-size:15px;margin:0;display:flex;align-items:center;gap:6px}
+.sheet .hint{font-size:12px;color:var(--muted)}
+.var{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px;border-radius:10px;background:#11181c}
+.var .chip{width:12px;height:36px;border-radius:4px}
+.var .t1{font-weight:800;font-size:18px}
+.var .t2{font-size:12px;color:var(--muted)}
+.var .st{font-size:13px;font-weight:700;overflow-wrap:anywhere}
+.var.top{outline:2px solid #fff}
+.side{display:flex;flex-direction:column;gap:6px;min-width:0}
+#map,#mapDemo{width:100%;height:46vh;min-height:260px;border-radius:14px;border:1px solid var(--line);background:var(--panel);overflow:hidden}
+#map.picking{outline:3px solid var(--accent);cursor:crosshair}
+#mapDemo svg{width:100%;height:100%;display:block}
+.mapcap{font-size:12px;color:var(--muted)}
+.layers{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:13px;color:var(--muted);align-items:center}
+.layers b{color:var(--text);font-weight:600}
+.layers label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.layers input{width:18px;height:18px;accent-color:var(--accent);margin:0}
+.layers .lhint{font-size:11px;color:#b7c4cb}
+.ustat{font-size:13px;color:var(--muted);display:flex;flex-direction:column;gap:8px;border-top:1px solid var(--line);padding-top:10px}
+.ustat h3{font-size:14px;margin:0;color:var(--text)}
+.ustat .svc b{color:var(--text)}
+.ustat .bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden;margin:3px 0}
+.ustat .bar i{display:block;height:100%;background:var(--good)}
+.ustat .bar i.warn{background:var(--orange)} .ustat .bar i.over{background:var(--bad)}
+.ustat .tot{color:var(--text);font-weight:700}
+.ustat a{color:var(--accent)}
+.ustat .svc{display:flex;flex-direction:column;gap:2px;padding:8px;border-radius:10px;background:#11181c}
+.ustat .hd{display:flex;justify-content:space-between;gap:8px;color:var(--text)}
+.ustat .hd b:last-child{white-space:nowrap}
+.ustat .sku{font-size:12px}
+.ustat .by{font-size:12px;color:#b7c4cb}
+.ustat .who{font-size:12px}
+.ustat .grp{font-size:12px;font-weight:700;color:var(--text);text-transform:uppercase;letter-spacing:.04em;margin-top:4px}
+.ustat details{background:none;border:none;padding:0}
+.ustat .ff summary{font-size:12px;font-weight:500;color:var(--accent);list-style:none;display:inline-flex;align-items:center;gap:6px;min-height:28px}
+.ustat .ff summary::-webkit-details-marker{display:none}
+.ustat .ff summary::before{content:"i";display:inline-flex;align-items:center;justify-content:center;width:16px;height:16px;border-radius:50%;border:1px solid var(--accent);font-size:11px;font-weight:700}
+.ustat .ff p{font-size:12px;line-height:1.4;color:#b7c4cb;margin:2px 0 0}
+.ustat .engine{border:1px solid var(--line);border-radius:10px;padding:10px}
+.ustat .engine summary{color:var(--text)}
+.ustat .engine ol{margin:8px 0;padding-left:20px;display:flex;flex-direction:column;gap:4px;color:#b7c4cb}
+.ustat .engine p{margin:0;color:#b7c4cb}
+@media (prefers-reduced-motion:reduce){.tile{transition:none}}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="main">
+    <header>
+      <h1>Róża kierunków</h1>
+      <div class="status" id="status">Nie sprawdzono</div>
+    </header>
+    <div class="grid" id="grid" aria-live="polite"></div>
+    <button id="go">Sprawdź teraz</button>
+    <div class="msg" id="msg"></div>
+    <div class="legend">
+      <span id="legendColors"></span>
+      <span>biała ramka: najlepszy · ★ najszybszy</span>
+      <span id="demLegend" hidden>pasek po prawej: prognozowany popyt (1 czerwony niski · 2 żółte średni · 3 zielone wysoki)</span>
+      <span>Powered by Google</span>
+    </div>
+
+    <div id="detail" class="sheet" hidden></div>
+
+    <div id="originSheet" class="sheet" hidden>
+      <h2>Miejsce pomiaru</h2>
+      <div class="hint" id="originNow"></div>
+      <button id="useGps">Moja lokalizacja (GPS)</button>
+      <div class="row">
+        <input id="addrInput" type="text" placeholder="Wpisz adres, np. Rynek 1, Wrocław" autocomplete="off" style="flex:3">
+        <button id="addrSearch" class="btn-acc" style="flex:1">Szukaj</button>
+      </div>
+      <button id="pickOnMap">Wskaż punkt na mapie</button>
+      <button id="originClose">Zamknij</button>
+    </div>
+  </div>
+
+  <div class="side">
+    <div id="map" hidden></div>
+    <div id="mapDemo"></div>
+    <div class="layers" id="layers"><b>Warstwy mapy:</b>
+      <label><input type="checkbox" id="lyrTraffic"> Korki na ulicach (Google)</label>
+      <span class="lhint">w cenie mapy: włączanie i wyłączanie nic nie kosztuje</span>
+    </div>
+    <div class="mapcap" id="mapcap">Biała kropka: miejsce pomiaru. Numery tras odpowiadają numerom na kafelkach. Mapa jest poglądowa.</div>
+  </div>
+
+  <details id="settings">
+    <summary>Ustawienia</summary>
+    <div style="display:flex;flex-direction:column;gap:10px;margin-top:10px">
+      <label for="key">Klucz API Google Maps
+        <input id="key" type="password" autocomplete="off" placeholder="wklej klucz">
+      </label>
+      <label for="radius">Odległość punktu docelowego: <b id="radiusVal">5 km</b>
+        <input id="radius" type="range" min="1" max="100" step="1" value="5">
+      </label>
+      <div class="row">
+        <label for="colormode">Kolor kafelków
+          <select id="colormode"><option value="traffic" selected>wg korków</option><option value="speed">wg prędkości</option></select>
+        </label>
+        <label for="auto">Odświeżanie
+          <select id="auto"><option value="0" selected>wyłączone (przycisk)</option><option value="30">co 30 minut</option><option value="60">co godzinę</option><option value="180">co 3 godziny</option><option value="360">co 6 godzin</option><option value="720">co 12 godzin</option><option value="1440">co 24 godziny</option></select>
+        </label>
+      </div>
+      <label class="check" for="streets"><input id="streets" type="checkbox" checked> Pokazuj ulice, osiedla i adres pomiaru</label>
+      <label for="font">Czcionka aplikacji
+        <select id="font"></select>
+      </label>
+      <label for="demandUrl">Prognoza popytu: adres harmonogramu (Arkusz Google opublikowany jako CSV)
+        <input id="demandUrl" type="url" autocomplete="off" placeholder="https://docs.google.com/spreadsheets/…/pub?output=csv">
+      </label>
+      <div class="row">
+        <button id="save">Zapisz</button>
+        <button id="demo">Pokaż demo</button>
+      </div>
+      <div class="status" id="saveNote" role="status" style="text-align:left;color:var(--good);font-weight:700"></div>
+      <div class="ustat" id="usage"></div>
+      <div class="status" id="ver" style="text-align:left"></div>
+    </div>
+  </details>
+</div>
+
+<script>
+const APP_VERSION="1.5.0"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
+const DIRS=[ /* nr: 1 = północ, dalej zgodnie z ruchem wskazówek zegara; c: kolor trasy na mapie */
+  {n:"Pn-Zach",b:315,nr:8,c:"#9fa8da"},{n:"Północ",b:0,nr:1,c:"#4fc3f7"},{n:"Pn-Wsch",b:45,nr:2,c:"#ce93d8"},
+  {n:"Zachód",b:270,nr:7,c:"#4db6ac"},null,{n:"Wschód",b:90,nr:3,c:"#ff8a65"},
+  {n:"Pd-Zach",b:225,nr:6,c:"#f48fb1"},{n:"Południe",b:180,nr:5,c:"#aed581"},{n:"Pd-Wsch",b:135,nr:4,c:"#ffd54f"}
+];
+/* Parametry obliczeń (opisane w DOKUMENTACJA.md, sekcja 6) */
+const TRIM_MIN_KEEP=0.70;   // przycinanie zostawia co najmniej 70% trasy
+const TRIM_MIN_TAIL=300;    // nie przycinamy, gdy obcinany fragment ma mniej niż 300 m
+const Q_GOOD=0.85, Q_MID=0.65;          // kolor "korki": czas bez korków / czas z korkami
+const V_GOOD=45, V_MID=30;              // kolor "prędkość": km/h
+const BEST_SHARE=0.85;                  // najlepsze = co najmniej 85% prędkości najszybszego z płynnych
+const FAN_DEG=22.5;                     // szczegółowe trasy: dodatkowe punkty ±22,5°, czyli w połowie drogi do sąsiednich kierunków róży (co 45°)
+const DEFAULT_CENTER=[51.1100,17.0300]; // Wrocław, gdy nie ma jeszcze pomiaru
+const COLORS={good:"#1f9d55",mid:"#d9a21b",orange:"#e2711d",bad:"#d64541"};
+/* Zasoby płatne: darmowa pula na miesiąc i cena ponad pulę (USD za 1000), wg cennika Google Maps Platform
+   (DOKUMENTACJA.md, sekcja 8). Pula jest miesięczna i liczona w czasie pacyficznym, jak w Google. */
+const SERVICES=[
+  {k:"r",  short:"trasy",  name:"Trasy (Routes API)",          item:"Trasy z korkami do 8 kierunków i szczegóły", sku:"Google Routes API · Compute Routes Pro", unit:"tras",     free:5000,  price:10,
+   ff:"Google liczy trasę z bieżącym ruchem. Płaci administrator (konto Google Cloud). 5000 tras miesięcznie gratis, wspólnie dla wszystkich kluczy, potem 10 USD za 1000. Jedno „Sprawdź teraz” = 8 tras, szczegóły kafelka = 2. To najdroższa część aplikacji."},
+  {k:"g",  short:"adresy", name:"Adresy (Geocoding API)",      item:"Adresy pomiaru i nazwy ulic na kafelkach", sku:"Google Geocoding API · Essentials", unit:"adresów",  free:10000, price:5,
+   ff:"Google zamienia punkt na mapie na adres i odwrotnie. 10 000 zapytań miesięcznie gratis, potem 5 USD za 1000. Aplikacja pamięta miejsca, które już zna (ok. 100 m), więc za te same miejsca nie płaci drugi raz."},
+  {k:"map",short:"wczytania mapy",name:"Mapa (Maps JavaScript API)", item:"Wczytania mapy (z warstwą korków)", sku:"Google Maps JavaScript API · Dynamic Maps", unit:"wczytań",  free:10000, price:7,
+   ff:"Google rysuje interaktywną mapę. Płaci się za każde utworzenie mapy: raz na otwarcie aplikacji. 10 000 gratis miesięcznie, potem 7 USD za 1000. Przesuwanie, przybliżanie i warstwa korków są w cenie wczytania."}
+];
+const WARN_SHARE=0.80;      // ostrzeżenie przy 80% darmowej puli w miesiącu
+const FREE_ROUTES_DAY=160;  // granica darmowa: 5000 tras ÷ 31 dni
+const USD_PLN=3.7;          // kurs przybliżony do przeliczeń na zł (aktualizuj co jakiś czas)
+const BILLING_URL="https://console.cloud.google.com/billing";
+/* Pozostałe pozycje zestawienia: usługi bez opłat w obecnej skali, z limitami do pilnowania.
+   status: "teraz" = działa dziś, "plan" = zaplanowane (POMYSLY.md), "zewn" = zużycie widoczne tylko u dostawcy. */
+const OTHER_ITEMS=[
+  {k:"data", item:"Zapis danych", sku:"teraz: pamięć telefonu · po wdrożeniu kont: Firebase (plan Spark)", status:"teraz",
+   limits:"Firebase dziennie: 50 000 odczytów, 20 000 zapisów, 20 000 usunięć, 1 GiB miejsca; logowanie do 50 000 aktywnych użytkowników miesięcznie.",
+   ff:"Dziś ustawienia i liczniki zapisuje sam telefon, bez opłat. Po wdrożeniu kont dane trafią do Firebase (Google) w osobnym projekcie bez podpiętej karty: po przekroczeniu limitu zapis zatrzyma się do następnego dnia, ale rachunku nie będzie."},
+  {k:"log", item:"Dziennik zużycia kluczy", sku:"Google Apps Script + Arkusz Google", status:"plan",
+   limits:"Apps Script: 90 minut pracy automatów i 20 000 pobrań dziennie (wspólnie dla wszystkich skryptów administratora); Arkusz: 10 mln komórek.",
+   ff:"Darmowy automat Google na koncie administratora co godzinę spisze zużycie każdego klucza do arkusza. Bez opłat; po limicie automat poczeka do następnego dnia."},
+  {k:"mon", item:"Licznik Google", sku:"Google Cloud Monitoring", status:"plan",
+   limits:"1 mln odczytanych szeregów miesięcznie gratis, potem 0,50 USD za milion; dziennik zużyje kilka tysięcy.",
+   ff:"Oficjalny licznik Google, który wie, ile zapytań wykonał każdy klucz. Z niego dziennik zużycia bierze dane do arkusza."},
+  {k:"host", item:"Hosting aplikacji", sku:"Netlify · plan Free", status:"zewn",
+   limits:"300 kredytów miesięcznie: wgranie nowej wersji 15, 1 GB pobrań 20. Po limicie strona pauzuje do końca miesiąca, bez rachunku.",
+   ff:"Serwery Netlify wysyłają plik aplikacji (ok. 60 KB) na telefon przy otwarciu. Zużycia nie da się zmierzyć w aplikacji: sprawdzaj w panelu Netlify (Usage). Poniżej szacunek dla tego urządzenia."},
+  {k:"font", item:"Czcionki", sku:"Google Fonts · bez opłat", status:"teraz",
+   limits:"bez limitów dla takich zastosowań.",
+   ff:"Google udostępnia kroje pisma za darmo. Czcionka systemowa w ogóle nie łączy się z Google."},
+  {k:"calc", item:"Liczenie zużycia i kosztów", sku:"w aplikacji, bez API i bez modelu AI", status:"teraz",
+   limits:"brak.",
+   ff:"Ten panel liczy sam telefon: liczba zapytań × cena z cennika. Żadnych dodatkowych usług, żadnej sztucznej inteligencji."}
+];
+/* Czcionka aplikacji (Ustawienia). css = rodzina z Google Fonts wczytywana tylko po wybraniu; system = bez łączenia z Google. */
+const FONTS={
+  system:{label:"Systemowa (bez łączenia z Google)",css:null,family:'system-ui,-apple-system,"Segoe UI",Roboto,sans-serif'},
+  atkinson:{label:"Atkinson Hyperlegible (bardzo czytelna)",css:"Atkinson+Hyperlegible:wght@400;700",family:'"Atkinson Hyperlegible",system-ui,sans-serif'},
+  inter:{label:"Inter",css:"Inter:wght@400;600;700;800",family:'"Inter",system-ui,sans-serif'},
+  roboto:{label:"Roboto",css:"Roboto:wght@400;500;700;900",family:'"Roboto",system-ui,sans-serif'}
+};
+/* Prognoza popytu: strefy w pliku strefy.geojson (obok index.html), harmonogram z Arkusza Google opublikowanego jako CSV.
+   Kolumny CSV: strefa, dzien (pn, wt, sr, cz, pt, so, nd), h0 … h23; wartości 1 (niski), 2 (średni), 3 (wysoki). */
+const DEMAND_TTL=60*60000;  // harmonogram pobierany najwyżej raz na godzinę, potem z pamięci telefonu
+const DEMAND_COLORS={1:"#FF6B5A",2:"#F5C542",3:"#3DDC84"};
+const DEMAND_NAMES={1:"niski",2:"średni",3:"wysoki"};
+const PAGE_KB=60; // przybliżony rozmiar aplikacji pobieranej z Netlify przy otwarciu
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:v}catch(e){return d}},
+             set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+let timer=null, busy=false, wakeLock=null, mapsReady=null, authFailed=false;
+let gmap=null, overlays=[], routeLines=[], variantLines=[], lastRoutes=null, zoomTimer=null;
+let last=null;              // ostatni pomiar: {origin, results, addr, km, demo, src, fans}; fans[i] = zapamiętane szczegółowe trasy kafelka i
+let manualOrigin=null;      // wybrane miejsce pomiaru {pos:[lat,lng], label} albo null = GPS
+let picking=false, openTile=-1;
+const geoCache=new Map();
+
+/* ---------- Google Maps ---------- */
+window.gm_authFailure=()=>{authFailed=true;$("msg").textContent="Google odrzucił klucz. Sprawdź klucz i czy włączone są: Maps JavaScript API, Routes API i Geocoding API.";};
+function loadMaps(key){
+  if(mapsReady) return mapsReady;
+  mapsReady=new Promise((res,rej)=>{
+    window.__mapsLoaded=()=>res();
+    const s=document.createElement("script");
+    s.src=`https://maps.googleapis.com/maps/api/js?key=${encodeURIComponent(key)}&v=weekly&language=pl&region=PL&loading=async&callback=__mapsLoaded`;
+    s.async=true; s.onerror=()=>{mapsReady=null;rej(new Error("Nie udało się wczytać Google Maps. Sprawdź internet."));};
+    document.head.appendChild(s);
+  });
+  return mapsReady;
+}
+async function ensureMaps(){
+  const key=store.get("key","");
+  if(!key){ $("settings").open=true; throw new Error("Wpisz klucz API Google Maps w Ustawieniach albo kliknij „Pokaż demo”."); }
+  await loadMaps(key);
+  if(authFailed) throw new Error("Google odrzucił klucz. Sprawdź go w Ustawieniach.");
+}
+const sleep=ms=>new Promise(r=>setTimeout(r,ms));
+/* Chwilowe błędy Google ponawiamy do 3 razy z rosnącą przerwą.
+   Wyczerpanego limitu dziennego nie ponawiamy: to nie pomoże, aż limit się zresetuje. */
+const isDailyLimit=e=>/RESOURCE_EXHAUSTED/.test(String(e&&e.message))&&/per day/.test(String(e&&e.message));
+async function routeTo(Route,from,to){
+  for(let a=0;;a++){
+    try{ return await routeOnce(Route,from,to); }
+    catch(e){ if(a>=3||isDailyLimit(e)) throw e; await sleep(700*(a+1)+Math.random()*300); }
+  }
+}
+const LIMIT_MSG="Wyczerpany dzienny limit tras ustawiony w Google Cloud. Limit odnawia się ok. 9:00 czasu polskiego.";
+async function routeOnce(Route,from,to){
+  const {routes}=await Route.computeRoutes({
+    origin:{lat:from[0],lng:from[1]},
+    destination:{lat:to[0],lng:to[1]},
+    travelMode:"DRIVING",
+    routingPreference:"TRAFFIC_AWARE",
+    fields:["durationMillis","staticDurationMillis","distanceMeters","path"] // path = przebieg trasy do mapy, bez dodatkowej opłaty
+  });
+  addUsage("r",1,usageCause); // liczymy tylko zapytania, na które Google odpowiedział (błędy i wyczerpany limit nie są płatne)
+  const r=routes&&routes[0];
+  if(!r||!r.durationMillis) return null;
+  return {t:r.durationMillis/1000, free:(r.staticDurationMillis||r.durationMillis)/1000, km:(r.distanceMeters||0)/1000,
+          path:(r.path||[]).map(p=>({lat:p.lat,lng:p.lng}))};
+}
+/* Przycina trasę w punkcie, w którym najdalej posuwa się w danym kierunku (usuwa końcowe skręty w bok).
+   Zostawia co najmniej TRIM_MIN_KEEP trasy. Czas i dystans skalowane proporcjonalnie do długości.
+   keep = jaka część trasy została (1 = bez przycięcia). */
+function trimToBearing(r,origin,bearing){
+  const P=r.path; if(!P||P.length<3) return {...r,keep:1};
+  const lat0=origin[0]*Math.PI/180, kx=111320*Math.cos(lat0), ky=110540;
+  const sx=Math.sin(bearing*Math.PI/180), sy=Math.cos(bearing*Math.PI/180);
+  const xy=P.map(p=>[(p.lng-origin[1])*kx,(p.lat-origin[0])*ky]);
+  const cum=[0]; for(let i=1;i<xy.length;i++) cum.push(cum[i-1]+Math.hypot(xy[i][0]-xy[i-1][0],xy[i][1]-xy[i-1][1]));
+  const total=cum[cum.length-1]; if(!(total>0)) return {...r,keep:1};
+  let k=0,best=-Infinity; xy.forEach(([x,y],i)=>{const pr=x*sx+y*sy; if(pr>best){best=pr;k=i;}});
+  if(cum[k]<total*TRIM_MIN_KEEP) k=cum.findIndex(c=>c>=total*TRIM_MIN_KEEP); // nie tniemy więcej niż do 70%
+  if(k<0||k>=P.length-1||total-cum[k]<TRIM_MIN_TAIL) return {...r,keep:1};
+  const f=cum[k]/total;
+  return {...r,path:P.slice(0,k+1),t:r.t*f,free:r.free*f,km:r.km*f,keep:f,trimmed:true};
+}
+async function reverse(Geocoder,pt,mode){
+  const k=mode+pt[0].toFixed(3)+","+pt[1].toFixed(3); // ok. 100 m: nie płacimy dwa razy za to samo miejsce
+  if(geoCache.has(k)) return {...geoCache.get(k),cached:true};
+  let out={name:"",area:""};
+  try{
+    const {results}=await new Geocoder().geocode({location:{lat:pt[0],lng:pt[1]}});
+    addUsage("g",1,mode==="addr"?"adres miejsca pomiaru":"ulice i osiedla na kafelkach");
+    const first=(results||[])[0];
+    const comps=(results||[]).flatMap(r=>r.address_components||[]);
+    const pick=t=>{const c=comps.find(c=>c.types.includes(t));return c?c.short_name:"";};
+    const area=pick("sublocality_level_1")||pick("sublocality")||pick("neighborhood")||pick("locality");
+    if(mode==="addr"){
+      const num=pick("street_number"), street=pick("route"), city=pick("locality");
+      out.name=street?`${street}${num?" "+num:""}${city?", "+city:""}`:(first?first.formatted_address.replace(/, Polska$/,""):"");
+    }else{
+      const street=pick("route");
+      out.name=street&&area?`${street}, ${area}`:(street||area);
+    }
+    out.area=area;
+  }catch(e){}
+  if(geoCache.size>300) geoCache.clear();
+  geoCache.set(k,out);
+  return {...out,cached:false};
+}
+async function forward(text){
+  const {Geocoder}=await google.maps.importLibrary("geocoding");
+  const {results}=await new Geocoder().geocode({address:text,region:"pl"});
+  addUsage("g",1,"wyszukanie adresu");
+  const r=(results||[])[0]; if(!r) return null;
+  const loc=r.geometry.location;
+  return {pos:[loc.lat(),loc.lng()],label:r.formatted_address.replace(/, Polska$/,"")};
+}
+const DARK=[
+  {elementType:"geometry",stylers:[{color:"#1a2227"}]},
+  {elementType:"labels.icon",stylers:[{visibility:"off"}]},
+  {elementType:"labels.text.fill",stylers:[{color:"#7d8e97"}]},
+  {elementType:"labels.text.stroke",stylers:[{color:"#11181c"}]},
+  {featureType:"administrative",elementType:"geometry",stylers:[{visibility:"off"}]},
+  {featureType:"administrative.neighborhood",elementType:"labels.text.fill",stylers:[{color:"#a8987a"}]}, /* osiedla Google, gdy brak pliku osiedla.json */
+  {featureType:"road",elementType:"geometry",stylers:[{color:"#263239"}]},
+  {featureType:"road",elementType:"labels",stylers:[{visibility:"off"}]},
+  {featureType:"road.highway",elementType:"geometry",stylers:[{color:"#2e3c44"}]},
+  {featureType:"water",elementType:"geometry",stylers:[{color:"#0d1b25"}]},
+  {featureType:"water",elementType:"labels",stylers:[{visibility:"off"}]},
+  {featureType:"landscape",elementType:"labels",stylers:[{visibility:"off"}]},
+  {featureType:"poi",stylers:[{visibility:"off"}]},
+  {featureType:"transit",stylers:[{visibility:"off"}]}
+];
+/* Warstwa nazw osiedli: plik osiedla.json obok index.html (nazwy + punkty, z oficjalnych granic osiedli).
+   Rysowana w najniższej warstwie mapy (mapPane), więc nigdy nie zasłania tras ani znaczników. */
+let osiedla=null, osLayer=null;
+function loadOsiedla(){
+  return fetch("osiedla.json").then(r=>r.ok?r.json():null).then(d=>{ osiedla=Array.isArray(d)&&d.length?d:null; }).catch(()=>{ osiedla=null; });
+}
+function addOsiedlaLayer(){
+  if(!gmap||!osiedla||osLayer) return;
+  class OsLayer extends google.maps.OverlayView{
+    onAdd(){ this.box=document.createElement("div"); this.els=osiedla.map(o=>{const e=document.createElement("div"); e.className="oslabel";
+      e.innerHTML=o.n.split(/\s*-\s*/).map(esc).join("<br>"); this.box.appendChild(e); return e;}); this.getPanes().mapPane.appendChild(this.box); }
+    draw(){ const pr=this.getProjection(), z=gmap.getZoom()||12, show=z>=11, fs=Math.max(9,Math.min(15,9+(z-11)*1.5));
+      this.els.forEach((e,i)=>{ if(!show){e.style.display="none";return;} const p=pr.fromLatLngToDivPixel(new google.maps.LatLng(osiedla[i].p[0],osiedla[i].p[1]));
+        e.style.display=""; e.style.left=p.x+"px"; e.style.top=p.y+"px"; e.style.fontSize=fs+"px"; }); }
+    onRemove(){ this.box.remove(); }
+  }
+  osLayer=new OsLayer(); osLayer.setMap(gmap);
+  gmap.setOptions({styles:DARK.concat([{featureType:"administrative.neighborhood",elementType:"labels",stylers:[{visibility:"off"}]}])}); // własne nazwy zamiast Google
+}
+let PinClass=null; /* znacznik HTML (kółko z numerem) rysowany na mapie */
+function makePinClass(){
+  if(PinClass) return PinClass;
+  PinClass=class extends google.maps.OverlayView{
+    constructor(pos,html,cls,bg,z){super();this.pos=pos;this.el=document.createElement("div");this.el.className="pin "+cls;
+      this.el.innerHTML=html;if(bg)this.el.style.background=bg;this.el.style.zIndex=z||1;}
+    onAdd(){this.getPanes().overlayMouseTarget.appendChild(this.el);}
+    draw(){const p=this.getProjection().fromLatLngToDivPixel(new google.maps.LatLng(this.pos));if(p){this.el.style.left=p.x+"px";this.el.style.top=p.y+"px";}}
+    onRemove(){this.el.remove();}
+  };
+  return PinClass;
+}
+/* Warstwa korków Google: kolory ruchu na wszystkich ulicach (zielony, pomarańczowy, czerwony).
+   Bez dodatkowych opłat: przełączanie warstw nie jest nowym wczytaniem mapy. Odświeża się sama (autoRefresh).
+   Kolorów nie da się zmienić ani ukryć zielonych odcinków. Domyślnie wyłączona, wybór zapamiętany w ustawieniach. */
+let trafficLayer=null;
+async function applyTrafficLayer(){
+  const on=store.get("trafficLayer","0")==="1";
+  $("lyrTraffic").checked=on;
+  if(!gmap) return; // mapa powstaje przy pierwszym pomiarze; warstwa włączy się wtedy sama
+  if(on&&!trafficLayer){ const {TrafficLayer}=await google.maps.importLibrary("maps"); trafficLayer=new TrafficLayer({autoRefresh:true}); }
+  if(trafficLayer) trafficLayer.setMap(on?gmap:null);
+}
+async function ensureMap(center){
+  const {Map}=await google.maps.importLibrary("maps");
+  $("mapDemo").hidden=true; $("map").hidden=false;
+  if(!gmap){
+    gmap=new Map($("map"),{center:{lat:center[0],lng:center[1]},zoom:12,disableDefaultUI:true,zoomControl:true,
+                           gestureHandling:"greedy",clickableIcons:false,styles:DARK});
+    addUsage("map",1,"otwarcie mapy"); // Google liczy jedno wczytanie mapy na każde utworzenie mapy
+    gmap.addListener("zoom_changed",()=>{clearTimeout(zoomTimer); zoomTimer=setTimeout(renderRoutes,60);});
+    addOsiedlaLayer();
+    applyTrafficLayer();
+    gmap.addListener("click",e=>{ if(!picking) return; picking=false; $("map").classList.remove("picking");
+      manualOrigin={pos:[e.latLng.lat(),e.latLng.lng()],label:null}; check("pomiar z punktu na mapie"); });
+  }
+  return gmap;
+}
+/* Trasy jako wiązka: na wspólnych odcinkach każda trasa biegnie cienką linią obok pozostałych.
+   Przesunięcie liczone w pikselach ekranu, więc przy każdej zmianie przybliżenia rysujemy je od nowa. */
+function renderRoutes(){
+  if(!gmap||!lastRoutes) return;
+  routeLines.forEach(l=>l.setMap(null)); routeLines=[];
+  const {origin,results}=lastRoutes, zoom=gmap.getZoom()||12;
+  const lat0=origin[0]*Math.PI/180, kx=111320*Math.cos(lat0), ky=110540;
+  const mpp=156543.03392*Math.cos(lat0)/Math.pow(2,zoom);      // metry na piksel przy tym przybliżeniu
+  const SP=5.5, STEP=15, CELL=22;                               // odstęp linii [px], zagęszczenie [m], siatka [m]
+  const routes=[];
+  results.forEach((r,i)=>{
+    if(!r||r.error||!r.path||r.path.length<2) return;
+    const raw=r.path.map(p=>[(p.lng-origin[1])*kx,(p.lat-origin[0])*ky]), xy=[raw[0]];
+    for(let j=1;j<raw.length;j++){ const [ax,ay]=raw[j-1],[bx,by]=raw[j], n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/STEP));
+      for(let s2=1;s2<=n;s2++) xy.push([ax+(bx-ax)*s2/n, ay+(by-ay)*s2/n]); }
+    routes.push({r,d:DIRS[i],xy});
+  });
+  routes.sort((a,b)=>a.d.nr-b.d.nr);
+  const grid=new Map(), key=(x,y)=>Math.floor(x/CELL)+","+Math.floor(y/CELL);
+  routes.forEach((R,ri)=>R.xy.forEach(([x,y])=>{const k=key(x,y); (grid.get(k)||grid.set(k,new Set()).get(k)).add(ri);}));
+  const dim=openTile>=0; // przy otwartych szczegółach inne trasy są przygaszone
+  routes.forEach((R,ri)=>{
+    const xy=R.xy, off=xy.map(([x,y])=>{
+      const set=new Set(); const cx=Math.floor(x/CELL), cy=Math.floor(y/CELL);
+      for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){const g=grid.get((cx+dx)+","+(cy+dy)); if(g) g.forEach(v=>set.add(v));}
+      const arr=[...set].sort((a,b)=>a-b), rank=arr.indexOf(ri);
+      return (rank-(arr.length-1)/2)*SP*mpp;
+    });
+    const sm=off.map((_,j)=>{let t=0,c=0; for(let q=j-4;q<=j+4;q++) if(q>=0&&q<off.length){t+=off[q];c++;} return t/c;}); // wygładzenie przejść
+    const path=xy.map(([x,y],j)=>{
+      const a=xy[Math.max(0,j-1)], b=xy[Math.min(xy.length-1,j+1)]; let nx=-(b[1]-a[1]), ny=b[0]-a[0]; const L=Math.hypot(nx,ny)||1;
+      nx/=L; ny/=L; return {lat:origin[0]+(y+ny*sm[j])/ky, lng:origin[1]+(x+nx*sm[j])/kx};
+    });
+    const best=R.r.best, faded=dim&&DIRS[openTile]!==R.d;
+    routeLines.push(new google.maps.Polyline({map:gmap,path,strokeColor:"#0b1013",strokeOpacity:faded?.3:.85,strokeWeight:best?7:5.5,zIndex:10}));
+    routeLines.push(new google.maps.Polyline({map:gmap,path,strokeColor:R.d.c,strokeOpacity:faded?.25:1,strokeWeight:best?4:3,zIndex:best?30:20}));
+  });
+}
+async function drawMap(origin,results){
+  const {LatLngBounds}=await google.maps.importLibrary("core"); // LatLngBounds jest w bibliotece core, nie maps
+  await ensureMap(origin);
+  overlays.forEach(o=>o.setMap(null)); overlays=[];
+  clearVariants();
+  const bounds=new LatLngBounds(); bounds.extend({lat:origin[0],lng:origin[1]});
+  const Pin=makePinClass();
+  results.forEach((r,i)=>{
+    if(!r||r.error) return;
+    const d=DIRS[i];
+    if(r.path) r.path.forEach(p=>bounds.extend(p));
+    const end=r.path&&r.path.length?r.path[r.path.length-1]:{lat:r.to[0],lng:r.to[1]};
+    const pin=new Pin(end,String(d.nr),r.best?"best":"",d.c,r.best?40:30); pin.setMap(gmap); overlays.push(pin);
+    bounds.extend(end);
+  });
+  const me=new Pin({lat:origin[0],lng:origin[1]},"","me",null,50); me.setMap(gmap); overlays.push(me);
+  lastRoutes={origin,results};
+  gmap.fitBounds(bounds,36);
+  renderRoutes();
+}
+function clearVariants(){ variantLines.forEach(o=>o.setMap(null)); variantLines=[]; }
+
+/* ---------- mapa w trybie demo (schemat, bez Google) ---------- */
+function drawDemoMap(results){
+  $("map").hidden=true; $("mapDemo").hidden=false;
+  const C=150, R=118; let svg=`<svg viewBox="0 0 300 300" role="img" aria-label="Schemat mapy z 8 trasami (demo)">`;
+  for(let x=0;x<=300;x+=30) svg+=`<line x1="${x}" y1="0" x2="${x}" y2="300" stroke="#222c32"/><line x1="0" y1="${x}" x2="300" y2="${x}" stroke="#222c32"/>`;
+  svg+=`<path d="M0 205 C80 190 120 230 300 175" stroke="#0c1d2a" stroke-width="12" fill="none"/>`;
+  results.forEach((r,i)=>{
+    if(!r) return;
+    const a=(DIRS[i].b-90)*Math.PI/180, ex=C+R*Math.cos(a), ey=C+R*Math.sin(a);
+    const mx=C+R*.5*Math.cos(a+.35), my=C+R*.5*Math.sin(a+.35);
+    const color=DIRS[i].c, pts=`M${C} ${C} L${mx.toFixed(1)} ${my.toFixed(1)} L${ex.toFixed(1)} ${ey.toFixed(1)}`;
+    svg+=`<path d="${pts}" stroke="#0b1013" stroke-width="${r.best?8:6}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+    svg+=`<path d="${pts}" stroke="${color}" stroke-width="${r.best?4.5:3}" fill="none" stroke-linejoin="round" stroke-linecap="round"/>`;
+    svg+=`<circle cx="${ex.toFixed(1)}" cy="${ey.toFixed(1)}" r="${r.best?11:9}" fill="${color}" stroke="#fff" stroke-width="${r.best?3:2}"/>`;
+    svg+=`<text x="${ex.toFixed(1)}" y="${(ey+4).toFixed(1)}" font-size="${r.best?12:11}" font-weight="800" text-anchor="middle" fill="#0f1417">${DIRS[i].nr}</text>`;
+  });
+  svg+=`<circle cx="${C}" cy="${C}" r="5" fill="#fff" stroke="#4fb3d9" stroke-width="2.5"/>`;
+  svg+=`<text x="8" y="292" font-size="10" fill="#d9a21b" font-weight="700">DEMO: schemat, nie prawdziwa mapa</text></svg>`;
+  $("mapDemo").innerHTML=svg;
+}
+
+/* ---------- ocena kierunków ---------- */
+/* Kolor: tryb "korki" = czas bez korków / czas z korkami; tryb "prędkość" = średnia km/h.
+   Najlepsze kierunki: spośród płynnych (q >= 0,85) te, których prędkość to co najmniej 85% najszybszego.
+   Gdy żaden nie jest płynny, porównujemy wszystkie. Najszybszy z nich dostaje gwiazdkę. */
+function classify(r,mode){
+  r.v=r.t>0?r.km/(r.t/3600):0; r.q=r.t>0?r.free/r.t:1;
+  r.cls=mode==="speed"?(r.v>=V_GOOD?"good":r.v>=V_MID?"orange":"bad"):(r.q>=Q_GOOD?"good":r.q>=Q_MID?"mid":"bad");
+  return r;
+}
+function rate(results){
+  const mode=store.get("colormode","traffic"), list=[];
+  results.forEach(r=>{ if(r&&!r.error){ classify(r,mode); r.best=false; r.top=false; list.push(r);} });
+  let cand=list.filter(r=>r.q>=Q_GOOD); if(!cand.length) cand=list;
+  const vmax=Math.max(0,...cand.map(r=>r.v));
+  cand.forEach(r=>{ if(r.v>=BEST_SHARE*vmax) r.best=true; });
+  const top=cand.find(r=>r.v===vmax); if(top) top.top=true;
+}
+function legend(){
+  const sp=store.get("colormode","traffic")==="speed";
+  const t=sp?[`≥${V_GOOD} km/h`,`${V_MID}–${V_GOOD} km/h`,`<${V_MID} km/h`]:["płynnie","wolniej","korek"];
+  $("legendColors").innerHTML=`<span class="dot" style="background:var(--good)"></span>${t[0]} <span class="dot" style="background:var(--${sp?"orange":"mid"});margin-left:8px"></span>${t[1]} <span class="dot" style="background:var(--bad);margin-left:8px"></span>${t[2]}`;
+}
+
+/* ---------- logika ---------- */
+function drawEmpty(){
+  $("grid").innerHTML=DIRS.map((d,i)=>d
+    ?`<div class="tile" id="t${i}" data-i="${i}" role="button" tabindex="0" aria-label="${d.n}: szczegóły"><div class="dir"><span class="nr" style="background:${d.c}">${d.nr}</span><span class="lab">${d.n}</span><span class="star"></span></div><div class="min">–</div><div class="street"></div><div class="sub">&nbsp;</div><div class="foot"><span class="pct"></span><span class="kmh"></span></div><div class="dem" role="img" hidden><div class="seg"><i></i><i></i><i></i></div><small>popyt</small></div></div>`
+    :`<div class="tile center" id="tc" role="button" tabindex="0" aria-label="Zmień miejsce pomiaru"><div class="lbl">Pomiar z</div><div class="src" id="csrc">GPS</div><div class="addr" id="caddr">–</div><div class="time" id="ctime"></div></div>`).join("");
+}
+function dest(lat,lon,bearing,km){
+  const R=6371, d=km/R, br=bearing*Math.PI/180, la=lat*Math.PI/180, lo=lon*Math.PI/180;
+  const la2=Math.asin(Math.sin(la)*Math.cos(d)+Math.cos(la)*Math.sin(d)*Math.cos(br));
+  const lo2=lo+Math.atan2(Math.sin(br)*Math.sin(d)*Math.cos(la),Math.cos(d)-Math.sin(la)*Math.sin(la2));
+  return [la2*180/Math.PI, lo2*180/Math.PI];
+}
+function getPos(){
+  return new Promise((res,rej)=>{
+    if(!navigator.geolocation) return rej(new Error("Ta przeglądarka nie udostępnia lokalizacji."));
+    navigator.geolocation.getCurrentPosition(p=>res([p.coords.latitude,p.coords.longitude]),
+      e=>rej(new Error(e.code===1?"Brak zgody na lokalizację. Zezwól na nią w ustawieniach przeglądarki.":"Nie udało się ustalić lokalizacji. Spróbuj ponownie.")),
+      {enableHighAccuracy:true,timeout:15000,maximumAge:20000});
+  });
+}
+/* ---------- zużycie i koszty ----------
+   Dzień i miesiąc liczone w czasie pacyficznym, tak jak limity i darmowe pule Google
+   (dzień zmienia się ok. 9:00 czasu polskiego, miesiąc 1. dnia ok. 9:00).
+   usage      = {d:"RRRR-MM-DD", r, g, map}            dzisiejsze zużycie
+   usageMonth = {mo:"RRRR-MM", r, g, map, since}       bieżący miesiąc; since = od kiedy liczy to urządzenie
+   usageHist  = [{mo, r, g, map, since, usd}]          poprzednie miesiące (do 12) */
+const gDay=()=>new Intl.DateTimeFormat("en-CA",{timeZone:"America/Los_Angeles",year:"numeric",month:"2-digit",day:"2-digit"}).format(new Date());
+const readJSON=k=>{try{return JSON.parse(store.get(k,"null"))}catch(e){return null}};
+const svcCost=(s,used)=>Math.max(0,used-s.free)/1000*s.price;
+const monthCost=u=>SERVICES.reduce((a,s)=>a+svcCost(s,u[s.k]||0),0);
+const usd=n=>n.toFixed(2).replace(".",",")+" USD";
+const pln=n=>"ok. "+(n*USD_PLN).toFixed(2).replace(".",",")+" zł";
+const monthName=mo=>{const [y,m]=mo.split("-").map(Number); return new Date(Date.UTC(y,m-1,15)).toLocaleString("pl-PL",{month:"long",year:"numeric",timeZone:"UTC"});};
+const fmtDay=d=>d.slice(8,10)+"."+d.slice(5,7);
+function usageState(){
+  const day=gDay(), mo=day.slice(0,7);
+  let d=readJSON("usage")||{}, mon=readJSON("usageMonth"), hist=readJSON("usageHist")||[];
+  if(!mon){ // pierwsze uruchomienie wersji 1.2.0: miesiąc zaczyna się od dzisiejszego licznika
+    mon={mo, r:d.r||0, g:d.g||0, map:d.map||0, since:day};
+  }
+  if(mon.mo!==mo){ // nowy miesiąc: poprzedni trafia do historii
+    hist=[{mo:mon.mo,r:mon.r,g:mon.g,map:mon.map,open:mon.open||0,by:mon.by||{},since:mon.since,usd:monthCost(mon)},...hist.filter(h=>h.mo!==mon.mo)].slice(0,12);
+    mon={mo, r:0, g:0, map:0, open:0, by:{}, since:mo+"-01"};
+  }
+  if(d.d!==day) d={d:day, r:0, g:0, map:0};
+  return {day,d,mon,hist};
+}
+function saveUsage(st){ store.set("usage",JSON.stringify(st.d)); store.set("usageMonth",JSON.stringify(st.mon)); store.set("usageHist",JSON.stringify(st.hist)); }
+/* cause = w jakiej sytuacji powstało zużycie (np. „Sprawdź teraz”, „szczegółowe trasy”); zapisywane w usageMonth.by */
+let usageCause="Sprawdź teraz";
+function addUsage(k,n,cause){
+  const st=usageState();
+  st.d[k]=(st.d[k]||0)+n; st.mon[k]=(st.mon[k]||0)+n;
+  const by=st.mon.by=st.mon.by||{}; by[k]=by[k]||{}; const c=cause||"inne"; by[k][c]=(by[k][c]||0)+n;
+  saveUsage(st); renderUsage(st);
+}
+/* Prognoza: tempo od początku liczenia w tym miesiącu × dni do końca miesiąca. */
+function forecast(st){
+  const [y,m]=st.mon.mo.split("-").map(Number), dim=new Date(Date.UTC(y,m,0)).getUTCDate();
+  const today=+st.day.slice(8,10), from=st.mon.since.slice(0,7)===st.mon.mo?+st.mon.since.slice(8,10):1;
+  const days=Math.max(1,today-from+1), left=dim-today, out={};
+  SERVICES.forEach(s=>{ const u=st.mon[s.k]||0; out[s.k]=Math.round(u+u/days*left); });
+  return out;
+}
+/* Ostrzeżenie na ekranie głównym, gdy któryś zasób przekroczy 80% darmowej puli w miesiącu. */
+function usageWarning(){
+  const st=usageState(), month=monthName(st.mon.mo).split(" ")[0];
+  for(const s of SERVICES){
+    const u=st.mon[s.k]||0;
+    if(u>s.free){
+      const cost=monthCost(st.mon);
+      return `Darmowa pula na ${month} wyczerpana (${s.short}: ${u} z ${s.free}). Każde kolejne zapytanie jest płatne. Szacowany koszt w tym miesiącu: ${usd(cost)} (${pln(cost)}).`;
+    }
+    if(u>=s.free*WARN_SHARE){
+      const left=s.free-u, extra=s.k==="r"?` To ok. ${Math.floor(left/8)} sprawdzeń bez kosztów.`:"";
+      return `Uwaga: zużyto ${Math.round(u/s.free*100)}% darmowej puli na ${month} (${s.short}: ${u} z ${s.free}).${extra}`;
+    }
+  }
+  return "";
+}
+function renderUsage(st){
+  st=st||usageState();
+  const fc=forecast(st), cost=monthCost(st.mon), fcCost=monthCost(fc);
+  const counted=st.mon.since.slice(8,10)==="01"?"":` (liczone od ${fmtDay(st.mon.since)})`;
+  const usd4=n=>n.toFixed(2).replace(".",",");
+  const key=store.get("key",""), keyLbl=key?"klucz …"+esc(key.slice(-4)):"brak klucza";
+  const by=st.mon.by||{};
+  const causes=k=>{ const e=Object.entries(by[k]||{}).sort((x,y)=>y[1]-x[1]); return e.length?`<div class="by">Na co: ${e.map(([c,n])=>`${esc(c)} ${n}`).join(" · ")}</div>`:""; };
+  const ff=t=>`<details class="ff"><summary>Co to za koszt?</summary><p>${esc(t)}</p></details>`;
+  const rows=SERVICES.map((s,n)=>{
+    const u=st.mon[s.k]||0, p=u/s.free, w=Math.min(100,p*100), paid=Math.max(0,u-s.free);
+    const cls=p>1?"over":p>=WARN_SHARE?"warn":"";
+    return `<div class="svc"><div class="hd"><b>${n+1}. ${esc(s.item)}</b><b>${usd(svcCost(s,u))}</b></div>
+      <div class="sku">${esc(s.sku)}</div>
+      <div>zużyto ${u} z ${s.free} darmowych (${Math.round(p*100)}% puli) · płatne ${paid} × ${usd4(s.price)} USD za 1000</div>
+      <div class="bar"><i class="${cls}" style="width:${w.toFixed(1)}%"></i></div>${causes(s.k)}${ff(s.ff)}</div>`;
+  }).join("");
+  const opens=st.mon.open||0, hostMB=opens*PAGE_KB/1024, hostCr=hostMB/1024*20;
+  const other=OTHER_ITEMS.map((o,n)=>{
+    let extra="";
+    if(o.k==="host") extra=`<div>to urządzenie: ${opens} otwarć aplikacji ≈ ${hostMB.toFixed(1).replace(".",",")} MB ≈ ${hostCr.toFixed(2).replace(".",",")} z 300 kredytów</div>`;
+    if(o.k==="data") extra=`<div>zużycie: 0 odczytów i 0 zapisów w Firebase (liczniki ruszą po wdrożeniu kont)</div>`;
+    if(o.k==="font") extra=`<div>wybrana: ${esc(fontLabel())}</div>`;
+    const tag=o.status==="plan"?" · zaplanowane":o.status==="zewn"?" · mierzone u dostawcy":"";
+    return `<div class="svc"><div class="hd"><b>${SERVICES.length+n+1}. ${esc(o.item)}</b><b>0,00 USD</b></div>
+      <div class="sku">${esc(o.sku)}${tag}</div>${extra}<div>limity: ${esc(o.limits)}</div>${ff(o.ff)}</div>`;
+  }).join("");
+  const dayInfo=`Dziś (doba Google, od ok. 9:00 czasu polskiego): trasy ${st.d.r||0}, adresy ${st.d.g||0}, mapa ${st.d.map||0}. Granica darmowa tras na dzień: ${FREE_ROUTES_DAY}${(st.d.r||0)>FREE_ROUTES_DAY?" (dziś przekroczona)":""}.`;
+  const fcInfo=`Prognoza na koniec miesiąca przy obecnym tempie: trasy ok. ${fc.r} z ${SERVICES[0].free}, koszt ok. ${usd(fcCost)}${fcCost>0?" ("+pln(fcCost)+")":""}.`;
+  const hist=st.hist.length?"Poprzednie miesiące: "+st.hist.slice(0,3).map(h=>`${monthName(h.mo)}: trasy ${h.r}, koszt ${usd(h.usd||0)}`).join(" · "):"";
+  $("usage").innerHTML=`<h3>Zestawienie kosztów: ${esc(monthName(st.mon.mo))}${counted}</h3>
+    <div class="who">To urządzenie · ${keyLbl} · liczone w telefonie (szacunek)</div>
+    <div class="grp">Google Maps Platform: za te usługi płaci administrator</div>${rows}
+    <div class="grp">Zapis danych, automaty i hosting: bez opłat w darmowych limitach</div>${other}
+    <div class="tot">Razem w tym miesiącu: ${usd(cost)} (${pln(cost)})</div>
+    <div>${esc(fcInfo)}</div><div>${esc(dayInfo)}</div>
+    <div>Koszt pozycji = (zużycie − darmowa pula) ÷ 1000 × cena. Koszty najpierw pokrywa saldo przedpłaty w Google Cloud, potem karta.</div>
+    ${hist?`<div>${esc(hist)}</div>`:""}
+    <div>Rzeczywiste koszty całego projektu: <a href="${BILLING_URL}" target="_blank" rel="noopener">Google Cloud → Płatności</a>.</div>
+    <details class="engine"><summary>Jak działa ta aplikacja i kto za co płaci</summary>
+      <ol>
+        <li><b>Netlify</b> wysyła na telefon plik aplikacji (ok. ${PAGE_KB} KB). Bez opłat.</li>
+        <li><b>Telefon</b> liczy kierunki, przycina trasy, wybiera najlepsze, przypisuje strefy popytu i prowadzi to zestawienie. Bez opłat.</li>
+        <li><b>Google Maps Platform</b> dostarcza trasy z korkami, adresy i mapę. Za to płaci administrator z konta Google Cloud; miesięczne darmowe pule są wspólne dla wszystkich kluczy.</li>
+        <li><b>Wkrótce:</b> konta i zapis danych w Firebase oraz dziennik zużycia w Arkuszu Google, w darmowych limitach.</li>
+      </ol>
+      <p>Zasady: aplikacja działa samodzielnie, bez sztucznej inteligencji, bez reklam i bez sprzedaży danych. Administrator pilnuje kosztów limitami dziennymi i alertem budżetu, a każdy koszt jest pokazany tutaj.</p>
+    </details>`;
+}
+function paint(){
+  if(!last) return;
+  const {results,addr,demo,src}=last;
+  rate(results);
+  results.forEach((r,i)=>{
+    if(!DIRS[i]) return;
+    const el=$("t"+i); el.className="tile"+(openTile===i?" sel":"");
+    const set=(c,v)=>el.querySelector(c).textContent=v;
+    paintDemand(el,r);
+    if(!r||r.error){set(".min",r&&r.error?"!":"✕");set(".street","");set(".sub",r&&r.limit?"limit dzienny":r&&r.error?"błąd Google, sprawdź ponownie":"brak drogi");set(".pct","");set(".kmh","");set(".star","");return;}
+    const mins=Math.round(r.t/60), delay=Math.round((r.t-r.free)/60);
+    el.classList.add(r.cls); if(r.best) el.classList.add("best");
+    set(".star",r.top?"★":"");
+    set(".min",mins+"′");
+    set(".street",r.street||"");
+    set(".sub",r.km.toFixed(1)+" km"+(delay>0?` · +${delay} korek`:""));        // km = dystans przyciętej trasy, do punktu na mapie
+    set(".pct",Math.round((r.keep||1)*100)+"%");                                 // ile trasy zostało po przycięciu
+    set(".kmh",Math.round(r.v)+" km/h");                                          // średnia prędkość = dystans / szacowany czas
+  });
+  const now=new Date(last.at).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
+  $("csrc").textContent=src==="manual"?"wybrany punkt":"GPS";
+  $("caddr").textContent=addr||"adres nieznany";
+  $("ctime").innerHTML=esc(now)+(demo?' · <span class="demo-flag">DEMO</span>':"");
+  $("status").innerHTML=demo?'<span class="demo-flag">Dane przykładowe</span>':`Ostatnio: ${esc(now)}`;
+  legend();
+}
+async function check(cause){
+  if(busy) return; busy=true; usageCause=cause||"Sprawdź teraz"; $("msg").textContent=""; $("go").textContent="Sprawdzam…";
+  closeDetail(true);
+  try{
+    const src=manualOrigin?"manual":"gps";
+    const [pos]=await Promise.all([manualOrigin?Promise.resolve(manualOrigin.pos):getPos(), ensureMaps()]);
+    const {Route}=await google.maps.importLibrary("routes");
+    const withStreets=store.get("streets","1")==="1";
+    const Geocoder=withStreets?(await google.maps.importLibrary("geocoding")).Geocoder:null;
+    const km=+store.get("radius","5");
+    const results=new Array(9).fill(null);
+    let errors=0, lastErr=null, addr=manualOrigin&&manualOrigin.label||"";
+    const addrP=(Geocoder&&!addr)?reverse(Geocoder,pos,"addr").then(a=>{addr=a.name;}):Promise.resolve();
+    let slot=0;
+    await Promise.all([addrP, ...DIRS.map(async(d,i)=>{
+      if(!d) return;
+      const to=dest(pos[0],pos[1],d.b,km);
+      await sleep(250*(slot++)); // zapytania co 250 ms zamiast wszystkich naraz
+      try{
+        let r=await routeTo(Route,pos,to);
+        if(r){
+          r=trimToBearing(r,pos,d.b);
+          const end=r.path&&r.path.length?[r.path[r.path.length-1].lat,r.path[r.path.length-1].lng]:to;
+          const st=Geocoder?await reverse(Geocoder,end,"street"):{name:"",area:"",cached:true};
+          r.street=st.name; r.area=st.area; r.to=end; results[i]=r;
+        }
+      }catch(e){ errors++; lastErr=e; results[i]={error:true,limit:isDailyLimit(e)}; }
+    })]);
+    const limitHit=results.some(r=>r&&r.limit);
+    if(errors===8) throw new Error(limitHit?LIMIT_MSG:"Google nie zwrócił tras ("+(lastErr&&lastErr.message||"błąd")+"). Sprawdź, czy włączone jest Routes API.");
+    last={origin:pos,results,addr:addr||`${pos[0].toFixed(5)}, ${pos[1].toFixed(5)}`,km,demo:false,src,at:Date.now()};
+    store.set("lastCheck",String(last.at)); // czas ostatniego pomiaru dla odświeżania automatycznego
+    paint();
+    if(limitHit) $("msg").textContent=LIMIT_MSG+" Część kierunków nie została sprawdzona.";
+    else $("msg").textContent=usageWarning(); // ostrzeżenie przy 80% i 100% darmowej puli
+    try{ await drawMap(pos,results); }catch(e){ $("msg").textContent="Dane są aktualne, ale mapy nie udało się narysować ("+(e&&e.message||"błąd")+")."; }
+  }catch(e){
+    $("msg").textContent=e.message||"Coś poszło nie tak. Sprawdź internet i spróbuj ponownie.";
+  }finally{ busy=false; $("go").textContent="Sprawdź teraz"; }
+}
+
+/* ---------- szczegółowe trasy (kafelek) ---------- */
+function varRow(v,label,isTop){
+  const col=COLORS[v.cls], mins=Math.round(v.t/60), delay=Math.round((v.t-v.free)/60);
+  return `<div class="var${isTop?" top":""}"><span class="chip" style="background:${col}"></span>
+    <div><div class="st">${esc(v.street||"—")}</div><div class="t2">${esc(label)} · ${v.km.toFixed(1)} km · ${Math.round(v.v)} km/h${delay>0?` · +${delay} korek`:""} · ${Math.round((v.keep||1)*100)}%</div></div>
+    <div class="t1">${mins}′${isTop?" ★":""}</div></div>`;
+}
+function openDetail(i){
+  const d=DIRS[i]; if(!d||!last) return;
+  openTile=i; paint(); if(lastRoutes) renderRoutes();
+  const r=last.results[i], box=$("detail");
+  if(!r||r.error){ box.innerHTML=`<h2><span class="nr" style="background:${d.c}">${d.nr}</span>${d.n}</h2><div class="hint">${r&&r.error?"Google nie odpowiedział dla tego kierunku. Naciśnij „Sprawdź teraz” ponownie.":"W tym kierunku nie znaleziono drogi."}</div><button id="dClose">Zamknij</button>`; }
+  else if(last.fans&&last.fans[i]){ renderFan(i); return; } // szczegóły już pobrane: pokazujemy bez nowych zapytań
+  else box.innerHTML=`<h2><span class="nr" style="background:${d.c}">${d.nr}</span>${d.n}</h2>
+    ${varRow(r,"główny punkt",false)}
+    <div class="hint">Szczegółowe trasy sprawdzą 2 dodatkowe punkty w połowie drogi do sąsiednich kierunków (obrót o ${String(FAN_DEG).replace(".",",")}° w lewo i w prawo), ta sama odległość. Kosztuje to 2 zapytania o trasy. Wynik zostaje zapamiętany do następnego „Sprawdź teraz”.</div>
+    ${last.demo?'<div class="hint demo-flag">W trybie demo szczegóły są niedostępne.</div>':'<button id="dFan" class="btn-acc">Szczegółowe trasy</button>'}
+    <button id="dClose">Zamknij</button>`;
+  box.hidden=false;
+  $("dClose").onclick=()=>closeDetail();
+  const f=$("dFan"); if(f) f.onclick=()=>fanOut(i);
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function closeDetail(silent){
+  $("detail").hidden=true; clearVariants();
+  if(openTile>=0){ openTile=-1; if(!silent){ paint(); renderRoutes(); } }
+}
+async function fanOut(i){
+  const d=DIRS[i], box=$("detail"), btn=$("dFan");
+  if(btn){ btn.disabled=true; btn.textContent="Sprawdzam…"; }
+  usageCause="szczegółowe trasy";
+  try{
+    await ensureMaps();
+    const {Route}=await google.maps.importLibrary("routes");
+    const withStreets=store.get("streets","1")==="1";
+    const Geocoder=withStreets?(await google.maps.importLibrary("geocoding")).Geocoder:null;
+    const L=last, pos=L.origin;
+    const sides=[{b:d.b-FAN_DEG,label:"w lewo"},{b:d.b+FAN_DEG,label:"w prawo"}];
+    const vars=await Promise.all(sides.map(async(s,k)=>{
+      await sleep(250*k);
+      try{
+        let r=await routeTo(Route,pos,dest(pos[0],pos[1],s.b,L.km)); if(!r) return null;
+        r=trimToBearing(r,pos,s.b);
+        const end=[r.path[r.path.length-1].lat,r.path[r.path.length-1].lng];
+        const st=Geocoder?await reverse(Geocoder,end,"street"):{name:"",area:"",cached:true};
+        return {...r,street:st.name,area:st.area,label:s.label};
+      }catch(e){ if(isDailyLimit(e)) $("msg").textContent=LIMIT_MSG; return null; }
+    }));
+    if(!$("msg").textContent) $("msg").textContent=usageWarning();
+    if(last!==L) return; // w międzyczasie zrobiono nowy pomiar: stare szczegóły nie pasują
+    if(vars.some(Boolean)){ L.fans=L.fans||{}; L.fans[i]=vars; } // zapamiętujemy do następnego pomiaru
+    if(openTile===i) renderFan(i,vars);
+  }catch(e){
+    $("msg").textContent=e.message||"Nie udało się pobrać szczegółowych tras.";
+    if(btn){ btn.disabled=false; btn.textContent="Szczegółowe trasy"; }
+  }
+}
+function renderFan(i,vars){
+  vars=vars||last.fans[i];
+  const d=DIRS[i], box=$("detail"), mode=store.get("colormode","traffic");
+  const main=classify({...last.results[i],label:"główny punkt"},mode);
+  const all=[main,...vars.filter(Boolean).map(v=>classify(v,mode))];
+  const vmax=Math.max(...all.map(v=>v.v));
+  box.innerHTML=`<h2><span class="nr" style="background:${d.c}">${d.nr}</span>${d.n}: szczegółowe trasy</h2>
+    ${all.map(v=>varRow(v,v.label,v.v===vmax)).join("")}
+    <div class="hint">Na mapie: linia ciągła = główny punkt, przerywane = punkty w połowie drogi do sąsiednich kierunków: w lewo (${d.nr}L) i w prawo (${d.nr}P). ★ = najszybsza jazda. Wynik jest zapamiętany do następnego „Sprawdź teraz”.</div>
+    <button id="dClose">Zamknij</button>`;
+  box.hidden=false;
+  $("dClose").onclick=()=>closeDetail();
+  drawVariants(i,vars);
+  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+async function drawVariants(i,vars){
+  if(!gmap) return;
+  const {LatLngBounds}=await google.maps.importLibrary("core");
+  clearVariants();
+  const d=DIRS[i], Pin=makePinClass(), bounds=new LatLngBounds();
+  bounds.extend({lat:last.origin[0],lng:last.origin[1]});
+  const main=last.results[i]; if(main&&main.path) main.path.forEach(p=>bounds.extend(p));
+  vars.forEach((v,k)=>{
+    if(!v||!v.path) return;
+    const dash={path:"M 0,-1 0,1",strokeOpacity:1,strokeColor:d.c,strokeWeight:3,scale:3};
+    variantLines.push(new google.maps.Polyline({map:gmap,path:v.path,strokeOpacity:0,zIndex:40,icons:[{icon:dash,offset:"0",repeat:"11px"}]}));
+    const end=v.path[v.path.length-1];
+    const p=new Pin(end,d.nr+(k===0?"L":"P"),"small",d.c,45); p.setMap(gmap); variantLines.push(p);
+    v.path.forEach(q=>bounds.extend(q));
+  });
+  gmap.fitBounds(bounds,36);
+}
+
+/* ---------- miejsce pomiaru (środkowy kafelek) ---------- */
+function openOrigin(){
+  $("originNow").textContent=manualOrigin?`Teraz: wybrany punkt${manualOrigin.label?" ("+manualOrigin.label+")":""}. Wybór obowiązuje do zamknięcia aplikacji.`:"Teraz: Twoja lokalizacja z GPS.";
+  $("originSheet").hidden=false; $("originSheet").scrollIntoView({behavior:"smooth",block:"nearest"});
+}
+function closeOrigin(){ $("originSheet").hidden=true; }
+async function searchAddress(){
+  const text=$("addrInput").value.trim();
+  if(!text){ $("msg").textContent="Wpisz adres, którego mam szukać."; return; }
+  try{
+    await ensureMaps();
+    const r=await forward(text);
+    if(!r){ $("msg").textContent="Nie znalazłem tego adresu. Spróbuj dopisać miasto."; return; }
+    manualOrigin=r; closeOrigin(); check("pomiar z wyszukanego adresu");
+  }catch(e){ $("msg").textContent=e.message||"Nie udało się wyszukać adresu."; }
+}
+async function pickOnMap(){
+  try{
+    await ensureMaps();
+    await ensureMap(last&&!last.demo?last.origin:DEFAULT_CENTER);
+    picking=true; $("map").classList.add("picking"); closeOrigin();
+    $("msg").textContent="Stuknij na mapie miejsce, z którego mam liczyć trasy.";
+    $("map").scrollIntoView({behavior:"smooth",block:"center"});
+  }catch(e){ $("msg").textContent=e.message||"Nie udało się otworzyć mapy."; }
+}
+
+function demo(){
+  const names=[["Kosmonautów","Leśnica"],["Żmigrodzka","Psie Pole"],["Kromera","Karłowice"],["Legnicka","Fabryczna"],null,["Krakowska","Krzyki"],["Hallera","Grabiszyn"],["Ślężna","Krzyki"],["Armii Krajowej","Krzyki"]];
+  const r=DIRS.map((d,i)=>{ if(!d) return null; const free=360+Math.random()*180, f=0.45+Math.random()*0.55, keep=Math.random()<.5?1:0.7+Math.random()*0.3;
+    return {free,t:free/f,km:4.5+Math.random()*2,keep,street:names[i].join(", "),area:names[i][1]}; });
+  closeDetail(true);
+  last={origin:DEFAULT_CENTER,results:r,addr:"Powstańców Śląskich 95, Wrocław",km:5,demo:true,src:"gps",at:Date.now()};
+  paint(); drawDemoMap(r);
+}
+/* Odświeżanie automatyczne: co minutę sprawdzamy, czy minął wybrany odstęp od ostatniego pomiaru.
+   Działa tylko przy otwartej aplikacji; po powrocie do niej zaległe odświeżenie wykona się od razu. */
+const AUTO_OPTIONS=["0","30","60","180","360","720","1440"]; // minuty
+function autoMinutes(){ const v=store.get("auto","0"); return AUTO_OPTIONS.includes(v)?+v:0; }
+function autoDue(){
+  const m=autoMinutes(); if(!m||busy||document.visibilityState!=="visible") return;
+  const lastAt=last&&!last.demo?last.at:+store.get("lastCheck","0");
+  if(Date.now()-lastAt>=m*60000) check("odświeżanie automatyczne");
+}
+function schedule(){ clearInterval(timer); if(autoMinutes()>0) timer=setInterval(autoDue,60000); }
+async function keepAwake(){
+  try{ if("wakeLock" in navigator) wakeLock=await navigator.wakeLock.request("screen"); }catch(e){}
+}
+document.addEventListener("visibilitychange",()=>{ if(document.visibilityState==="visible"){ keepAwake(); autoDue(); } });
+
+/* ---------- czcionka ---------- */
+function fontKey(){ const f=store.get("font","system"); return FONTS[f]?f:"system"; }
+function fontLabel(){ return FONTS[fontKey()].label; }
+function applyFont(k){
+  const f=FONTS[k]||FONTS.system;
+  if(f.css&&!document.querySelector(`link[data-font="${k}"]`)){
+    const l=document.createElement("link"); l.rel="stylesheet"; l.dataset.font=k;
+    l.href=`https://fonts.googleapis.com/css2?family=${f.css}&display=swap`; document.head.appendChild(l);
+  }
+  document.documentElement.style.setProperty("--font",f.family);
+}
+
+/* ---------- prognoza popytu ----------
+   Telefon sam sprawdza, w której strefie leży punkt docelowy kafelka (algorytm „rzutu promienia”):
+   z punktu prowadzi się linię w prawo i liczy przecięcia z granicą strefy; nieparzysta liczba = punkt w środku.
+   Nie wysyła żadnych zapytań, więc nic nie kosztuje. */
+let demand={zones:null,table:null};
+function inRing(lng,lat,ring){
+  let inside=false;
+  for(let i=0,j=ring.length-1;i<ring.length;j=i++){
+    const [xi,yi]=ring[i],[xj,yj]=ring[j];
+    if(((yi>lat)!==(yj>lat))&&(lng<(xj-xi)*(lat-yi)/(yj-yi)+xi)) inside=!inside;
+  }
+  return inside;
+}
+function zoneOf(pt){ // pt = [szerokość, długość]; GeoJSON ma kolejność [długość, szerokość]
+  if(!demand.zones||!pt) return null;
+  for(const z of demand.zones) for(const poly of z.polys){
+    if(inRing(pt[1],pt[0],poly[0])&&!poly.slice(1).some(h=>inRing(pt[1],pt[0],h))) return z;
+  }
+  return null;
+}
+const DAY_KEYS={pn:1,pon:1,"poniedziałek":1,wt:2,wto:2,wtorek:2,sr:3,"śr":3,sroda:3,"środa":3,cz:4,czw:4,czwartek:4,pt:5,pia:5,"pią":5,"piątek":5,piatek:5,so:6,sob:6,sobota:6,nd:7,nie:7,ndz:7,niedziela:7};
+function parseDemand(text){
+  const lines=String(text).trim().split(/\r?\n/).map(l=>l.split(",").map(c=>c.trim().replace(/^"|"$/g,"")));
+  if(lines.length<2) return null;
+  const head=lines[0].map(h=>h.toLowerCase()), iz=head.indexOf("strefa"), id=head.findIndex(h=>h==="dzien"||h==="dzień");
+  const ih=[...Array(24)].map((_,h)=>head.indexOf("h"+h));
+  if(iz<0||id<0||ih.some(x=>x<0)) return null;
+  const table={}; let ok=0;
+  lines.slice(1).forEach(c=>{
+    const z=c[iz], dRaw=(c[id]||"").toLowerCase(), d=DAY_KEYS[dRaw]||(+dRaw>=1&&+dRaw<=7?+dRaw:0);
+    if(!z||!d) return;
+    const vals=ih.map(x=>{const v=+c[x]; return v===1||v===2||v===3?v:0;});
+    (table[z]=table[z]||{})[d]=vals; ok++;
+  });
+  return ok?table:null;
+}
+function warsawNow(){
+  const p=new Intl.DateTimeFormat("en-GB",{timeZone:"Europe/Warsaw",weekday:"short",hour:"2-digit",hourCycle:"h23"}).formatToParts(new Date());
+  const wd=p.find(x=>x.type==="weekday").value, h=+p.find(x=>x.type==="hour").value;
+  return {day:{Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6,Sun:7}[wd], hour:h%24};
+}
+function demandLevel(pt){
+  const z=zoneOf(pt); if(!z||!demand.table) return null;
+  const n=warsawNow(), row=(demand.table[z.id]||{})[n.day];
+  const v=row?row[n.hour]:0;
+  return {zone:z, level:v||0};
+}
+async function loadDemand(){
+  try{
+    const r=await fetch("strefy.geojson",{cache:"no-cache"});
+    if(r.ok){
+      const g=await r.json();
+      const zones=(g.features||[]).filter(f=>f.geometry&&/Polygon$/.test(f.geometry.type)).map((f,i)=>({
+        id:String((f.properties&&f.properties.id)??(i+1)), name:(f.properties&&f.properties.nazwa)||"",
+        polys:f.geometry.type==="Polygon"?[f.geometry.coordinates]:f.geometry.coordinates}));
+      demand.zones=zones.length?zones:null;
+    }
+  }catch(e){}
+  const url=store.get("demandUrl","").trim(), cached=readJSON("demandCache");
+  if(cached&&cached.url===url) demand.table=cached.table;
+  if(url&&(!cached||cached.url!==url||Date.now()-cached.at>DEMAND_TTL)){
+    try{
+      const t=await (await fetch(url,{cache:"no-cache"})).text(), table=parseDemand(t);
+      if(table){ demand.table=table; store.set("demandCache",JSON.stringify({url,at:Date.now(),table})); }
+    }catch(e){}
+  }
+  if(!url) demand.table=null;
+  paint();
+}
+function paintDemand(el,r){
+  const box=el.querySelector(".dem"); if(!box) return;
+  const active=!!(demand.zones&&demand.table);
+  $("demLegend").hidden=!active;
+  if(!active||!r||r.error||!r.to){ box.hidden=true; el.classList.remove("hasdem"); return; }
+  const d=demandLevel(r.to), lv=d?d.level:0;
+  box.hidden=false; el.classList.add("hasdem");
+  box.querySelectorAll("i").forEach((seg,k)=>{ seg.style.background=k<lv?DEMAND_COLORS[lv]:"transparent"; });
+  box.setAttribute("aria-label",lv?`Prognozowany popyt: ${DEMAND_NAMES[lv]}, ${lv} z 3${d.zone.name?" (strefa "+d.zone.name+")":""}`:"Prognozowany popyt: brak prognozy");
+  box.title=box.getAttribute("aria-label");
+}
+
+/* ---------- zdarzenia ---------- */
+$("key").value=store.get("key","");
+$("radius").value=store.get("radius","5");
+$("radiusVal").textContent=$("radius").value+" km";
+$("radius").addEventListener("input",()=>{ $("radiusVal").textContent=$("radius").value+" km"; saveNote(""); }); // zapis dopiero przyciskiem „Zapisz”
+$("auto").value=String(autoMinutes()); // stare wartości (2, 3, 5 min) zamieniamy na „wyłączone”
+$("colormode").value=store.get("colormode","traffic");
+$("colormode").addEventListener("change",()=>saveNote(""));
+$("streets").checked=store.get("streets","1")==="1";
+$("font").innerHTML=Object.entries(FONTS).map(([k,f])=>`<option value="${k}">${esc(f.label)}</option>`).join("");
+$("font").value=fontKey(); applyFont(fontKey());
+$("font").addEventListener("change",()=>{ applyFont($("font").value); saveNote(""); }); // podgląd od razu, zapis przyciskiem
+$("demandUrl").value=store.get("demandUrl","");
+$("save").addEventListener("click",()=>{
+  const newKey=$("key").value.trim(), keyChanged=newKey!==store.get("key","");
+  store.set("key",newKey); store.set("radius",$("radius").value); store.set("auto",$("auto").value);
+  store.set("streets",$("streets").checked?"1":"0"); store.set("colormode",$("colormode").value);
+  store.set("font",$("font").value);
+  const du=$("demandUrl").value.trim(); if(du!==store.get("demandUrl","")){ store.set("demandUrl",du); loadDemand(); }
+  if(keyChanged&&mapsReady){ location.reload(); return; } // nowy klucz wymaga ponownego wczytania Google Maps
+  schedule(); paint(); if(lastRoutes) renderRoutes();
+  saveNote("Zapisano. Kolor kafelków i czcionka zmieniają się od razu, odległość działa przy najbliższym „Sprawdź teraz”."); // zapis nie pobiera danych i nie zużywa zapytań
+});
+function saveNote(t){ $("saveNote").textContent=t; }
+$("demo").addEventListener("click",demo);
+$("go").addEventListener("click",()=>{ keepAwake(); check("Sprawdź teraz"); });
+$("grid").addEventListener("click",e=>{
+  const t=e.target.closest(".tile"); if(!t) return;
+  if(t.id==="tc"){ openOrigin(); return; }
+  const i=+t.dataset.i; if(!last) return;
+  if(openTile===i) closeDetail(); else openDetail(i);
+});
+$("grid").addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("tile")){ e.preventDefault(); e.target.click(); } });
+$("useGps").addEventListener("click",()=>{ manualOrigin=null; closeOrigin(); check("Sprawdź teraz"); });
+$("addrSearch").addEventListener("click",searchAddress);
+$("addrInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); searchAddress(); } });
+$("pickOnMap").addEventListener("click",pickOnMap);
+$("originClose").addEventListener("click",closeOrigin);
+
+drawEmpty(); legend(); renderUsage(); saveUsage(usageState());
+$("lyrTraffic").onchange=e=>{ store.set("trafficLayer",e.target.checked?"1":"0"); applyTrafficLayer(); };
+applyTrafficLayer(); schedule(); $("ver").textContent="Wersja "+APP_VERSION;
+loadOsiedla().then(addOsiedlaLayer);
+addUsage("open",1,"otwarcie aplikacji"); // do szacunku zużycia hostingu Netlify
+loadDemand();
+if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{}); // PWA: instalacja i ekran offline
+if(store.get("key","")){ $("status").textContent="Naciśnij „Sprawdź teraz”"; autoDue(); } else demo(); // przy otwarciu pobiera tylko, gdy włączone odświeżanie i minął jego czas
+</script>
+</body>
+</html>

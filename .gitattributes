@@ -1,0 +1,4 @@
+# Jednolite końce linii na Windowsie i Linuksie
+* text=auto eol=lf
+*.png binary
+*.zip binary

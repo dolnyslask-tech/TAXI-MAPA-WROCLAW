@@ -1,0 +1,624 @@
+# Róża kierunków: dokumentacja
+
+**Aktualna wersja: 1.5.0** · stan na 2026-11-30
+
+> Ten plik zawsze opisuje **aktualną** wersję narzędzia. Historia zmian jest w `CHANGELOG.md`.
+> Dokumentacja jest prowadzona wyłącznie w plikach .md (od 2026-11-29), od 2026-11-30 w repozytorium Dolnośląskiego Laboratorium Nowych Technologii na GitHubie. Większe pomysły i propozycje z researchem są w `POMYSLY.md`.
+
+---
+
+## 1. Do czego służy
+
+Róża kierunków to aplikacja na telefon dla kierowcy przewozu osób, np. Ubera. Po naciśnięciu jednego przycisku pokazuje, ile minut zajmie dojazd w każdym z 8 kierunków (jak na róży wiatrów) i gdzie są korki. Dzięki temu w 10 sekund na przyjęcie kursu kierowca wie, czy dany kierunek jest płynny.
+
+Decyzję podejmuje się na podstawie **kafelków**. Mapa jest tylko poglądowa.
+
+Narzędzie może też obsługiwać osoba z boku, np. dyspozytor: miejsce pomiaru można wpisać jako adres albo wskazać na mapie zamiast GPS.
+
+### Zasada: narzędzie autonomiczne
+
+- Aplikacja działa **samodzielnie**. Na co dzień korzysta tylko z usług na kontach administratora: Netlify (plik aplikacji), Google Maps Platform (trasy, adresy, mapa), a w planach Firebase (konta i zapis danych) oraz Apps Script z Arkuszem Google (dziennik zużycia).
+- **Bez sztucznej inteligencji:** żaden element codziennego działania nie używa modelu AI ani Claude. Wszystkie obliczenia (kierunki, przycinanie tras, wybór najlepszych, strefy popytu, koszty) wykonuje kod w telefonie.
+- **Administrator** (właściciel) zarządza kluczami, limitami, kosztami i w przyszłości kontami użytkowników.
+- **Claude** służy wyłącznie do rozwoju: nowe wersje, poprawki, dokumentacja.
+- **Jawność kosztów:** każdy koszt i każdy limit jest opisany w Ustawieniach, w Zestawieniu kosztów (sekcja 8).
+
+## 2. Co widzi użytkownik
+
+| Element | Co pokazuje |
+| --- | --- |
+| 8 kafelków (siatka 3×3) | kierunek z numerem 1–8, czas dojazdu w minutach, ulica i osiedle w punkcie docelowym, dystans, minuty korka; na dole po lewej procent pozostałej trasy, po prawej średnia prędkość w km/h |
+| Kolor kafelka | do wyboru w Ustawieniach: **wg korków** (zielony = płynnie, żółty = wolniej, czerwony = korek, względem normalnego ruchu) albo **wg prędkości** (zielony ≥ 45 km/h, pomarańczowy 30–45 km/h, czerwony < 30 km/h) |
+| Gwiazdka ★ i biała ramka | najszybszy kierunek pod względem prędkości (spośród kierunków bez korka) |
+| Sama biała ramka | kierunki bez korka, które jadą co najmniej 85% prędkości najszybszego (może być kilka) |
+| Stuknięcie w kafelek | panel szczegółów kierunku z przyciskiem „Szczegółowe trasy” (2 dodatkowe punkty w połowie drogi do sąsiednich kierunków); pobrane szczegóły są zapamiętane do następnego „Sprawdź teraz” |
+| Środek róży | „Pomiar z”, źródło (GPS albo wybrany punkt), adres i godzina pomiaru |
+| Stuknięcie w środek | panel „Miejsce pomiaru”: GPS, wyszukanie adresu albo wskazanie punktu na mapie |
+| Przycisk „Sprawdź teraz” | pobiera aktualne dane dla miejsca pomiaru |
+| Pasek popytu na kafelku (po prawej) | prognozowany popyt w punkcie docelowym w bieżącej godzinie: 1 czerwony segment = niski, 2 żółte = średni, 3 zielone = wysoki, puste = brak prognozy; widoczny, gdy administrator poda strefy i harmonogram (sekcja 6, „Prognoza popytu”) |
+| Mapa | miejsce pomiaru (mała biała kropka), 8 tras w swoich kolorach z numerami na końcu, subtelne nazwy osiedli w miejscach, których dotyczą (pod trasami) |
+| Warstwy mapy (pod mapą) | przełącznik „Korki na ulicach (Google)”: kolory ruchu na wszystkich ulicach (zielony, pomarańczowy, czerwony), odświeżane automatycznie przez Google; domyślnie wyłączony, wybór zapamiętany; obok podpowiedź, że włączanie nic nie kosztuje (warstwa jest w cenie wczytania mapy) |
+| Ustawienia | klucz API, suwak odległości 1–100 km, kolor kafelków (wg korków albo wg prędkości), odświeżanie, pokazywanie ulic i adresu pomiaru, czcionka aplikacji, adres harmonogramu popytu, przycisk „Zapisz” z potwierdzeniem, panel **Zestawienie kosztów** (sekcja 8), numer wersji |
+| Komunikat pod przyciskiem | ostrzeżenie, gdy zużycie w miesiącu przekroczy 80% darmowej puli, i informacja o koszcie, gdy pula się skończy |
+
+**Numeracja kierunków** (zgodnie z ruchem wskazówek zegara od północy):
+
+| Nr | Kierunek | Azymut | Kolor trasy |
+| --- | --- | --- | --- |
+| 1 | Północ | 0° | `#4fc3f7` jasnoniebieski |
+| 2 | Pn-Wsch | 45° | `#ce93d8` fioletowy |
+| 3 | Wschód | 90° | `#ff8a65` koralowy |
+| 4 | Pd-Wsch | 135° | `#ffd54f` żółty |
+| 5 | Południe | 180° | `#aed581` zielony |
+| 6 | Pd-Zach | 225° | `#f48fb1` różowy |
+| 7 | Zachód | 270° | `#4db6ac` morski |
+| 8 | Pn-Zach | 315° | `#9fa8da` lawendowy |
+
+## 3. Jak używać
+
+0. **Instalacja (raz):** otwórz adres aplikacji (podaje administrator) w przeglądarce telefonu i dodaj aplikację do ekranu głównego. Android (Chrome): menu ⋮ → „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”. iPhone (Safari): przycisk Udostępnij → „Do ekranu początk.”. Aplikacja otwiera się wtedy jak zwykła aplikacja, na pełnym ekranie, z ikoną róży.
+1. Otwórz aplikację z ikony na ekranie głównym telefonu. Przy otwarciu aplikacja **nie pobiera** danych sama, żeby nie zużywać zapytań. Wyjątek: włączone odświeżanie automatyczne, gdy od ostatniego pomiaru minął wybrany czas.
+2. Na postoju albo po zakończeniu kursu naciśnij **Sprawdź teraz**.
+3. Po 2–5 sekundach odczytaj kafelki. Przy nowym zleceniu spójrz na kafelek w kierunku kursu.
+4. Wynik jest aktualny przez około 5–10 minut albo do momentu, gdy odjedziesz ponad kilometr. Godzina w środku róży mówi, jak świeży jest wynik.
+5. **Szczegóły kierunku:** stuknij kafelek, a potem „Szczegółowe trasy”. Pod różą pojawią się 3 warianty: główny kierunek oraz punkty w połowie drogi do sąsiednich kierunków róży (obrót o 22,5° w lewo i w prawo), a na mapie ich trasy. Pozostałe trasy zostaną przygaszone. Ponowne stuknięcie kafelka albo „Zamknij” chowa szczegóły. Szczegóły są zapamiętane: ponowne otwarcie kafelka pokazuje je bez nowych zapytań, aż do następnego „Sprawdź teraz”.
+6. **Inne miejsce pomiaru:** stuknij środek róży. Wpisz adres i naciśnij „Szukaj” albo wybierz „Wskaż punkt na mapie” i stuknij miejsce na mapie. Aplikacja od razu policzy trasy z tego miejsca. Wybór obowiązuje do zamknięcia aplikacji, a „Moja lokalizacja (GPS)” przywraca GPS.
+
+Zasada bezpieczeństwa: podczas jazdy nie bierz telefonu do ręki. Naciskaj przycisk tylko na postoju.
+
+## 4. Architektura
+
+Aplikacja nie ma własnego serwera ani bazy danych. Cała logika działa w przeglądarce telefonu.
+
+```
+ Telefon kierowcy (przeglądarka, plik index.html)
+   ├─ GPS telefonu ─────────────────────────────> pozycja
+   ├─ raz, przy otwarciu ───> Netlify (hostuje index.html)
+   ├─ przy każdym „Sprawdź” ─> Google Maps Platform
+   │                             ├─ Routes API ........ 8 tras z korkami (+2 przy szczegółach)
+   │                             ├─ Geocoding API ..... adres pomiaru, ulice, osiedla, wyszukiwanie adresu
+   │                             └─ Maps JavaScript API  mapa
+   ├─ raz, przy otwarciu ───> Google Fonts (krój Oswald do nazw osiedli; wybrana czcionka aplikacji, jeśli nie systemowa)
+   ├─ najwyżej co godzinę ──> Arkusz Google opublikowany jako CSV (harmonogram popytu, jeśli ustawiony)
+   └─ service worker ───────> kopia aplikacji w telefonie (działa jako PWA, ekran bez internetu)
+ Google Cloud: klucz API, limity dzienne, alert budżetu
+```
+
+| Składnik | Rola | Gdzie |
+| --- | --- | --- |
+| `index.html` | cała aplikacja (HTML, CSS, JavaScript w jednym pliku) | Netlify + kopia na komputerze |
+| Netlify | hosting strony pod adresem https | adres aplikacji (podaje administrator) |
+| Google Maps Platform | dane: trasy, czasy, korki, adresy, mapa | projekt Google Cloud administratora |
+| Pamięć przeglądarki (localStorage) | ustawienia, klucz API, liczniki zużycia i historia kosztów, tylko na danym urządzeniu (opis niżej) | telefon |
+| Pamięć robocza (zmienne JavaScript) | ostatni pomiar i zapamiętane szczegółowe trasy, do zamknięcia lub odświeżenia aplikacji | telefon |
+| Google Fonts | krój Oswald do nazw osiedli na mapie (bez klucza, bez kosztów) | fonts.googleapis.com |
+| `osiedla.json` | nazwy i punkty podpisów 48 osiedli Wrocławia (z Geoportalu Wrocławia) | folder `strona`, obok `index.html` |
+| `manifest.webmanifest`, ikony, `sw.js` | PWA: nazwa, ikona i instalacja aplikacji na ekranie głównym; kopia aplikacji na wypadek braku internetu | folder `strona` |
+| `strefy.geojson` (gdy powstanie) | granice 4 stref popytu | folder `strona` |
+| Arkusz Google z harmonogramem popytu (gdy powstanie) | popyt 1–3 dla każdej strefy, dnia i godziny; edytuje administrator | konto Google administratora, publikacja jako CSV |
+
+### PWA: czym jest i jak działa (od 1.5.0)
+
+PWA (Progressive Web App) to strona internetowa, którą telefon może zainstalować jak aplikację: dostaje ikonę na ekranie głównym, otwiera się na pełnym ekranie bez paska przeglądarki i ma zapisaną kopię w telefonie. Nie wymaga sklepu z aplikacjami ani opłat.
+
+- `manifest.webmanifest`: nazwa „Róża kierunków”, krótka nazwa „Róża”, kolory i ikony (róża 8 kierunków w kolorach tras).
+- `sw.js` (service worker): mały program przeglądarki działający w tle strony. Zasada „najpierw sieć”: zawsze pobiera najnowszą wersję z Netlify, a kopię zapisuje w telefonie. Bez internetu otwiera ostatnią zapisaną wersję (trasy i mapa i tak wymagają internetu). Zapytań do Google nie zapisuje i nie zmienia.
+- Aktualizacja: nowa wersja wgrana na Netlify działa od następnego otwarcia aplikacji z internetem.
+
+### Gdzie aplikacja przechowuje dane (stan 1.5.0)
+
+Aplikacja **nie ma serwera ani bazy danych** i niczego nie wysyła poza zapytaniami do Google Maps. Dane trzyma w dwóch miejscach na telefonie:
+
+| Miejsce | Co tam jest | Jak długo | Czego nie przetrwa |
+| --- | --- | --- | --- |
+| **Pamięć robocza** (zmienne JavaScript, np. `last`, `last.fans`) | wynik ostatniego „Sprawdź teraz”, zapamiętane szczegółowe trasy kafelków | do zamknięcia karty lub odświeżenia strony | zamknięcia aplikacji, odświeżenia, nowego pomiaru (szczegóły są wtedy czyszczone celowo, bo dotyczą starego pomiaru) |
+| **Pamięć przeglądarki** (localStorage) | ustawienia, klucz API, liczniki: doba (`usage`), miesiąc z przyczynami zużycia (`usageMonth`), historia miesięcy z kosztem (`usageHist`), kopia harmonogramu popytu (`demandCache`) | na stałe, także po zamknięciu i restarcie telefonu | wyczyszczenia danych przeglądarki, zmiany przeglądarki lub telefonu, trybu prywatnego |
+| **Pamięć service workera** (Cache Storage) | kopia plików aplikacji (PWA) | do następnej wersji | wyczyszczenia danych przeglądarki |
+
+Wnioski:
+
+- **Zestawienie kosztów nie resetuje się po restarcie aplikacji** i nie jest pobierane z Google. Każde zapytanie do Google zwiększa licznik zapisany w pamięci przeglądarki.
+- Liczniki dotyczą **urządzenia i przeglądarki**, nie osoby. Dwie osoby na dwóch telefonach mają osobne liczniki, ale aplikacja nie wie, kim są, i nie widzi ich razem.
+- Zapamiętane szczegółowe trasy żyją tylko w pamięci roboczej, bo są ważne wyłącznie dla bieżącego pomiaru (korki szybko się zmieniają).
+- Klucz API i liczniki nie znikają po odświeżeniu strony. Znikają tylko po wyczyszczeniu danych przeglądarki albo w trybie prywatnym (incognito), który niczego nie zapamiętuje.
+- Konta użytkowników z zapisem danych na wielu urządzeniach (Firebase) są zaakceptowane i zaplanowane: `POMYSLY.md`, punkt 1.
+
+## 5. Konfiguracja infrastruktury (stan dla wersji 1.5.0)
+
+### Google Cloud
+
+| Ustawienie | Wartość |
+| --- | --- |
+| Konto | konto administratora; **do przeniesienia na konto organizacji (dolnyslask.tech) po decyzji Zarządu** |
+| Projekt | projekt Google Cloud aplikacji (identyfikator zna administrator) |
+| Konto rozliczeniowe | do ustalenia przy przeniesieniu (decyzja Zarządu) |
+| Włączone usługi | Maps JavaScript API, Routes API, Geocoding API |
+| Klucz API: ograniczenie stron | adres aplikacji z `/*` na końcu, np. `https://<adres-aplikacji>/*` |
+| Klucz API: ograniczenie usług | tylko 3 usługi powyżej |
+| Limit Routes API | „Directions - ComputeRoutes per request quota per day” = **400** (od 2026-11-28, podniesiony na potrzeby pracy). **Granica darmowa: 160** (5000 ÷ 31, sekcja 8); zmiana: https://console.cloud.google.com/apis/api/routes.googleapis.com/quotas?project=roza-kierunkow |
+| Limit Geocoding API | „v3 requests per day” = **500** (od 2026-11-28, wcześniej 360; do 9 adresów na sprawdzenie, część z pamięci). **Granica darmowa: 320** (10 000 ÷ 31, sekcja 8); zmiana: https://console.cloud.google.com/apis/api/geocoding-backend.googleapis.com/quotas?project=roza-kierunkow |
+| Budżet | „Roza limit”, 10 zł miesięcznie, alerty mailowe przy 50%, 80%, 100% (tylko powiadamia, nie blokuje) |
+
+Klucz API nie jest zapisany w tej dokumentacji ani w pliku `index.html`. Przechowuj go w menedżerze haseł.
+
+### Netlify
+
+| Ustawienie | Wartość |
+| --- | --- |
+| Projekt i adres | znane administratorowi; do przeniesienia na konto organizacji |
+| Widoczność | publiczna (w pliku nie ma klucza, więc to bezpieczne) |
+| Wdrażanie | „Drop new files”, przeciągnięcie folderu `strona` z repozytorium (tylko on, nigdy całe repozytorium) |
+| Plan | Free; konta założone od 4.09.2025 rozliczają się kredytami (300 miesięcznie), starsze mają stary model (100 GB transferu); typ konta widać w panelu Netlify (sekcja 8) |
+
+## 6. Jak działa obliczanie (algorytm)
+
+1. **Miejsce pomiaru:** GPS telefonu (wysoka dokładność, limit 15 s, akceptowana pozycja sprzed max. 20 s) albo punkt wybrany ręcznie (adres lub stuknięcie mapy).
+2. **Punkty docelowe:** dla każdego z 8 azymutów aplikacja wyznacza punkt w odległości z suwaka (1–100 km w linii prostej), wzorem na punkt na kuli ziemskiej (promień 6371 km).
+3. **Trasy:** 8 zapytań do Routes API (`Route.computeRoutes`), wysyłanych co 250 ms, z ruchem samochodowym (`DRIVING`) i uwzględnieniem korków (`TRAFFIC_AWARE`). Google zwraca dla każdej trasy: `durationMillis` (czas z obecnymi korkami), `staticDurationMillis` (czas tej samej trasy przy typowym ruchu, bez korków), `distanceMeters` i `path` (przebieg trasy).
+4. **Przycinanie trasy:** patrz niżej.
+    - Chwilowy błąd Google jest ponawiany do 3 razy (przerwy ok. 0,7 s, 1,4 s, 2,1 s). Wyczerpanego limitu dziennego aplikacja nie ponawia: pokazuje komunikat „Wyczerpany dzienny limit tras…”, a na kafelkach, których nie zdążyła sprawdzić, napis „limit dzienny”.
+5. **Ulice i osiedla:** Geocoding (wersja v3, przez Maps JavaScript API) dla punktu końcowego każdej trasy (ulica i osiedle albo dzielnica) i dla miejsca pomiaru (ulica, numer, miasto). Wyniki są zapamiętywane dla miejsc w promieniu ok. 100 m, żeby nie płacić dwa razy.
+6. **Korek:** czas z korkami minus czas bez korków, w pełnych minutach. Przykład: Google liczy 22 min przy obecnym ruchu i 18 min przy typowym, więc kafelek pokazuje „+4 korek”.
+7. **Kolor wg korków** (stała `Q_GOOD`, `Q_MID`): wskaźnik q = czas bez korków ÷ czas z korkami. q ≥ 0,85 zielony (korek dokłada do ok. 18% czasu), 0,65–0,85 żółty, < 0,65 czerwony (korek dokłada ponad ok. 54%). Przykład: 18 ÷ 22 = 0,82, czyli żółty.
+8. **Kolor wg prędkości** (stała `V_GOOD`, `V_MID`): ≥ 45 km/h zielony, 30–45 km/h pomarańczowy, < 30 km/h czerwony.
+9. **Średnia prędkość:** dystans [km] ÷ czas z korkami [h], zaokrąglona do 1 km/h.
+10. **Najlepsze kierunki** (biała ramka, stała `BEST_SHARE`):
+    - kandydaci: kierunki płynne (q ≥ 0,85, czyli bez korka albo z bardzo małym); gdy żaden nie jest płynny, kandydatami są wszystkie kierunki,
+    - spośród kandydatów najlepsze są te, których średnia prędkość wynosi co najmniej 85% prędkości najszybszego kandydata; może ich być kilka,
+    - najszybszy kandydat dostaje gwiazdkę ★,
+    - przykład: płynne kierunki jadą 58, 54 i 31 km/h; próg to 0,85 × 58 = 49 km/h, więc ramkę dostają 58 i 54, a ★ tylko 58. Kierunek z korkiem nie dostaje ramki, nawet gdy jest szybki.
+    - zasada działa tak samo w obu trybach koloru.
+
+### Przycinanie trasy
+
+Problem: punkt docelowy wyznaczony w linii prostej może wypaść przy bocznej uliczce. Google prowadzi wtedy dobrą drogą w danym kierunku, a na końcu skręca w bok, żeby do tego punktu dojechać.
+
+Rozwiązanie, bez dodatkowych zapytań:
+
+1. Aplikacja patrzy na trasę jak na linię i dla każdego jej punktu liczy, jak daleko jest od miejsca pomiaru **w danym kierunku** (np. ile metrów na północ dla kierunku 1).
+2. Wybiera punkt, w którym trasa była najdalej w tym kierunku, i tam ją kończy. Dalsza część (skręt w bok albo powrót) zostaje obcięta.
+3. Limit (stała `TRIM_MIN_KEEP`): zostaje **co najmniej 70% trasy**. Jeśli najdalszy punkt wypada wcześniej, trasa jest obcinana dokładnie w 70%.
+4. Trasa nie jest obcinana, gdy obcinany fragment ma mniej niż 300 m (stała `TRIM_MIN_TAIL`).
+5. **Wpływ na kafelek:** dystans, czas, korek i prędkość dotyczą trasy po przycięciu, czyli do punktu widocznego na mapie. Udział u = długość trasy do punktu przycięcia ÷ długość całej trasy (liczone z narysowanej linii trasy). Ten sam udział mnoży **wszystkie** wartości: dystans = dystans Google × u, czas z korkami = czas × u, czas bez korków = czas × u. Przykład: u = 0,80, trasa 10 km w 20 min, w tym 4 min korka → 8 km, 16 min, 3,2 min korka. Średnia prędkość się nie zmienia (8 km w 16 min = 10 km w 20 min = 30 km/h).
+6. Procent na dole kafelka po lewej (np. „83%”) mówi, ile trasy zostało po przycięciu. „100%” oznacza trasę bez przycięcia.
+7. Przy przyciętej trasie czas jest szacunkiem. Google podaje czas tylko dla całej trasy, a obcięty koniec to zwykle wolne boczne uliczki, więc rzeczywisty czas do punktu bywa o 1–2 min krótszy od pokazanego.
+
+### Szczegółowe trasy
+
+Po stuknięciu kafelka i „Szczegółowe trasy” aplikacja obraca wybrany kierunek wokół miejsca pomiaru o 22,5° w lewo i 22,5° w prawo (stała `FAN_DEG`, od 1.3.0; wcześniej 15°) i wyznacza w tych kierunkach 2 dodatkowe punkty w tej samej odległości. Kierunki róży są co 45°, więc dodatkowe punkty leżą w połowie drogi do sąsiednich kierunków. Przykład dla kierunku 2 (45°): dodatkowe kierunki 22,5° i 67,5°. Każdy jest liczony dokładnie tak jak punkt główny: trasa z korkami, przycinanie według własnego kierunku (zasada 70% i 300 m), proporcjonalne przeliczenie dystansu i czasu, procent pozostałej trasy, ulica i osiedle. Panel pokazuje 3 warianty z czasem, dystansem, prędkością, korkiem i procentem trasy, a najszybszy dostaje ★. Na mapie warianty są liniami przerywanymi w kolorze kierunku, z numerami np. „2L” i „2P”. Wynik jest zapisany w pamięci (`last.fans`) do następnego pomiaru; zmiana nakładki kolorów przelicza kolory bez nowych zapytań. Jeśli w trakcie pobierania szczegółów wykonano nowy pomiar, stare szczegóły są odrzucane.
+
+### Prognoza popytu (pasek na kafelku, od 1.5.0)
+
+1. **Strefy:** plik `strefy.geojson` w folderze `strona`: 4 wielokąty (FeatureCollection, właściwości `id` 1–4 i `nazwa`). Narysować można je na https://geojson.io albo w Mapach Google (Moje mapy → eksport KML → geojson.io → zapis GeoJSON). Uwaga: GeoJSON zapisuje współrzędne jako [długość, szerokość], np. [17.03, 51.11].
+2. **Harmonogram:** Arkusz Google z kolumnami `strefa, dzien, h0 … h23` (28 wierszy: 4 strefy × 7 dni; dni: pn, wt, sr, cz, pt, so, nd; wartości 1, 2 albo 3). Publikacja: Plik → Udostępnij → Opublikuj w internecie → arkusz jako CSV. Adres wkleja się w Ustawieniach („Prognoza popytu: adres harmonogramu”). Opublikowany arkusz widzi każdy, kto zna link, więc trzymamy w nim tylko harmonogram.
+3. **Kto przypisuje strefę:** sam telefon, czyli kod aplikacji w przeglądarce. Nie Google i nie Claude. Algorytm „rzutu promienia”: z punktu docelowego kafelka prowadzi się w myślach linię w prawo i liczy, ile razy przecina granicę strefy. Nieparzysta liczba przecięć oznacza, że punkt leży w strefie. Telefon zna współrzędne punktu (z trasy Google) i granice stref (z pliku), więc niczego nie wysyła: 0 zapytań i 0 zł, ułamek milisekundy.
+4. **Godzina:** dzień tygodnia i godzina zawsze w czasie polskim (`Europe/Warsaw`), niezależnie od ustawień telefonu. Przy zmianie czasu nie trzeba nic robić.
+5. **Pasek:** 1 dolny segment czerwony = niski, 2 żółte = średni, 3 zielone = wysoki, puste obrysy = punkt poza strefami albo brak danych dla tej godziny. Poziom koduje też liczba segmentów, więc pasek jest czytelny dla osób, które nie rozróżniają kolorów. Pełna nazwa „Prognozowany popyt” jest w legendzie pod kafelkami i w opisie dla czytnika ekranu (na kafelku mieści się napis „popyt”).
+6. **Pobieranie:** harmonogram najwyżej raz na godzinę (stała `DEMAND_TTL`), kopia w pamięci telefonu na wypadek braku internetu. Plik z błędnymi kolumnami jest odrzucany, a aplikacja zostaje przy poprzedniej wersji. Pobieranie opublikowanego arkusza jest bezpłatne.
+7. **Bez mnożników:** pasek tylko informuje. Nie zmienia kolorów kafelków ani wyboru najlepszych kierunków.
+
+### Mapa
+
+- Mapa jest tworzona **raz** po otwarciu aplikacji (jedno płatne wczytanie). Warstwa korków jest włączana i wyłączana na tej samej mapie (`setMap`), więc nie tworzy nowych wczytań.
+- Ciemny, uproszczony styl: bez nazw ulic, numerów dróg, punktów usług i komunikacji. Zostają nazwy miejscowości i osiedli z map Google (osiedla w kolorze `#cdb88e`).
+- **Nazwy osiedli na mapie:** subtelne napisy w miejscach, których dotyczą: krój Oswald, wielkie litery, rozstrzelone, kolor szampański `#f3d9a4`, przezroczystość 50%. Leżą w najniższej warstwie mapy (`mapPane`), więc nigdy nie zasłaniają tras ani znaczników. Widoczne od przybliżenia 11, z rozmiarem rosnącym przy przybliżaniu (9–15 px). Długie nazwy są łamane w miejscu łącznika.
+- **Źródło nazw osiedli:** plik `osiedla.json` obok `index.html` (folder `strona`), z nazwą i punktem podpisu każdego z 48 osiedli Wrocławia. Plik powstaje jednorazowo z oficjalnych granic osiedli z Geoportalu Wrocławia (uchwała XX/419/16, warunki: bez ograniczeń): https://geoportal.wroclaw.pl/www/pliki/osiedla/granice-osiedli.zip . Punkt podpisu to „biegun niedostępności” wielokąta osiedla (punkt najdalej od granic), więc napis leży w środku terenu osiedla. Gdy pliku brak, mapa pokazuje nazwy osiedli z Google w przygaszonym kolorze `#a8987a`. Gdy plik jest, nazwy osiedli Google są ukryte, a poza Wrocławiem widać tylko nazwy miejscowości.
+- **Odtworzenie lub rozszerzenie pliku:** w folderze `dokumentacja` jest skrypt `osiedla2json.py`. Zamienia archiwum z granicami (Shapefile w ZIP) na `osiedla.json`, czyli przelicza układ współrzędnych na GPS i wyznacza punkt podpisu każdego osiedla. Nazwy kolejnych miast można dodać tym samym sposobem.
+- Każda trasa ma swój kolor i numer na końcu (znacznik HTML z numerem); trasy najlepszych kierunków są grubsze.
+- **Wiązka tras:** na wspólnych odcinkach trasy biegną obok siebie jako cienkie, równoległe linie, w kolejności numerów 1–8. Parametry: odstęp 5,5 px na ekranie, zagęszczenie trasy co 15 m, siatka wykrywania wspólnych odcinków 22 m, wygładzanie przejść ±4 punkty. Wiązka przerysowuje się przy zmianie przybliżenia.
+- Widok dopasowuje się automatycznie do wszystkich tras albo, przy szczegółach, do wybranego kierunku.
+
+## 7. Ustawienia aplikacji
+
+Wszystkie ustawienia zapisują się tylko w przeglądarce danego urządzenia (localStorage). Nic nie trafia na Netlify.
+
+Zmiany zapisuje przycisk **Zapisz**, a pod nim pojawia się komunikat „Zapisano. Kolor kafelków i czcionka zmieniają się od razu, odległość działa przy najbliższym „Sprawdź teraz””. Wybór czcionki z listy od razu pokazuje podgląd. Zapis **nie** pobiera danych i nie zużywa zapytań: nowa odległość działa przy najbliższym „Sprawdź teraz”, a nowy kolor kafelków od razu przemalowuje ostatni wynik. Jedyne automatyczne zapytania wykonuje odświeżanie automatyczne, jeśli je włączysz.
+
+**Odświeżanie automatyczne:** do wyboru co 30 minut, co godzinę, co 3, 6, 12 albo 24 godziny. Aplikacja co minutę sprawdza, czy od ostatniego pomiaru minął wybrany czas, i wtedy pobiera dane. Działa tylko przy otwartej aplikacji: przy zablokowanym ekranie albo zamkniętej aplikacji nic się nie pobiera, a po powrocie zaległe odświeżenie wykonuje się od razu. Każde odświeżenie zużywa 8 zapytań, tak jak „Sprawdź teraz”.
+
+| Klucz w pamięci | Znaczenie | Domyślnie |
+| --- | --- | --- |
+| `key` | klucz API Google Maps | brak |
+| `radius` | odległość punktu docelowego w km, suwak 1–100; zapisywana przyciskiem „Zapisz” | 5 |
+| `trafficLayer` | warstwa korków Google na mapie: `1` włączona, `0` wyłączona (od 1.4.0) | `0` |
+| `colormode` | kolor kafelków: `traffic` (wg korków) albo `speed` (wg prędkości); po „Zapisz” przemalowuje ostatni wynik bez nowego sprawdzenia | `traffic` |
+| `auto` | odświeżanie automatyczne w minutach: 0 = wyłączone (tylko przycisk), 30, 60, 180, 360, 720, 1440 (co 30 min, 1 h, 3 h, 6 h, 12 h, 24 h) | 0 |
+| `lastCheck` | czas ostatniego pomiaru, potrzebny do odświeżania automatycznego | — |
+| `streets` | pokazywanie ulic, osiedli i adresu pomiaru (1/0) | 1 |
+| `font` | czcionka aplikacji: `system` (systemowa, bez łączenia z Google), `atkinson` (Atkinson Hyperlegible, bardzo czytelna), `inter`, `roboto`; czcionki Google są wczytywane tylko po wybraniu, bez opłat | `system` |
+| `demandUrl` | adres harmonogramu popytu (Arkusz Google opublikowany jako CSV) | brak |
+| `demandCache` | ostatni poprawnie pobrany harmonogram i czas pobrania | — |
+| `usage` | zużycie z bieżącej doby Google: trasy `r`, adresy `g`, wczytania mapy `map`, otwarcia aplikacji `open` | — |
+| `usageMonth` | zużycie w bieżącym miesiącu (`mo`), data początku liczenia (`since`) i przyczyny zużycia (`by`, od 1.5.0) | od pierwszego uruchomienia 1.2.0 |
+| `usageHist` | poprzednie miesiące z szacowanym kosztem w USD (do 12) | — |
+
+Wybrane ręcznie miejsce pomiaru **nie** jest zapisywane: po zamknięciu aplikacji wraca GPS. To celowe, żeby kierowca nie liczył tras z nieaktualnego miejsca.
+
+Wyczyszczenie danych przeglądarki usuwa ustawienia. Wtedy trzeba ponownie wkleić klucz.
+
+## 8. Koszty i limity
+
+| Usługa | Zużycie | Darmowa pula miesięcznie | Cena ponad pulę |
+| --- | --- | --- | --- |
+| Routes API, z korkami (taryfa Pro) | 8 zapytań na sprawdzenie, +2 na „Szczegółowe trasy” | 5000 | 10 USD za 1000 |
+| Geocoding API | do 9 zapytań na sprawdzenie, do 2 na szczegóły, 1 na wyszukanie adresu (mniej dzięki pamięci) | 10 000 | 5 USD za 1000 |
+| Maps JavaScript API (mapa) | 1 wczytanie przy otwarciu aplikacji | 10 000 | 7 USD za 1000 |
+| Google Fonts | krój do nazw osiedli | bez limitu | 0 |
+
+### Granica darmowej puli (zapamiętaj)
+
+Darmowa pula Google jest **miesięczna**: liczy się od 1. do ostatniego dnia miesiąca kalendarzowego i sumuje użycie wszystkich projektów na tym samym koncie rozliczeniowym. Płatność zaczyna się od **5001. trasy w danym miesiącu**, a nie po przekroczeniu jakiegoś dnia. Limit dzienny w Google Cloud to tylko hamulec, który sami ustawiamy.
+
+| Usługa | Darmowo w miesiącu | W sprawdzeniach | **Granica darmowa na dzień** (pula ÷ 31) | Limit ustawiony teraz |
+| --- | --- | --- | --- | --- |
+| Routes API (trasy) | 5000 tras | ok. 625 sprawdzeń (po 8 tras) | **160 tras = 20 sprawdzeń** | 400 tras = 50 sprawdzeń |
+| Geocoding API (adresy) | 10 000 adresów | ok. 1100 sprawdzeń (po maks. 9) | **320 adresów** | 500 |
+| Maps JavaScript API (mapa) | 10 000 wczytań | — | 320 otwarć aplikacji | brak limitu dziennego |
+
+**160 to liczba graniczna.** Przy dziennym limicie 160 tras nawet w 31-dniowym miesiącu nie da się przekroczyć 5000 tras, więc koszt wynosi zawsze 0 zł. Tak było ustawione do 2026-11-28. Limit podniesiono do 400 na potrzeby pracy (20 sprawdzeń dziennie bywało za mało). Od tej pory 0 zł nie jest gwarantowane, a pilnowanie kosztów zależy od miesięcznej sumy tras.
+
+Kiedy zaczyna się płacenie przy obecnym limicie:
+
+- Średnio do **160 tras (20 sprawdzeń) dziennie** w miesiącu = 0 zł.
+- Przy pełnym wykorzystaniu 400 tras dziennie darmowa pula kończy się po ok. **12,5 dnia** (5000 ÷ 400), np. ok. 13. dnia miesiąca.
+- Każde sprawdzenie ponad pulę kosztuje ok. 0,08 USD za trasy (ok. 30 groszy) plus ewentualne adresy ponad ich pulę. Najpierw pokrywa to ewentualne saldo przedpłaty, potem karta podpięta do konta rozliczeniowego.
+- Przykłady: 30 sprawdzeń dziennie przez 22 dni = 5280 tras, czyli ok. 2,80 USD ponad pulę; maksimum przy 400 trasach przez 31 dni = 12 400 tras, czyli ok. 74 USD.
+- Alert budżetu (10 zł) wyśle mail przy pierwszych kosztach.
+- Panel **Zestawienie kosztów** w Ustawieniach pokazuje sumę miesięczną i szacowany koszt (opis niżej). Liczy tylko to urządzenie, więc pełną sumę sprawdzisz w Google Cloud (Interfejsy API i usługi → Routes API → Wskaźniki, a koszty w Płatnościach).
+- Aby wrócić do pewnych 0 zł, ustaw w Google Cloud limit tras **160** i adresów **320**.
+
+Każde „Szczegółowe trasy” zużywa 2 trasy (5 szczegółów = 10 tras, czyli o ok. 1 sprawdzenie mniej). Odległość z suwaka nie zmienia liczby zapytań ani ceny. Kwota ponad pulę za jedno sprawdzenie jest podana wyżej (ok. 0,08 USD za trasy); gdyby skończyła się też pula adresów, doszłoby do ok. 0,045 USD.
+
+Ceny i darmowe pule według cennika Google Maps Platform (https://developers.google.com/maps/billing-and-pricing/pricing), sprawdzone 2026-11-30. Mogą się zmienić.
+
+### Zestawienie kosztów w aplikacji (Ustawienia)
+
+**Kto to liczy:** sama aplikacja na telefonie, zwykłym rachunkiem: liczba zapytań × cena z cennika. Bez żadnego API i bez modelu AI, więc liczenie nic nie kosztuje. Okresy jak w Google: **doba i miesiąc w czasie pacyficznym** (doba zaczyna się ok. 9:00 czasu polskiego, miesiąc 1. dnia ok. 9:00).
+
+Co pokazuje panel (od 1.5.0):
+
+1. **Nagłówek:** miesiąc, od kiedy liczy to urządzenie, końcówka używanego klucza (np. „klucz …abcd”), dopisek „szacunek”.
+2. **Google Maps Platform (płaci administrator):** pozycje 1–3: trasy z korkami, adresy, wczytania mapy z warstwą korków. Przy każdej: usługa i taryfa, zużycie, darmowa pula, procent puli z paskiem (zielony; pomarańczowy od 80%; czerwony ponad pulę), ilość płatna × cena, koszt pozycji oraz **„Na co”**: przyczyny zużycia, np. „Sprawdź teraz 120 · odświeżanie automatyczne 40 · szczegółowe trasy 10”.
+3. **Zapis danych, automaty i hosting (bez opłat w darmowych limitach):** pozycje 4–9 z limitami do pilnowania:
+    - 4. Zapis danych: dziś pamięć telefonu; po wdrożeniu kont Firebase (plan Spark): dziennie 50 000 odczytów, 20 000 zapisów, 20 000 usunięć, 1 GiB miejsca, do 50 000 aktywnych użytkowników miesięcznie,
+    - 5. Dziennik zużycia kluczy (Apps Script + Arkusz Google, zaplanowany),
+    - 6. Licznik Google (Cloud Monitoring, zaplanowany),
+    - 7. Hosting aplikacji (Netlify): zużycia nie da się zmierzyć w aplikacji, więc pozycja opisuje limity i pokazuje szacunek dla tego urządzenia (otwarcia aplikacji × ok. 60 KB),
+    - 8. Czcionki (Google Fonts, wybrana czcionka),
+    - 9. Liczenie zużycia i kosztów (w aplikacji).
+4. **Chmurka „Co to za koszt?”** przy każdej pozycji: rozwijany, drobny opis, kto dostarcza usługę, za co się płaci, ile jest gratis i ile kosztuje ponad pulę. Zbudowana na zwykłym elemencie rozwijanym (`details`), więc działa dotykiem na telefonie i z czytnikiem ekranu.
+5. **Razem w tym miesiącu** w USD i w przybliżeniu w złotych, **prognoza** na koniec miesiąca (zużycie ÷ dni liczenia × dni do końca), zużycie z bieżącej doby z granicą darmową 160 tras, historia 3 ostatnich miesięcy, link do Płatności w Google Cloud.
+6. **„Jak działa ta aplikacja i kto za co płaci”:** rozwijany opis silnika narzędzia: Netlify → telefon → Google Maps Platform → (wkrótce) Firebase i Arkusz, oraz zasady: bez AI, bez reklam, bez sprzedaży danych, jawne koszty.
+
+**Przyczyny zużycia** (zapisywane przy każdym zapytaniu): trasy: „Sprawdź teraz”, „odświeżanie automatyczne”, „szczegółowe trasy”, „pomiar z wyszukanego adresu”, „pomiar z punktu na mapie”; adresy: „adres miejsca pomiaru”, „ulice i osiedla na kafelkach”, „wyszukanie adresu”; mapa: „otwarcie mapy”; otwarcia aplikacji: „otwarcie aplikacji”.
+
+**Ostrzeżenia** na ekranie głównym, po każdym sprawdzeniu i szczegółowych trasach:
+
+- od 80% darmowej puli: „Uwaga: zużyto 82% darmowej puli na listopad (trasy: 4100 z 5000). To ok. 112 sprawdzeń bez kosztów.”,
+- ponad pulę: „Darmowa pula na listopad wyczerpana (trasy: 5280 z 5000). Każde kolejne zapytanie jest płatne. Szacowany koszt w tym miesiącu: …”.
+
+Parametry w kodzie: `SERVICES` (pule, ceny, opisy), `OTHER_ITEMS` (pozycje bez opłat i ich limity), `WARN_SHARE` = 0,80, `FREE_ROUTES_DAY` = 160, `USD_PLN` = 3,7 (kurs przybliżony, do okresowej aktualizacji), `PAGE_KB` = 60. Liczniki dotyczą jednego urządzenia i są szacunkiem; rozstrzygają dane w Google Cloud.
+
+### Usługi bez opłat: limity i co się dzieje po ich przekroczeniu
+
+| Usługa | Darmowy limit | Po przekroczeniu | Uwagi |
+| --- | --- | --- | --- |
+| Netlify (plan Free, model kredytowy) | 300 kredytów miesięcznie: wgranie nowej wersji 15, 1 GB pobrań 20, 10 000 żądań 2 | wszystkie strony konta **pauzują do końca miesiąca**; rachunku nie ma, na planie Free nie da się dokupić kredytów | aplikacja waży ok. 60 KB, więc 1 GB to ok. 17 000 otwarć; realne ryzyko to dopiero ok. 20 wgrań w miesiącu. Netlify przestaje być darmowy tylko wtedy, gdy samodzielnie wybierzesz płatny plan (Personal 9 USD miesięcznie) |
+| Firebase (plan Spark, zaplanowany) | dziennie 50 000 odczytów, 20 000 zapisów, 20 000 usunięć; 1 GiB; logowanie 50 000 aktywnych użytkowników miesięcznie; e-maile: 1000 weryfikacji i 150 resetów hasła dziennie | usługa zwraca błąd do następnego dnia (np. `RESOURCE_EXHAUSTED`); **rachunku nie ma**, dopóki projekt nie ma podpiętej płatności | dopiero po przejściu na plan Blaze: odczyty ok. 0,03–0,06 USD za 100 000, zapisy ok. 0,09–0,18 USD za 100 000, miejsce ok. 0,15–0,18 USD za GiB miesięcznie |
+| Apps Script (zaplanowany dziennik zużycia) | 90 minut pracy automatów dziennie, 20 000 pobrań adresów dziennie, 6 minut na jedno uruchomienie, 20 automatów na skrypt | automat czeka do resetu (24 h od pierwszego użycia) | „90 minut” to łączny czas pracy wszystkich automatów administratora w dobie, a nie czas przetwarzania jednego zadania; dziennik zużyje ok. 1–12 minut |
+| Cloud Monitoring (zaplanowany) | 1 mln odczytanych szeregów miesięcznie | 0,50 USD za milion | dziennik zużyje kilka tysięcy, czyli praktycznie nigdy nie przekroczymy limitu |
+| Google Fonts | bez limitu | — | czcionka systemowa w ogóle nie łączy się z Google |
+
+## 9. Czas działania
+
+Wynik pojawia się zwykle 2–5 s po naciśnięciu przycisku (szacunek): GPS 1–3 s (do 15 s przy słabym sygnale), wczytanie Google Maps 1–2 s tylko przy pierwszym sprawdzeniu, trasy 1–2 s, adresy po trasach ok. 0,5 s, rysowanie poniżej 1 s.
+
+## 10. Bezpieczeństwo i prywatność
+
+- Klucz API jest tylko w pamięci przeglądarki telefonu i w menedżerze haseł. Nie wklejaj go na czat, do dokumentów ani do plików.
+- Klucz działa tylko na adresie strony z Netlify i tylko dla 3 usług. Dzienne limity blokują koszty.
+- Lokalizacja nie jest nigdzie zapisywana. Trafia tylko do Google w zapytaniach o trasy i adresy. Przypisanie punktu do strefy popytu odbywa się w telefonie.
+- Czcionka systemowa (domyślna) sprawia, że przy otwarciu aplikacji telefon nie łączy się z Google Fonts w sprawie czcionki aplikacji (nazwy osiedli na mapie nadal używają kroju Oswald z Google Fonts).
+- Repozytorium nie zawiera kluczy, haseł, adresów skryptów administratora ani danych osobowych. Plik `.gitignore` blokuje m.in. `.env`.
+- Konta i płatności: przeniesienie na konta Dolnośląskiego Laboratorium Nowych Technologii wymaga decyzji Zarządu (sekcja 16).
+
+## 11. Znane ograniczenia
+
+- Punkt docelowy to przybliżenie „okolicy w danym kierunku”, a nie cel kursu.
+- Przy przyciętej trasie czas jest szacunkiem proporcjonalnym, zwykle zawyżonym o 1–2 min.
+- Kolor wg korków oznacza korek względem normy, a nie prędkość. Trasa przez centrum może być zielona i wolna. Prędkość pokazuje liczba km/h albo tryb koloru wg prędkości.
+- Trasy jadące równoległymi jezdniami mogą zostać połączone w jedną wiązkę.
+- Ulica i osiedle na kafelku pochodzą z Google. W niektórych miejscach Google zwraca dzielnicę zamiast osiedla albo nie zwraca nic.
+- Własne nazwy osiedli na mapie obejmują tylko Wrocław (48 osiedli). Poza Wrocławiem widać nazwy z Google.
+- Przy dużych odległościach (powyżej ok. 30 km) trasy prowadzą głównie drogami szybkiego ruchu, a „kierunek” staje się bardzo ogólny.
+- Przy limicie 400 tras dziennie aplikacja przestaje pobierać trasy po 50 sprawdzeniach (mniej, jeśli używasz szczegółów), do resetu limitu. Powyżej średnio 20 sprawdzeń dziennie w miesiącu mogą pojawić się koszty (sekcja 8).
+- Liczniki zużycia i koszty w aplikacji są szacunkiem z jednego urządzenia. Nie widzą zapytań z innych telefonów ani przeglądarek z tym samym kluczem, ani zużycia sprzed wersji 1.2.0 (w listopadzie 2026 liczone od 28.11). Wyczyszczenie danych przeglądarki je zeruje.
+- Kwoty w złotych są przeliczane stałym, przybliżonym kursem (`USD_PLN` = 3,7). Google rozlicza w swojej walucie i kursie.
+- Zużycia Netlify nie da się zmierzyć w aplikacji; panel pokazuje tylko szacunek dla jednego urządzenia.
+- Prognoza popytu to średnia z harmonogramu, a nie popyt na żywo. Wydarzenia (mecze, koncerty) ją zaburzają.
+- Przełączanie się z aplikacji Uber zajmuje część z 10 sekund. Dlatego lepiej sprawdzać z wyprzedzeniem albo używać podzielonego ekranu (Android).
+
+## 12. Rozwiązywanie problemów
+
+| Objaw | Przyczyna | Co zrobić |
+| --- | --- | --- |
+| „Google odrzucił klucz” | błędny klucz, wyłączona usługa, zły adres w ograniczeniu, świeżo zmienione ograniczenie | wklej sam klucz (od `AIza`), odczekaj 5 min; w konsoli przeglądarki (F12, Console) sprawdź nazwę błędu `…MapError` |
+| „Wyczerpany dzienny limit tras…” albo kafelek „limit dzienny” | zużyty dzienny limit tras ustawiony w Google Cloud (obecnie 400) | poczekaj do resetu ok. 9:00 czasu polskiego albo podnieś limit w Google Cloud (pamiętając o kosztach) |
+| Kafelek „!” i „błąd Google, sprawdź ponownie” | chwilowy błąd po 3 próbach | naciśnij „Sprawdź teraz” ponownie |
+| „Google nie zwrócił tras” | wyłączone Routes API | sprawdź usługę w Google Cloud |
+| Brak własnych nazw osiedli na mapie (widać tylko nazwy z Google) | na Netlify nie ma pliku `osiedla.json` | na Netlify przeciągnij **cały folder** `strona` (oba pliki), a nie sam `index.html` |
+| „Brak zgody na lokalizację” | przeglądarka zablokowała lokalizację | zezwól stronie na lokalizację w ustawieniach przeglądarki |
+| Kafelek ✕ „brak drogi” | punkt bez dojazdu | zmień odległość w Ustawieniach |
+| Brak nazw ulic | Geocoding wyłączony albo wyczerpany limit | sprawdź usługę i limit „v3 requests per day” |
+| „…mapy nie udało się narysować (…)” | błąd rysowania mapy | przepisz tekst z nawiasu i zgłoś przy aktualizacji |
+| „Uwaga: zużyto …% darmowej puli” | w tym miesiącu zużyto ponad 80% darmowej puli | ogranicz sprawdzenia albo przyjmij niewielki koszt; zajrzyj do Zestawienia kosztów w Ustawieniach |
+| „Darmowa pula … wyczerpana” | każde kolejne zapytanie w tym miesiącu jest płatne | sprawdź szacowany koszt w panelu; aby zatrzymać koszty, ustaw w Google Cloud limit tras 160 (sekcja 8) |
+| Liczniki w aplikacji różnią się od Google Cloud | używasz klucza na kilku urządzeniach albo liczniki zaczęły liczyć w trakcie miesiąca | rozstrzygają dane w Google Cloud |
+| Mail z alertem budżetu | pojawił się koszt | sprawdź w Płatnościach, która usługa, i czy limity są zapisane |
+| „Nie znalazłem tego adresu” | Google nie rozpoznał wpisanego adresu | dopisz miasto, np. „Legnicka 50, Wrocław” |
+| Stuknięcie mapy nic nie robi | tryb wskazywania nie jest włączony | stuknij środek róży, potem „Wskaż punkt na mapie” (mapa dostaje niebieską ramkę) |
+| Klucz API „znika” po odświeżeniu | tryb prywatny (incognito) albo wyczyszczone dane przeglądarki; zwykłe odświeżenie klucza nie usuwa | otwórz aplikację w zwykłym trybie, najlepiej z ikony PWA, i wklej klucz ponownie |
+| Brak paska popytu na kafelkach | brak pliku `strefy.geojson` na Netlify albo brak adresu harmonogramu w Ustawieniach | wgraj cały folder `strona` ze strefami i wklej adres CSV z Arkusza |
+| Pasek popytu pusty (same obrysy) | punkt docelowy poza strefami albo brak wartości dla tej godziny | rozszerz strefy albo uzupełnij harmonogram (wartości 1–3) |
+| Zmiany w harmonogramie nie widać | aplikacja pobiera harmonogram najwyżej raz na godzinę, a Google publikuje zmiany z opóźnieniem do ok. 5 minut | poczekaj albo zmień i zapisz adres w Ustawieniach (wymusza pobranie) |
+| Strona na Netlify przestała działać („site paused”) | wyczerpane 300 kredytów planu Free w tym miesiącu (np. wiele wgrań nowych wersji) | poczekaj do nowego miesiąca; ogranicz wgrania, łącząc zmiany w jedną wersję; sprawdź zużycie w panelu Netlify (Usage) |
+| Firebase: błąd zapisu lub logowania, `RESOURCE_EXHAUSTED` (po wdrożeniu kont) | przekroczony dzienny limit planu Spark | poczekaj do następnego dnia (reset ok. 9:00 czasu polskiego); rachunku nie ma |
+| Firebase nagle na planie Blaze, możliwe opłaty (po wdrożeniu kont) | do projektu Firebase podpięto konto rozliczeniowe (np. ten sam projekt co klucze Map) | Firebase trzymaj w **osobnym projekcie bez płatności**; odłącz płatności od projektu Firebase w Google Cloud |
+| Dziennik zużycia nie dopisuje wierszy (po wdrożeniu) | wyczerpany limit Apps Script (90 min automatów dziennie, wspólny dla wszystkich skryptów konta) albo błąd skryptu | sprawdź „Wykonania” w Apps Script; limit odnawia się 24 h po pierwszym użyciu |
+| Po wgraniu nowej wersji telefon pokazuje starą | aplikacja była otwarta bez internetu albo nie zamknięta | zamknij aplikację całkowicie i otwórz ponownie z internetem |
+
+## 13. Pliki projektu (repozytorium)
+
+Kod i dokumentacja są w repozytorium `dolnyslask-tech` na GitHubie. Kopia robocza powstaje przez `git clone`.
+
+```
+roza-kierunkow/
+├─ strona/                ← tylko ten folder trafia na hosting (wszystko w nim jest publiczne)
+│  ├─ index.html           aplikacja (wersja w stałej APP_VERSION)
+│  ├─ osiedla.json         nazwy i punkty podpisów osiedli Wrocławia
+│  ├─ manifest.webmanifest PWA: nazwa i ikony aplikacji
+│  ├─ sw.js                PWA: kopia aplikacji w telefonie
+│  ├─ icon-192.png, icon-512.png, icon-maskable-512.png, apple-touch-icon.png   ikony
+│  └─ strefy.geojson       strefy popytu (gdy powstaną)
+├─ dokumentacja/          ← nigdy na hosting
+│  ├─ DOKUMENTACJA.md      ta dokumentacja, zawsze aktualna
+│  ├─ CHANGELOG.md         historia wszystkich zmian
+│  └─ POMYSLY.md           większe pomysły i propozycje z researchem
+├─ narzedzia/
+│  ├─ ikony.py             skrypt rysujący ikony aplikacji
+│  ├─ osiedla2json.py      skrypt: granice osiedli → osiedla.json
+│  └─ requirements.txt     biblioteki Pythona dla skryptów
+├─ grafiki/               zrzuty ekranu i baner do README (tryb demo)
+├─ .github/               szablon opisu pull requesta
+├─ README.md
+└─ .gitignore
+```
+
+| Plik | Opis |
+| --- | --- |
+| `strona/osiedla.json` | nazwy osiedli na mapie (publiczne dane miasta, można publikować) |
+| `strona/manifest.webmanifest`, `sw.js`, ikony PNG | PWA (od 1.5.0); ikony można odtworzyć skryptem `narzedzia/ikony.py` |
+| `narzedzia/osiedla2json.py` | tworzy `osiedla.json` z pliku `granice-osiedli.zip` |
+| `granice-osiedli.zip` | dane źródłowe: granice osiedli z Geoportalu Wrocławia (https://geoportal.wroclaw.pl). **Nie jest w repozytorium** (`.gitignore`); pobierz go z Geoportalu, gdy trzeba odtworzyć `osiedla.json` |
+
+Zasady:
+
+- Na hosting trafia **tylko** folder `strona` (cały, ze wszystkimi plikami). Wszystko w nim staje się publiczne, dlatego dokumentacja leży obok, a nie w środku.
+- Nowe wersje plików zastępują stare w tych samych miejscach. Historię przechowuje Git, więc nie twórz kopii typu `index (2).html`.
+- Kluczy API, haseł i adresów skryptów administratora nie zapisujemy w repozytorium (sekcja 10).
+
+## 14. Jak aktualizować narzędzie
+
+Każda zmiana przechodzi przez te kroki:
+
+1. **Numer wersji** według schematu `GŁÓWNA.FUNKCJE.POPRAWKI`:
+    - poprawka błędu bez nowych funkcji: 1.0.0 → 1.0.1,
+    - nowa funkcja albo zmiana działania: 1.0.0 → 1.1.0,
+    - przebudowa, np. nowy dostawca danych albo serwer: 1.0.0 → 2.0.0.
+2. **Branch:** każda zmiana na osobnym branchu od `main`, np. `funkcja/parkingi` albo `poprawka/licznik`. Na `main` nie pracujemy bezpośrednio.
+3. **Kod:** zmiana w `strona/index.html` i nowy numer w stałej `APP_VERSION`.
+4. **CHANGELOG.md:** nowy wpis na górze z datą, numerem wersji i listą zmian (dodano, zmieniono, poprawiono, usunięto).
+5. **DOKUMENTACJA.md:** aktualizacja wszystkich sekcji, których dotyczy zmiana, oraz numeru wersji i daty w nagłówku.
+6. **POMYSLY.md:** aktualizacja, jeśli zmiana dotyczy pomysłu (np. wdrożenie albo nowa decyzja).
+7. **Pull request:** opis zmiany według szablonu, recenzja i scalenie do `main`. Po scaleniu branch można usunąć.
+8. **Wdrożenie:** z aktualnego `main`, na Netlify „Drop new files” i przeciągnięcie folderu `strona`. Wydaną wersję oznacz tagiem, np. `git tag v1.6.0`.
+9. **Test:** na telefonie zamknij i otwórz aplikację, w Ustawieniach sprawdź numer wersji i naciśnij „Sprawdź teraz”.
+
+Przy zleceniu zmiany Claude'owi napisz: „Aktualizacja Róży kierunków: [opis]. Zaktualizuj kod, wersję, CHANGELOG i dokumentację”. Claude zapisze wszystkie pliki w ich stałych miejscach (sekcja 13). Jeśli nie ma dostępu do folderu, dołącz pliki `index.html`, `DOKUMENTACJA.md` i `CHANGELOG.md`.
+
+## 15. Pomysły i ich stan
+
+Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.5.0). Szczegóły i research większych pomysłów: `POMYSLY.md`.
+
+| Pomysł | Stan | Uwagi |
+| --- | --- | --- |
+| Czas dojazdu w 8 kierunkach z jednego przycisku | wdrożone (0.2) | podstawa narzędzia |
+| Dane z Google Maps zamiast TomTom | wdrożone (0.3) | lepsza zgodność z mapą znaną kierowcom |
+| Ulica i osiedle w punkcie docelowym | wdrożone (0.3) | Geocoding |
+| Adres pomiaru i mapa z trasami | wdrożone (0.4) | |
+| Kolor i numer dla każdej trasy, uproszczona mapa | wdrożone (0.5) | |
+| Wiązka równoległych linii na wspólnych odcinkach | wdrożone (1.0) | |
+| Średnia prędkość na kafelku | wdrożone (1.0) | |
+| Przycinanie końcowych skrętów trasy, limit 70% | wdrożone (0.6, zmienione w 1.1) | |
+| Procent pozostałej trasy na kafelku | wdrożone (1.1) | |
+| Metoda „najlepsze kierunki” (ramka i ★) | wdrożone (1.1) | |
+| Nakładka koloru wg prędkości | wdrożone (1.1) | |
+| Suwak odległości 1–100 km | wdrożone (1.1) | |
+| Szczegółowe trasy (±15°) | wdrożone (1.1), zmienione w 1.3.0 | 2 zapytania na użycie |
+| Szczegółowe trasy w połowie drogi do sąsiednich kierunków (±22,5°) i zapamiętanie wyniku | wdrożone (1.3.0) | ponowne otwarcie kafelka bez nowych zapytań |
+| Zestawienie kosztów jako lista pozycji (na co, ile, za ile) | wdrożone (1.3.0) | liczone w aplikacji, bez API i bez modelu AI |
+| Wybór miejsca pomiaru (adres, mapa) | wdrożone (1.1) | otwiera użycie przez dyspozytora (logistyka) |
+| Nazwy osiedli jako warstwa mapy | wdrożone (1.1.1) | tylko Wrocław; inne miasta skryptem `osiedla2json.py` |
+| Rzadkie odświeżanie (30 min – 24 h) | wdrożone (1.1.1) | tylko przy otwartej aplikacji |
+| Wachlarz 3 punktów dla wszystkich kierunków przy każdym sprawdzeniu | odrzucone | ok. 3× więcej zapytań; zastąpione szczegółowymi trasami na żądanie |
+| Punkty docelowe na głównych ulicach (OpenStreetMap) | odłożone | serwer OpenStreetMap odpowiadał niestabilnie; zastąpione przycinaniem |
+| Alert „strefa zrobiła się zielona” | kandydat na 2.0.0 | analiza niżej |
+| Serwer ukrywający klucz (aplikacja dla wielu kierowców) | kandydat na 2.0.0 | koszt i utrzymanie serwera; przy wielu użytkownikach tańszy dostawca, np. TomTom |
+| Zapasowy dostawca TomTom | pomysł | działa bez karty i przedpłaty, około 10× taniej, inne dane o korkach |
+| Miesięczne liczniki wszystkich płatnych zasobów, ostrzeżenia przy 80% i 100% darmowej puli, bieżące koszty za okres | wdrożone (1.2.0) | liczone na jednym urządzeniu, szacunek |
+| Konta użytkowników (Firebase: logowanie Google i e-mail, panel administratora), osobne klucze API, dziennik zużycia każdego klucza w Arkuszu Google | zaakceptowane, do wdrożenia | 0 zł; Firebase w osobnym projekcie bez płatności (decyzja F1 w `POMYSLY.md`); `POMYSLY.md`, punkt 1 |
+| Przyczyny zużycia, chmurki „Co to za koszt?”, opis działania aplikacji, pozycja „Zapis danych” i limity usług bez opłat | wdrożone (1.5.0) | jawność kosztów |
+| Wybór czcionki aplikacji | wdrożone (1.5.0) | czcionka systemowa bez łączenia z Google |
+| PWA (instalacja na ekranie głównym, ikona, kopia offline) | wdrożone (1.5.0) | 0 zł |
+| Google Play (opakowanie PWA) i App Store | odłożone | `POMYSLY.md`, punkt 9 |
+| BigQuery: prawdziwe pozycje rachunku | propozycja: później (D4) | 0 zł; potrzebne dopiero przy realnych kosztach; `POMYSLY.md`, punkt 2 |
+| Zestawienie kosztów w czasie: wybór miesiąca, wykres dzienny, porównanie | propozycja (D5) | `POMYSLY.md`, punkt 3 |
+| Warstwa „Korki na ulicach” (Google), z zielonymi odcinkami | wdrożone (1.4.0) | bez dodatkowych kosztów; ukrycie zielonych odcinków niemożliwe w tej warstwie; Waze for Cities niedostępny |
+| Same korki (pomarańczowe i czerwone) na naszych trasach | odłożone do czasu znalezienia darmowej metody | wymaga droższego wariantu tras Google (Compute Routes Enterprise: 1000 darmowych zapytań miesięcznie, potem 15 USD za 1000); `POMYSLY.md`, punkt 4 |
+| Parkingi w legendzie: oficjalne (dane miasta) i polecane przez moderatorów, znak białe „P” w niebieskim kółku | zaakceptowane, do wdrożenia | `POMYSLY.md`, punkt 5 |
+| Fotoradary CANARD | odłożone | plik CSV z dane.gov.pl, aktualizacja co pół roku |
+| Dodatkowe darmowe warstwy tej samej mapy (komunikacja miejska, rowery, widok satelitarny) | propozycja | bez dodatkowych kosztów; `POMYSLY.md`, punkt 4 |
+| Ceny paliw | odłożone | brak darmowego, legalnego źródła cen na stacjach; `POMYSLY.md`, punkt 6 |
+| Prognoza popytu: pasek 1–3 na kafelku (strefy GeoJSON + harmonogram w Arkuszu Google), bez mnożników | wdrożone w 1.5.0 (mechanizm); czeka na strefy i harmonogram | 0 zł; `POMYSLY.md`, punkt 7 |
+| Kolory stref popytu na mapie (warstwa w legendzie) | propozycja | 0 zł; po dostarczeniu stref |
+| Aktualizacja popytu z 7 grafik JPG co tydzień | odłożone | automatyczne odczytanie obrazów wymaga modelu AI (sprzeczne z zasadą autonomii); zamiast tego administrator wpisuje zmiany w Arkuszu |
+| Znajomi obok i spotkania (akceptacje 0/2 → 2/2, czat, grupy) | propozycja: plan minimum „zaproszenie linkiem” bez serwera (D8) | pełna wersja wymaga kont i aplikacji natywnej; `POMYSLY.md`, punkt 8 |
+| Wspólny licznik dla kilku urządzeń | propozycja | rozwiązuje go wariant B w `POMYSLY.md`, punkt 1 |
+| Układ na pół ekranu (Android, podzielony ekran z Uberem) | pomysł | dopasowanie kafelków do połowy wysokości ekranu |
+| Historia płynności ruchu (zapis pomiarów do arkusza, wnioski: kierunek × godzina × dzień tygodnia) | pomysł | pierwotna idea; Google Apps Script i Arkusz Google, analiza BI |
+| Mapa płynności ruchu Wrocławia jako projekt organizacji pozarządowej | pomysł, niezatwierdzony | wymagałby decyzji zarządu organizacji, osobnego konta i celu statutowego; Google for Nonprofits oferuje kredyty na mapy |
+
+### Analiza pomysłu: alert „strefa zielona” (niewdrożone)
+
+- **Jak by działało:** w osobnej zakładce wybierasz kierunek do obserwowania (np. 3 Wschód, zakorkowany). Co kilka minut sprawdzana jest tylko ta jedna trasa. Gdy korek zniknie i kafelek zrobi się zielony, telefon dostaje powiadomienie, nawet przy zamkniętej aplikacji.
+- **Przeszkoda techniczna:** strona w przeglądarce nie może sama działać w tle przy zablokowanym ekranie, szczególnie na iPhonie. Potrzebny jest mały serwer z harmonogramem (np. funkcje Netlify uruchamiane co 5 min) i powiadomienia push. Na iPhonie push działa dla stron dodanych do ekranu początkowego (iOS 16.4 i nowsze).
+- **Koszt:** obserwowanie 1 kierunku co 5 min przez 8 godzin to 96 zapytań o trasy dziennie. Przy limicie 400 zostawia ok. 38 zwykłych sprawdzeń. Obserwowanie wszystkich 8 kierunków (768 zapytań dziennie) byłoby płatne.
+- **Rekomendacja:** robić jako wersję 2.0.0 (serwer), obserwując 1 kierunek i z odstępem co najmniej 5–10 min.
+
+## 16. Kluczowe decyzje i ich powody
+
+| Decyzja | Powód |
+| --- | --- |
+| Kod w repozytorium organizacji `dolnyslask-tech` (od 2026-11-30, za zgodą prezesa) | wspólna historia zmian, recenzje i ciągłość pracy zespołu |
+| Konta Google Cloud i hosting: dziś konto administratora, przeniesienie na konta organizacji **do decyzji Zarządu** | korzystanie z kont, płatności i kredytów organizacji pozarządowej wymaga celu statutowego i decyzji Zarządu (zobowiązania organizacji) |
+| Google Maps zamiast TomTom | dane z mapy znanej kierowcom; darmowa pula wystarcza na ok. 625 sprawdzeń miesięcznie |
+| Przedpłata w Google Cloud (jeśli wybrana metoda płatności jej wymaga) | wymóg Google dla niektórych metod płatności; kwota leży na koncie jako saldo i wraca przy zamknięciu konta |
+| Dzienne limity: najpierw 160 tras (granica darmowa, gwarancja 0 zł za trasy) i 360 adresów, od 2026-11-28 400 tras i 500 adresów | w pracy 20 sprawdzeń dziennie bywało za mało; większa swoboda kosztem możliwych opłat ponad darmową pulę, o których powiadamia alert budżetu. Granice darmowe (160 tras, 320 adresów) są zapisane w sekcji 8, żeby w każdej chwili można było do nich wrócić. Uwaga: dawne 360 adresów było nieco ponad granicą 320, ale dzięki pamięci adresów realne zużycie było niższe |
+| Brak własnego serwera | koszt 0 zł i brak utrzymania; minus: brak pracy w tle i klucz w telefonie |
+| Brak automatycznych zapytań przy otwarciu i zapisie | oszczędzanie darmowej puli |
+| Przycinanie zamiast punktów na głównych ulicach | działa bez dodatkowych zapytań i zewnętrznych usług |
+| Szczegółowe trasy tylko na żądanie | wachlarz przy każdym sprawdzeniu potroiłby zużycie |
+| Dokumentacja poza folderem `strona` | wszystko w `strona` jest publiczne |
+| Koszty liczone w aplikacji, a nie pobierane z Google Cloud | pobranie prawdziwych kosztów wymaga logowania Google albo serwera; szacunek z cennika wystarcza do pilnowania darmowej puli |
+| Narzędzie autonomiczne: codzienne działanie bez Claude i bez modeli AI | właściciel jest administratorem; działanie opiera się tylko na Netlify, Google Maps Platform, a w planach Firebase i Apps Script; Claude służy wyłącznie do rozwoju (decyzja 2026-11-30) |
+| Mapa tworzona raz, warstwy przełączane na tej samej mapie | każde utworzenie mapy to płatne wczytanie; warstwy są w jego cenie |
+| PWA przed sklepami z aplikacjami | 0 zł i bez recenzji; Google Play (25 USD jednorazowo) i App Store (99 USD rocznie) odłożone |
+| Harmonogram popytu w Arkuszu Google, strefy w pliku | administrator edytuje harmonogram bez programisty i bez wgrywania nowej wersji; przypisanie strefy liczy telefon, bez kosztów |
+| Doba i miesiąc liczników w czasie pacyficznym | tak liczy Google: limity dzienne i darmowe pule; liczniki zgadzają się z konsolą |
+
+## 17. Stan testów (wersja 1.5.0)
+
+Test wersji 1.1.1 na wdrożonej stronie (2026-11-28, ok. 22:00, przeglądarka w aplikacji Claude na komputerze, widok telefonu 375×812, prawdziwy klucz):
+
+| Obszar | Wynik |
+| --- | --- |
+| Numer wersji w Ustawieniach | OK („Wersja 1.1.1”) |
+| Otwarcie aplikacji bez zużycia zapytań | OK (licznik 0) |
+| „Zapisz”: komunikat i brak zapytań | OK (komunikat widoczny, licznik bez zmian) |
+| Odświeżanie: 7 opcji (wyłączone, 30 min – 24 h) | OK |
+| Wybór miejsca pomiaru przez adres („Rynek 1, Wrocław”) | OK (adres znaleziony, źródło „wybrany punkt”) |
+| Pobieranie tras | **błąd znaleziony**: wyczerpany dzienny limit 160 tras (komunikat Google `RESOURCE_EXHAUSTED … per day`); 4 z 8 kierunków sprawdzone, pozostałe mylnie opisane jako „brak drogi” → poprawione w 1.1.2 |
+| Kafelki: ulica, osiedle, procent trasy, km/h, ramka i ★ | OK na 4 sprawdzonych kierunkach |
+| Nakładka wg prędkości po „Zapisz” | OK (centrum ok. 22–23 km/h → czerwone, legenda w km/h) |
+| Mapa: trasy (wiązka), numery, kropka pomiaru | OK (mapa narysowana, 4 trasy, 5 znaczników) |
+| Panel szczegółów kierunku | OK (otwiera się, przycisk „Szczegółowe trasy” obecny) |
+| Panel miejsca pomiaru | OK |
+| Warstwa osiedli | w 1.1.1 brak pliku `osiedla.json` na serwerze (404), działały zapasowe nazwy z Google. Po ponownym wdrożeniu (1.1.2): **OK**, plik na serwerze, 48 nazw na mapie, krój Oswald, najniższa warstwa mapy, wszystkie widoczne przy przybliżeniu 13 |
+| Tryb „Wskaż punkt na mapie” | OK (mapa otwiera się bez zapytań o trasy, komunikat „Stuknij na mapie…”; samo stuknięcie nie testowane z powodu limitu) |
+| Szczegółowe trasy na prawdziwych danych, stuknięcie punktu na mapie, pełne 8 kierunków | sprawdzone w teście 1.1.3 (niżej): **OK** |
+| Test w trasie przy prawdziwych kursach | do zrobienia |
+
+Wniosek o limicie: dzienny limit 160 tras (granica darmowej puli, sekcja 8) zadziałał zgodnie z planem i zablokował zapytania bez kosztów. Zużyły go dzisiejsze testy, w tym automatyczne sprawdzanie przy każdym otwarciu i zapisie w wersjach do 1.1.0, które w 1.1.1 zostało wyłączone.
+
+### Test wersji 1.1.3 na prawdziwych danych (2026-11-28, ok. 23:15)
+
+Wdrożona strona, przeglądarka w aplikacji Claude na komputerze, widok telefonu 375×812, prawdziwy klucz. Miejsce pomiaru: adres „Legnicka 50, Wrocław”, potem punkt wskazany na mapie (ok. Trwała, Wrocław). Odległość 5 km. Test zużył 34 trasy i 25 adresów.
+
+- [x] W Ustawieniach widać „Wersja 1.1.3”.
+- [ ] W Google Cloud limit tras wynosi 400, a limit adresów (v3) 500. **Nie sprawdzone**: konsola Google Cloud wymaga zalogowania hasłem, sprawdź samodzielnie (linki w sekcji 5).
+- [x] Po otwarciu aplikacja czeka na „Sprawdź teraz” i nie zużywa zapytań.
+- [x] „Sprawdź teraz” wypełnia wszystkie 8 kafelków (czasy 13–17 min, 6,4–9,8 km, ulica i osiedle na każdym). Limit 400 działa: dziś wcześniej zużyto 160 tras, a zapytania dalej przechodzą.
+- [x] Kafelki pokazują procent trasy (91–100%) i km/h (24–41 km/h). Ramka i ★ zgodne z regułą 85%: najszybszy 41 km/h (★), próg ok. 35 km/h, ramki: 41, 37 i 35 km/h.
+- [x] Nakładka „wg prędkości” po „Zapisz” od razu przemalowuje kafelki (pomarańczowy 33–41 km/h, czerwony 24–27 km/h), legenda w km/h, bez zużycia zapytań.
+- [x] „Szczegółowe trasy” (kierunek 2) pokazują 3 warianty z ★ i linie 2L i 2P na mapie; zużycie 2 trasy.
+- [x] Wyszukanie adresu i wskazanie punktu na mapie działają (nowy adres w środku róży, nowe trasy).
+- [x] Warstwa osiedli: 48 nazw, krój Oswald, kolor szampański, przezroczystość 50%, przy przybliżeniu 12 wszystkie widoczne.
+- [x] Odświeżanie automatyczne „co 30 minut”: przy zaległym czasie wykonało pomiar (8 tras).
+- [ ] Test w trasie przy prawdziwych kursach (GPS w telefonie, aplikacja Uber obok): do zrobienia.
+
+Drobne uwagi z testu (bez wpływu na działanie, do ewentualnej poprawki):
+
+- Komunikat po „Zapisz” mówił, że ustawienia zadziałają przy najbliższym sprawdzeniu, a zmiana koloru kafelków działa od razu → poprawione w 1.2.0.
+- Licznik zapytań zerował się o północy, a limit Google o ok. 9:00 → od 1.2.0 doba i miesiąc liczone w czasie pacyficznym, jak w Google.
+
+### Test wersji 1.2.0 przed wdrożeniem (2026-11-28, ok. 23:45)
+
+Symulowana przeglądarka (jsdom) z podstawionym Google, bez prawdziwych zapytań:
+
+| Obszar | Wynik |
+| --- | --- |
+| Przejście z 1.1.3: dzisiejszy licznik (34 trasy, 25 adresów) staje się początkiem miesiąca, napis „liczone od 28.11” | OK |
+| Pełne „Sprawdź teraz”: +8 tras, +8 adresów, +1 wczytanie mapy w dobie i w miesiącu | OK |
+| Ostrzeżenie przy 82% puli tras („ok. 112 sprawdzeń bez kosztów”) | OK |
+| Koszt ponad pulę: 5280 tras i 10 500 adresów → 2,80 + 2,50 = 5,30 USD | OK |
+| Nowy miesiąc: listopad trafia do historii z kosztem, grudzień liczony od zera | OK |
+| Doba Google: 8:30 czasu polskiego to jeszcze poprzedni dzień, 9:30 już nowy | OK |
+| Prognoza: 400 tras w 10 dni → 1200 tras na koniec listopada | OK |
+
+### Test wersji 1.3.0 przed wdrożeniem (2026-11-29)
+
+Symulowana przeglądarka z podstawionym Google, bez prawdziwych zapytań (testy 1.2.0 powtórzone: OK).
+
+| Obszar | Wynik |
+| --- | --- |
+| Szczegółowe trasy kierunku 8 (315°): punkty 292,5° i 337,5° | OK |
+| Zamknięcie i ponowne otwarcie kafelka: szczegóły widoczne, 0 nowych zapytań | OK |
+| Po nowym „Sprawdź teraz” szczegóły od nowa (przycisk wraca) | OK |
+
+### Test wersji 1.4.0 przed wdrożeniem (2026-11-30)
+
+| Obszar | Wynik |
+| --- | --- |
+| Przełącznik „Korki na ulicach” widoczny pod mapą, domyślnie wyłączony | OK |
+| Włączony przed pierwszym pomiarem: zapamiętany, warstwa pojawia się razem z mapą | OK |
+| Wyłączanie i włączanie bez nowych wczytań mapy i bez zapytań o trasy | OK |
+
+### Test wersji 1.5.0 przed wdrożeniem (2026-11-30)
+
+Symulowana przeglądarka z podstawionym Google i Chrome bez prawdziwych zapytań (wszystkie wcześniejsze testy powtórzone: OK).
+
+| Obszar | Wynik |
+| --- | --- |
+| Przypisanie punktu do strefy (w tym punkt poza strefami) | OK |
+| Harmonogram z CSV: strefy × 7 dni × 24 h; błędny plik odrzucony | OK |
+| Pasek popytu: niski = 1 czerwony, wysoki = 3 zielone; opis dla czytnika ekranu; legenda | OK |
+| Pasek nie zasłania czasu ani ulicy na kafelku (zrzut ekranu 390 px) | OK |
+| Przyczyny zużycia: „Sprawdź teraz” 8, „szczegółowe trasy” 2, „odświeżanie automatyczne” 8, mapa, adresy, otwarcia | OK |
+| Zestawienie: 9 pozycji, końcówka klucza, chmurka przy każdej pozycji, opis działania aplikacji | OK |
+| Czcionka: podgląd wczytuje tylko wybraną, zapis przyciskiem | OK |
+
+### Lista kontrolna po wdrożeniu (wersje 1.2.0–1.5.0 wgrywane razem)
+
+Na telefonie, z internetem:
+
+- [ ] W Ustawieniach widać „Wersja 1.5.0”.
+- [ ] Instalacja PWA: „Zainstaluj aplikację” (Android) albo „Do ekranu początk.” (iPhone); ikona róży na ekranie, aplikacja otwiera się na pełnym ekranie.
+- [ ] Zestawienie kosztów: „liczone od 28.11”, 9 pozycji, chmurki rozwijają się dotykiem, koszt 0,00 USD.
+- [ ] Po „Sprawdź teraz” trasy rosną o 8, a w „Na co” pojawia się „Sprawdź teraz 8”.
+- [ ] Szczegółowe trasy: punkty L i P w połowie drogi do sąsiednich kafelków; ponowne otwarcie kafelka bez nowych zapytań.
+- [ ] Pod mapą przełącznik „Korki na ulicach (Google)” z podpowiedzią; po włączeniu ulice dostają kolory ruchu; wybór zapamiętany.
+- [ ] Czcionka: zmiana na „Atkinson Hyperlegible” i z powrotem na systemową.
+- [ ] Rzeczywiste zużycie w Google Cloud (Routes API → Wskaźniki) nie mniejsze niż w aplikacji.
+- [ ] 1 grudnia po ok. 9:00 panel pokazuje grudzień od zera, a listopad w historii.
+- [ ] Po dostarczeniu stref i harmonogramu: paski popytu na kafelkach i legenda.
+- [ ] Test w trasie przy prawdziwych kursach.
+
+## 18. Kontynuacja pracy w nowej rozmowie
+
+Na początku nowej rozmowy z Claude:
+
+1. Podepnij repozytorium projektu (albo dołącz `dokumentacja/DOKUMENTACJA.md`, `CHANGELOG.md`, w razie potrzeby `POMYSLY.md` i `strona/index.html`).
+2. Napisz: „Kontynuujemy projekt Róża kierunków, wersja 1.5.0. Chcę: [opis zmiany]. Pracuj na nowym branchu, zaktualizuj kod, wersję, CHANGELOG i dokumentację, potem otwórz pull request.”
+3. Po scaleniu wgraj folder `strona` na hosting i sprawdź numer wersji w Ustawieniach.
+
+Pierwsze wdrożenie (Google Cloud, hosting, telefon) opisują sekcje 5, 8 i 13 tej dokumentacji.

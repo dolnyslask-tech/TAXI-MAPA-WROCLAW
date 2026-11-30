@@ -1,0 +1,30 @@
+# Sekrety: nigdy w repozytorium (klucze API, adresy skryptów administratora, kody użytkowników)
+.env
+.env.*
+!.env.example
+*.local
+*.pem
+*.key
+sekrety/
+
+# Dane źródłowe do pobrania z Geoportalu Wrocławia (opis: dokumentacja/DOKUMENTACJA.md, sekcja 13)
+granice-osiedli.zip
+*.zip
+
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+
+# Systemy i edytory
+desktop.ini
+Thumbs.db
+$RECYCLE.BIN/
+.DS_Store
+.vscode/
+.idea/
+*.swp
+
+# Netlify CLI (gdyby wdrażanie przeszło z przeciągania folderu na Git)
+.netlify/

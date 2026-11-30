@@ -1,0 +1,6 @@
+# Biblioteki dla skryptów w folderze narzedzia/ (aplikacja w strona/ ich nie potrzebuje)
+# Instalacja: pip install -r narzedzia/requirements.txt
+Pillow        # ikony.py
+pyshp         # osiedla2json.py (import shapefile)
+pyproj        # osiedla2json.py
+shapely       # osiedla2json.py
