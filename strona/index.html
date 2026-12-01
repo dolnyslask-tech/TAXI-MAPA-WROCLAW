@@ -206,6 +206,7 @@ button{cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 input[type=range]{padding:0;border:none;background:none;accent-color:var(--accent);height:32px}
 #go,.btn-go{background:#22b35e;color:#03200f;font-weight:800;border:none}
+.sbtn{width:auto!important;align-self:flex-start;min-height:36px;padding:6px 16px;font-size:14px;line-height:1.2;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px}.sbtn small{font-size:11px;font-weight:600;opacity:.8}
 #go{font-size:19px;width:100%;min-height:56px;box-shadow:0 3px 12px rgba(34,179,94,.25)}
 #go:active,.btn-go:active{background:#1c9a50}
 #go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15}
@@ -256,6 +257,7 @@ label b{color:var(--text)}
 .mapcap{font-size:12px;color:var(--muted)}
 #mapcap,.layers .lhint,#demSlot,#railLegend,#liveLegend{display:none!important} /* opisy pod mapą usunięte (decyzja właściciela 01.12.2026) */
 .dest .hint:empty{display:none}
+.gogps{width:100%;min-height:44px;margin-top:6px;font-size:15px;font-weight:700;background:#123a2a;border:1px solid var(--good);color:#d9f7e6}.gogps:disabled{opacity:.55}
 .savemeas{width:100%;min-height:40px;font-size:14px;font-weight:700;background:transparent;border:1px dashed #4d6170;color:#cfdbe1}
 .savemeas.done{border-style:solid;border-color:var(--good);color:var(--good)}
 .mode{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0}
@@ -277,7 +279,9 @@ label b{color:var(--text)}
 .layers b{color:var(--text);font-weight:600}
 .layers label{display:flex;flex-direction:row;align-items:center;gap:6px;cursor:pointer;margin:0;font-size:13px;color:var(--text);padding:4px 10px 4px 6px;border:1px solid var(--line);border-radius:999px}
 .layers label[hidden]{display:none}
+[hidden]{display:none!important} /* od 1.13.0: atrybut hidden wygrywa z display:flex (pusty fioletowy pasek nad kafelkami) */
 .layers b{width:100%}
+.layers .lgrp{width:100%;margin:8px 0 -2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .layers .lhint{width:100%}
 .layers input{width:18px;height:18px;accent-color:var(--accent);margin:0}
 .layers .lhint{font-size:11px;color:#b7c4cb}
@@ -395,7 +399,8 @@ label b{color:var(--text)}
 .hc.faster .hd{color:#3ddc84}.hc.slower .hd{color:#ff6b5a}.hc.same .hd{color:var(--muted);font-weight:500;font-size:11px}
 .hc.faster .b1{background:#3ddc84}.hc.slower .b1{background:#ff6b5a}
 .ann{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#1d2a31,#121a1e);border:1px solid var(--line)}
-.ann img{width:100%;max-height:260px;object-fit:cover}
+.ann img{display:block;width:auto;max-width:calc(100% - 20px);max-height:150px;object-fit:cover;margin:10px 10px 0;border-radius:10px;border:2px solid var(--line)}
+.ann.fs-s p{font-size:13px}.ann.fs-l p{font-size:18px}.ann.fs-s h4{font-size:15px}.ann.fs-l h4{font-size:21px}
 .ann>div{display:flex;flex-direction:column;gap:6px;padding:12px}
 .ann h4{margin:0;font-size:16px}.ann p{margin:0;font-size:14px;line-height:1.45;white-space:pre-wrap;color:#d7e1e6}.ann small{color:var(--muted);font-size:12px}
 .ann button{align-self:flex-start;padding:6px 10px;min-height:32px;font-size:12px}
@@ -448,6 +453,33 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
 .opm{position:absolute;top:100%;left:50%;transform:translate(-50%,1px);font:800 10px var(--font);padding:0 4px;border-radius:6px;color:#fff;white-space:nowrap;line-height:14px;box-shadow:0 1px 3px rgba(0,0,0,.6)}
 .opm.good{background:var(--good)}.opm.mid{background:var(--mid);color:#1a1200}.opm.orange{background:var(--orange)}.opm.bad{background:var(--bad)}
 .pcard .opm{position:static;transform:none;font-size:13px;line-height:18px;padding:1px 7px;vertical-align:2px}
+.medot{position:absolute;width:16px;height:16px;margin:-8px 0 0 -8px;border-radius:50%;background:#2f8cff;border:2px solid #fff;animation:mepulse 2s infinite;pointer-events:none}
+@keyframes mepulse{0%{box-shadow:0 0 0 0 rgba(47,140,255,.55)}70%{box-shadow:0 0 0 14px rgba(47,140,255,0)}100%{box-shadow:0 0 0 0 rgba(47,140,255,0)}}
+@media (prefers-reduced-motion:reduce){.medot{animation:none}}
+.frm{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;cursor:pointer}
+.frm>span{width:28px;height:28px;border-radius:50%;background:#7c4dff;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font:800 11px var(--font)}
+.frm>b{margin-top:2px;font:700 10px var(--font);color:#fff;background:rgba(11,16,19,.75);padding:0 4px;border-radius:5px;white-space:nowrap}
+.orb-f>span:first-child{color:#fff;font-weight:800}
+.mebar{display:flex;justify-content:flex-end;margin:6px 0 0}.mebar button{min-height:36px;padding:4px 12px}
+.sharebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(124,77,255,.16);border:1px solid rgba(124,77,255,.5);font-size:13px}
+.sharebar>span{flex:1;min-width:180px}.sharebar button{min-height:34px;padding:4px 12px}.sharebar.ask{background:rgba(245,197,66,.16);border-color:var(--mid)}.sharebar .row{width:100%}.sharebar .sherr{width:100%;color:var(--bad)}
+.shbox{padding:8px 10px;border-radius:10px;border:1px solid var(--line,#2a353c);margin:4px 0 8px;display:flex;flex-direction:column;gap:2px}.shbox.on{border-color:rgba(124,77,255,.7)}
+.shbox small{color:var(--muted);font-size:12px}.check.big{font-weight:800;font-size:15px}
+.sh{display:block;margin:12px 0 4px;font-size:14px}
+.frow{display:flex;gap:8px;align-items:flex-start;padding:7px 0;border-bottom:1px solid rgba(255,255,255,.07)}
+.fav{flex:none;width:32px;height:32px;border-radius:50%;background:#7c4dff;color:#fff;display:flex;align-items:center;justify-content:center;font:800 12px var(--font);background-size:cover;background-position:center}
+.fav.tsign{background-color:#3a4a55}.fav.big{width:48px;height:48px;font-size:16px}
+.fmain{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.fmain small{color:var(--muted);font-size:12px}.fmain .check{font-size:13px;margin:0}
+.fact{display:flex;flex-wrap:wrap;gap:4px;justify-content:flex-end}.fact button{min-height:34px;padding:3px 9px;font-size:13px}
+.thd{display:flex;gap:10px;align-items:center;margin-bottom:6px}.thd small{display:block;color:var(--muted);font-size:12px}
+.code{font-size:18px;letter-spacing:2px}.lnk{word-break:break-all;font-size:12px}
+.chat{display:flex;flex-direction:column;gap:6px}.chhd{display:flex;gap:8px;align-items:center}.chhd button{min-height:36px;padding:2px 12px}
+.chlist{max-height:55vh;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding:4px 0}
+.cm{align-self:flex-start;max-width:85%;background:rgba(255,255,255,.07);border-radius:12px;padding:6px 9px}.cm.mine{align-self:flex-end;background:rgba(61,220,132,.16)}
+.cm small{display:block;color:var(--muted);font-size:11px}.cm p{margin:2px 0;white-space:pre-wrap;word-break:break-word}.cm img{display:block;max-width:100%;max-height:240px;border-radius:8px;margin-top:4px;cursor:zoom-in}
+.cma{display:flex;gap:6px}.cma button{min-height:26px;padding:0 6px;font-size:11px;background:none;border:0;color:var(--muted);text-decoration:underline}
+.chin{display:flex;gap:6px;align-items:flex-end}.chin textarea{flex:1;min-height:40px;resize:vertical;font:inherit;color:var(--text);background:#11181c;border:1px solid var(--line);border-radius:10px;padding:8px}.chin .btn-go{flex:none}
+.chph{position:relative;flex:none;display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:8px;border:1px solid var(--line,#2a353c);font-size:18px;cursor:pointer}.chph input{position:absolute;inset:0;opacity:0}
 .rose.orb{padding:15px 15px 22px}.urow .ust.suspended{color:var(--mid)}.urow .ust.blocked{color:var(--bad)}
 </style>
 </head>
@@ -460,6 +492,7 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
     </header>
     <div id="acctSheet" class="sheet" hidden><h2>👤 Konto</h2><div id="acctBox" class="acctbox"></div><button id="acctClose" type="button">Zamknij</button></div>
     <div id="gate" class="gate" role="status" hidden></div>
+    <div id="shareBar" class="sharebar" role="status" hidden></div>
     <div class="rose" id="rose"><div class="grid" id="grid" aria-live="polite"></div><div class="orbit" id="orbit"></div>
       <div id="originSheet" class="sheet opop" role="dialog" aria-label="Miejsce pomiaru" hidden>
         <div class="ophd"><b>Skąd mierzyć?</b><button id="originClose" type="button" class="opx" aria-label="Zamknij">✕</button></div>
@@ -472,6 +505,7 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
     <div id="placeCard" class="sheet pcard" hidden></div>
     <div class="grid2" id="grid2" aria-live="polite"></div>
     <button id="go">Sprawdź najszybszą trasę</button>
+    <button id="goGps" type="button" class="gogps">🔄 Odśwież z mojej lokalizacji</button>
     <button id="saveMeas" type="button" class="savemeas" disabled>💾 Zapisz pomiar w „Ostatnich trasach”</button>
     <details class="mode" id="modeBox">
       <summary><span>Co sprawdzać:</span> <b id="modeSum">różne kierunki · 5 km</b></summary>
@@ -518,20 +552,27 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
       <div class="pa" id="pickAddr">Szukam adresu…</div>
       <div class="row"><button id="pickSave" class="btn-acc">Zapisz</button><button id="pickCancel">Anuluj</button></div>
     </div>
+    <div class="mebar"><button id="toMe" type="button">◎ Do mnie</button></div>
     <div class="layers" id="layers"><b>Warstwy mapy:</b>
+      <span class="lgrp">Ty i ekipa</span>
+      <label><input type="checkbox" id="lyrMe"> Moja lokalizacja</label>
+      <label id="lyrFriendsWrap" hidden><input type="checkbox" id="lyrFriends"> Znajomi</label>
+      <label><input type="checkbox" id="lyrPlaces"> Moje miejsca</label>
+      <span class="lgrp">Trasy i ruch</span>
       <label><input type="checkbox" id="lyrRoutes"> Trasy na mapie</label>
       <label><input type="checkbox" id="lyrTraffic"> Korki na ulicach</label>
+      <label><input type="checkbox" id="lyrReports"> Zgłoszenia kierowców</label>
+      <span class="lgrp">Kolej</span>
+      <label><input type="checkbox" id="lyrRail"> Tory i rogatki</label><input type="checkbox" id="lyrTrain" hidden>
+      <label><input type="checkbox" id="lyrTrains"> Pociągi na żywo</label>
+      <span class="lgrp">Popyt</span>
       <label id="lyrDemandWrap" hidden><input type="checkbox" id="lyrDemand"> Strefy popytu <span class="zscale" aria-hidden="true"><i style="background:rgb(var(--zone) / .06)"></i><i style="background:rgb(var(--zone) / .15)"></i><i style="background:rgb(var(--zone) / .26)"></i><i style="background:rgb(var(--zone) / .40)"></i></span></label>
+      <label><input type="checkbox" id="lyrLive"> Popyt od kierowców <span class="zscale" aria-hidden="true"><i style="background:#FF6B5A"></i><i style="background:#FF9F43"></i><i style="background:#F5C542"></i><i style="background:#3DDC84"></i></span></label>
+      <span class="lgrp">Wygląd mapy</span>
       <label><input type="checkbox" id="lyrOs"> Nazwy osiedli</label>
       <label><input type="checkbox" id="lyrStreets"> Nazwy ulic</label>
       <label><input type="checkbox" id="lyrBike"> Trasy rowerowe</label>
       <label><input type="checkbox" id="lyrSat"> Widok satelitarny</label>
-      <label><input type="checkbox" id="lyrRail"> Tory i przejazdy</label>
-      <label><input type="checkbox" id="lyrTrains"> Pociągi na żywo</label>
-      <label><input type="checkbox" id="lyrTrain"> Zamknięte rogatki</label>
-      <label><input type="checkbox" id="lyrReports"> Zgłoszenia kierowców</label>
-      <label><input type="checkbox" id="lyrLive"> Popyt od kierowców <span class="zscale" aria-hidden="true"><i style="background:#FF6B5A"></i><i style="background:#FF9F43"></i><i style="background:#F5C542"></i><i style="background:#3DDC84"></i></span></label>
-      <label><input type="checkbox" id="lyrPlaces"> Moje miejsca</label>
       <span class="lhint">wszystkie warstwy są w cenie mapy: włączanie i wyłączanie nic nie kosztuje</span>
       <span id="demSlot" class="ldem" hidden role="status"></span>
       <span id="liveLegend" class="ldem" hidden>popyt od kierowców (ostatnie 90 min): czerwony niski · pomarańczowy umiarkowany · żółty wysoki · zielony bardzo wysoki; osiedla bez ocen bez koloru</span>
@@ -561,6 +602,10 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
   <details id="placesPane" class="pane" name="pane">
     <summary><span class="pi" aria-hidden="true">📍</span>Moje miejsca<span class="ps" id="placesSum">punkty odniesienia</span></summary>
     <div class="pbody" id="placesBox"></div>
+  </details>
+  <details id="socPane" class="pane" name="pane" hidden>
+    <summary><span class="pi" aria-hidden="true">👥</span>Ekipa<span class="ps" id="socSum">znajomi i plemię</span></summary>
+    <div class="pbody"><div id="socMain"></div><div id="chatView" class="chat" hidden></div></div>
   </details>
   <details id="settings" class="pane" name="pane">
     <summary><span class="pi" aria-hidden="true">⚙</span>Ustawienia<span class="ps">odległość, kolory, odświeżanie</span></summary>
@@ -639,7 +684,7 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
 </div>
 
 <script>
-const APP_VERSION="1.12.0"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
+const APP_VERSION="1.13.5"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
 const DIRS=[ /* nr: 1 = północ, dalej zgodnie z ruchem wskazówek zegara; c: kolor trasy na mapie */
   {n:"Pn-Zach",b:315,nr:8,c:"#9fa8da"},{n:"Północ",b:0,nr:1,c:"#4fc3f7"},{n:"Pn-Wsch",b:45,nr:2,c:"#ce93d8"},
   {n:"Zachód",b:270,nr:7,c:"#4db6ac"},null,{n:"Wschód",b:90,nr:3,c:"#ff8a65"},
@@ -968,7 +1013,7 @@ async function ensureMap(center){
     gmap.addListener("zoom_changed",()=>{clearTimeout(zoomTimer); zoomTimer=setTimeout(()=>{renderRoutes(); drawRail();},60);});
     applyOsLayer();
     applyTrafficLayer(); applyMapLayers(); drawDemandZones(); drawTrains(); drawRail();
-    drawPlacesLayer(); drawReportsLayer(); drawLiveLayer(); if(acct.user){ if(store.get("lyrReports","1")==="1") loadReports(); if(store.get("lyrLive","0")==="1") loadLive(); }
+    drawPlacesLayer(); drawReportsLayer(); drawLiveLayer(); drawMe(); drawFriends(); if(acct.user){ if(store.get("lyrReports","1")==="1") loadReports(); if(store.get("lyrLive","0")==="1") loadLive(); }
     gmap.addListener("click",e=>{ if(rail.sel){ rail.sel=null; if(rail.signs) rail.signs.draw(); } if(picking) pickAt([e.latLng.lat(),e.latLng.lng()]); });
   }
   return gmap;
@@ -1102,7 +1147,7 @@ function drawDemoMap(results){
    Gdy żaden nie jest płynny, porównujemy wszystkie. Gwiazdka ★ (od 1.9.0): zawsze kierunek z najwyższą średnią prędkością,
    także gdy ma korek. Własne adresy (kafelki od 9) dostają kolor, ale nie biorą udziału w ramkach i gwiazdce. */
 function classify(r,mode){
-  r.v=r.t>0?r.km/(r.t/3600):0; r.q=r.t>0?r.free/r.t:1;
+  const T=r.t+((r.xMin||0)*60); r.v=T>0?r.km/(T/3600):0; r.q=T>0?r.free/T:1; // od 1.13.5: czas z rogatkami
   r.cls=mode==="speed"?(r.v>=V_GOOD?"good":r.v>=V_MID?"orange":"bad"):(r.q>=Q_GOOD?"good":r.q>=Q_MID?"mid":"bad");
   return r;
 }
@@ -1242,7 +1287,8 @@ function renderUsage(st){
     if(o.k==="host") extra=`<div>to urządzenie: ${opens} otwarć aplikacji ≈ ${hostMB.toFixed(1).replace(".",",")} MB (na Netlify ≈ ${hostCr.toFixed(2).replace(".",",")} z 300 kredytów; na GitHub Pages bez znaczenia przy limicie 100 GB)</div>`;
     if(o.k==="fbauth") extra=`<div>${acct.state==="nocfg"?"konta niewłączone (brak konfiguracji)":acct.user?"zalogowano: "+esc(acct.user.email||"konto")+(acct.prof&&acct.prof.role==="admin"?" (administrator)":""):"bez logowania"} · logowania z tego urządzenia w tym miesiącu: ${st.mon.fbL||0} · e-maile z konta: ${st.mon.fbE||0}${o.url&&acct.prof&&acct.prof.role==="admin"?` · <a href="${o.url}" target="_blank" rel="noopener">użytkownicy w konsoli Firebase</a>`:""}</div>`;
     if(o.k==="fbstore"){ const fd=fbDay(), ph=(()=>{ try{ return places; }catch(e){ return []; } })().filter(p=>p.photo), kb=Math.round(ph.reduce((t,p)=>t+p.photo.length*0.75/1024,0));
-      extra=`<div>to urządzenie dziś: ${fd.r} odczytów (z 50 000 dla całego projektu), ${fd.w} zapisów (z 20 000) i ${fd.x||0} usunięć (z 20 000) · w tym miesiącu: ${st.mon.fbR||0} odczytów, ${st.mon.fbW||0} zapisów, ${st.mon.fbD||0} usunięć · zdjęcia w Moich miejscach: ${ph.length} (ok. ${kb} KB z 1 GiB)</div>${causes("fbR").replace("Na co:","Odczyty na co:")}${causes("fbW").replace("Na co:","Zapisy na co:")}${causes("fbD").replace("Na co:","Usunięcia na co:")}<div>${o.url&&acct.prof&&acct.prof.role==="admin"?` · <a href="${o.url}" target="_blank" rel="noopener">zużycie projektu w konsoli Firebase</a>`:""}</div>`; }
+      const loc=(()=>{ try{ const d=shareDay(); return `<div>udostępnianie lokalizacji dziś: ${d.n} z ${SOC.DAY_BUDGET} wysyłek co 15 s (potem co 60 s do ok. 9:00) · 0 zł</div>`; }catch(e){ return ""; } })();
+      extra=loc+`<div>to urządzenie dziś: ${fd.r} odczytów (z 50 000 dla całego projektu), ${fd.w} zapisów (z 20 000) i ${fd.x||0} usunięć (z 20 000) · w tym miesiącu: ${st.mon.fbR||0} odczytów, ${st.mon.fbW||0} zapisów, ${st.mon.fbD||0} usunięć · zdjęcia w Moich miejscach: ${ph.length} (ok. ${kb} KB z 1 GiB)</div>${causes("fbR").replace("Na co:","Odczyty na co:")}${causes("fbW").replace("Na co:","Zapisy na co:")}${causes("fbD").replace("Na co:","Usunięcia na co:")}<div>${o.url&&acct.prof&&acct.prof.role==="admin"?` · <a href="${o.url}" target="_blank" rel="noopener">zużycie projektu w konsoli Firebase</a>`:""}</div>`; }
     if(o.k==="font") extra=`<div>wybrana: ${esc(fontLabel())}</div>`;
     if(o.k==="trains") extra=`<div>to urządzenie: ${st.mon.trains||0} pobrań w tym miesiącu ≈ ${((st.mon.trainsKB||0)/1024).toFixed(1).replace(".",",")} MB danych komórkowych (przed kompresją)</div>`;
     const tag=o.status==="plan"?" · zaplanowane":o.status==="zewn"?" · mierzone u dostawcy":"";
@@ -1265,6 +1311,7 @@ function renderUsage(st){
       <ol>
         <li><b>Hosting</b> (GitHub Pages albo Netlify) wysyła na telefon plik aplikacji (ok. ${PAGE_KB} KB). Bez opłat.</li>
         <li><b>Telefon</b> liczy kierunki, przycina trasy, wybiera najlepsze, przypisuje strefy popytu i prowadzi to zestawienie. Bez opłat.</li>
+        <li><b>Moje miejsca i znajomi na orbicie i mapie:</b> kierunek i odległość w linii prostej liczy telefon z zapisanego punktu. Bez opłat i bez zapytań. Płatne są tylko: dodanie miejsca po adresie (1 adres, „Moje miejsca: adres”) i minuty dojazdu do <b>zaznaczonych</b> miejsc (1 trasa na miejsce przy każdym pomiarze, „Moje miejsca: trasy”). Odznaczone miejsce zostaje na orbicie bez minut i nic nie kosztuje.</li>
         <li><b>Google Maps Platform</b> dostarcza trasy z korkami, adresy i mapę. Za to płaci administrator z konta Google Cloud; miesięczne darmowe pule są wspólne dla wszystkich kluczy.</li>
         <li><b>Konta</b> (Firebase, wymagane do pracy): profil, klucz, ustawienia, liczniki urządzeń, Ostatnie trasy, Moje miejsca, zgłoszenia z drogi, popyt od kierowców, ogłoszenia i rozliczenia, w darmowych limitach planu Spark (bez karty, więc bez rachunku). <b>Wkrótce:</b> dziennik zużycia kluczy w Arkuszu Google.</li>
       </ol>
@@ -1291,6 +1338,7 @@ function agoText(t){ const m=Math.round((Date.now()-t)/60000); return m<1?"przed
 function paint(){
   if(!last) return;
   const {results,addr,demo,src}=last;
+  results.forEach(r=>{ if(r&&!r.error){ const D=demo?{xMin:0,reps:[]}:routeDelay(r); r.xMin=D.xMin; r.reps=D.reps.length; } });
   rate(results);
   if($("grid2").children.length!==nExtra()+((last.temp||[]).length)) drawExtraTiles();
   results.forEach((r,i)=>{
@@ -1303,7 +1351,7 @@ function paint(){
     paintDemand(el,r); paintXing(el,r,alerts);
     const st=el.querySelector(".street"); st.className="street";
     if(!r||r.error){const pm=last.mode==="places"&&!r&&i<9; set(".min",r&&r.error?"!":pm?"–":"✕");st.innerHTML="";set(".sub",r&&r.limit?"limit dzienny":r&&r.error?"błąd Google, sprawdź ponownie":pm?"brak w tym kierunku":"brak drogi");set(".pct","");set(".kmh","");set(".star","");return;}
-    const mins=Math.round(r.t/60), delay=Math.round((r.t-r.free)/60);
+    const mins=Math.round(tTot(r)/60), delay=Math.round((r.t-r.free)/60);
     el.classList.add(r.cls); if(r.best) el.classList.add("best"); if(r.top) el.classList.add("top");
     set(".star",r.top?"★":"");
     el.querySelector(".min").innerHTML=`${mins}<small>min</small>`;
@@ -1447,10 +1495,10 @@ function updateDestCount(){ const n=destList().length; $("destAdd").disabled=n>=
 /* ---------- szczegółowe trasy (kafelek) ---------- */
 /* Wiersz trasy w szczegółach (od 1.11.0): przyciski nawigacji przy samej trasie, a w wybranej trasie katalog utrudnień. */
 function varRow(v,label,isTop,k,nr,color,sel){
-  const col=COLORS[v.cls], mins=Math.round(v.t/60), delay=Math.round((v.t-v.free)/60);
+  v.xMin=routeDelay(v).xMin; const col=COLORS[v.cls], mins=Math.round(tTot(v)/60), delay=Math.round((v.t-v.free)/60);
   const os=osShort(v.os||v.area||""), ul=v.st||"";
   return `<div class="var${isTop?" top":""}${sel?" on":""}" data-v="${k}" role="button" tabindex="0" aria-pressed="${!!sel}" aria-label="Wybierz trasę ${nr}"><span class="chip" style="background:${col}"></span>
-    <div><div class="st"><span class="nr" style="background:${color};margin-right:6px">${nr}</span>${esc(os||ul||"—")}${os&&ul?`<span class="t2"> · ${esc(ul)}</span>`:""}</div><div class="t2">${esc(label)} · ${v.km.toFixed(1)} km · ${Math.round(v.v)} km/h${delay>0?` · +${delay} min korka`:""} · ${Math.round((v.keep||1)*100)}%</div></div>
+    <div><div class="st"><span class="nr" style="background:${color};margin-right:6px">${nr}</span>${esc(os||ul||"—")}${os&&ul?`<span class="t2"> · ${esc(ul)}</span>`:""}</div><div class="t2">${esc(label)} · ${v.km.toFixed(1)} km · ${Math.round(v.v)} km/h${delay>0?` · +${delay} min korka`:""}${v.xMin>0?` · +${v.xMin} min rogatki`:""} · ${Math.round((v.keep||1)*100)}%</div></div>
     <div class="t1">${mins} min${isTop?" ★":""}</div>
     ${v.to?`<div class="vnav">${navBtns(navLinks(v.to),"trasa "+nr)}</div>`:""}
     ${sel?`<div class="obst" id="obst" data-key="${esc(jamKey(v))}">${obstInner(v,nr)}</div>`:""}</div>`;
@@ -1494,7 +1542,7 @@ function openDetail(i){
   else if(last.fans&&last.fans[i]){ if(!d.temp&&!(last.temp&&last.temp[0]&&last.temp[0].from===i)) makeTemp(i,last.fans[i]); renderFan(i); return; } // szczegóły już pobrane: bez nowych zapytań
   else box.innerHTML=`${detailHead(i)}
     ${varRow(classify(r,store.get("colormode","traffic")),d.temp?"wariant":"główny punkt",false,0,d.nr,d.c,true)}
-    ${last.demo?'<div class="hint demo-flag">W trybie demo szczegóły są niedostępne.</div>':d.temp?`<div class="hint">To wariant ze szczegółów trasy ${SL(d.from)?SL(d.from).nr:""}; zniknie przy następnym „Sprawdź teraz”.</div>`:'<button id="dFan" class="btn-acc">Szczegółowe trasy</button>'}
+    ${last.demo?'<div class="hint demo-flag">W trybie demo szczegóły są niedostępne.</div>':d.temp?`<div class="hint">To wariant ze szczegółów trasy ${SL(d.from)?SL(d.from).nr:""}; zniknie przy następnym „Sprawdź teraz”.</div>`:'<button id="dFan" class="btn-go sbtn">Szczegółowe trasy</button>'}
     <button id="dClose">Zamknij</button>`;
   box.hidden=false;
   $("dClose").onclick=()=>closeDetail();
@@ -1607,26 +1655,49 @@ function routeXings(v){
   if(!v||!v.path||v.path.length<2) return [];
   const line=v.path.map(p=>[p.lat,p.lng]);
   const bb=[Math.min(...line.map(p=>p[0]))-.0005,Math.min(...line.map(p=>p[1]))-.0005,Math.max(...line.map(p=>p[0]))+.0005,Math.max(...line.map(p=>p[1]))+.0005];
-  const out=[], now=Date.now();
+  const now=Date.now(), found=[];
   for(const x of CROSSINGS){
     if(x.pos[0]<bb[0]||x.pos[0]>bb[2]||x.pos[1]<bb[1]||x.pos[1]>bb[3]) continue;
     const n=nearOnLine(line,x.pos); if(n.d>XING_ROUTE_NEAR) continue;
-    const eta=now+n.at*v.t*1000, o={x,km:n.at*v.km,eta};
+    found.push({x,at:n.at});
+  }
+  /* Czekanie na rogatkach doliczane do czasu trasy (od 1.13.5, decyzja właściciela 01.12.2026 19:46): przejazdy po kolei,
+     każde czekanie przesuwa dojazd do następnych. „Zamknięty” = do końca okna; „może być zamknięty” liczymy jako zamknięty,
+     gdy okno zaczyna się najpóźniej 2 min po dojeździe (dokładność prognozy ±2–5 min), od dojazdu do końca okna.
+     Zgłoszenie kierowcy „Rogatki zamknięte” przy przejeździe (ważne 15 min) = zamknięty, czekanie co najmniej 3 min. 0 zł: dane już są w telefonie. */
+  const out=[]; let shift=0;
+  found.sort((a,b)=>a.at-b.at).forEach(({x,at})=>{
+    const eta=now+at*v.t*1000+shift, o={x,km:at*v.km,eta,wait:0};
+    const rep=(()=>{ try{ return activeReports().find(r=>r.type==="rail"&&(r.xid===x.id||mDist(r.pos,x.pos)<150)&&eta<r.exp); }catch(e){ return null; } })();
     if(!train.on) o.k="off";
     else if(train.err) o.k="none";
     else if(!train.at) o.k="wait";
     else if(eta>train.at+TRAIN_AHEAD_MIN*60000) o.k="far";
-    else { const st=crossingState(train.wins[x.id]||[],eta); o.k=st.k; o.w=st.w; o.wait=st.k==="closed"?Math.max(1,Math.round((st.w.b-eta)/60000)):0; }
-    out.push(o);
-  }
-  return out.sort((a,b)=>a.km-b.km);
+    else { const st=crossingState(train.wins[x.id]||[],eta); o.k=st.k; o.w=st.w;
+      if(st.k==="closed") o.wait=Math.max(1,Math.round((st.w.b-eta)/60000));
+      else if(st.k==="soon"&&st.w.a-eta<=XING_MAYBE_MS){ o.wait=Math.max(1,Math.round((st.w.b-eta)/60000)); o.maybe=true; } }
+    if(rep&&o.wait<3){ o.k="closed"; o.wait=3; o.rep=rep; }
+    shift+=o.wait*60000; out.push(o);
+  });
+  return out;
 }
 const xName=x=>String(x.name||"przejazd").replace(/^Przejazd\s+/,"");
+/* Opóźnienia na żywo doliczane do trasy (od 1.13.5): czekanie na rogatkach (prognoza z pociągów i zgłoszenia kierowców).
+   Korki i wypadki znane Google są już w czasie trasy z Google. Zgłoszenia kierowców „wypadek/korek” i „blokada” na trasie
+   pokazujemy jako ostrzeżenie, bez doliczania minut: nie wiadomo, ile kosztują czasu. */
+function routeDelay(v){
+  if(!v||v.error||!v.path) return {xMin:0,xs:[],reps:[]};
+  const xs=train.showX?routeXings(v):[], xMin=xs.reduce((t,o)=>t+(o.wait||0),0);
+  let reps=[]; try{ const line=v.path.map(p=>[p.lat,p.lng]); reps=activeReports().filter(r=>(r.type==="jam"||r.type==="block")&&nearOnLine(line,r.pos).d<60); }catch(e){}
+  return {xMin,xs,reps};
+}
+const tTot=v=>v.t+((v.xMin||0)*60); // czas trasy z rogatkami (s)
 function xingItem(o){
   const who=w=>w?" · "+w.trains.map(p=>(p.ag?p.ag+" ":"")+esc(p.name.split(" ")[0])+(p.late>0?` +${p.late}′`:"")).join(", "):"";
   const at=hhmm(o.eta);
-  const txt=o.k==="closed"?`<b>zamknięty</b> przy dojeździe (${at}): rogatki ${hhmm(o.w.a)}–${hhmm(o.w.b)}, czekanie ok. ${o.wait} min${who(o.w)}`
-    :o.k==="soon"?`<b>może być zamknięty</b>: rogatki ${hhmm(o.w.a)}–${hhmm(o.w.b)}, dojazd ${at}${who(o.w)}`
+  const txt=o.k==="closed"&&o.rep&&!o.w?`<b>zamknięty</b> według zgłoszenia kierowcy (${hhmm(o.rep.at)}): doliczone ok. ${o.wait} min`
+    :o.k==="closed"?`<b>zamknięty</b> przy dojeździe (${at}): rogatki ${hhmm(o.w.a)}–${hhmm(o.w.b)}, doliczone ok. ${o.wait} min${o.rep?" (potwierdza zgłoszenie kierowcy)":""}${who(o.w)}`
+    :o.k==="soon"?`<b>może być zamknięty</b>: rogatki ${hhmm(o.w.a)}–${hhmm(o.w.b)}, dojazd ${at}${o.maybe?`, doliczone ok. ${o.wait} min`:""}${who(o.w)}`
     :o.k==="free"?`otwarty przy dojeździe (${at}): brak pociągów osobowych`
     :o.k==="far"?`dojazd ${at}, poza prognozą (${TRAIN_AHEAD_MIN} min)`
     :o.k==="wait"?"pobieram pociągi…"
@@ -1639,15 +1710,18 @@ function jamItem(s){
 }
 function obstInner(v,nr){
   if(!last||last.demo) return `<h4>Utrudnienia na trasie ${nr}</h4><div class="os2">W trybie demo katalog utrudnień jest niedostępny.</div>`;
-  const items=[], xs=routeXings(v), J=jamData.get(jamKey(v));
+  const items=[], D=routeDelay(v), xs=train.showX?D.xs:routeXings(v), J=jamData.get(jamKey(v));
   xs.forEach(o=>items.push({km:o.km,h:xingItem(o)}));
+  try{ const line=v.path.map(p=>[p.lat,p.lng]); D.reps.forEach(r=>{ const n=nearOnLine(line,r.pos), T=REPORT_TYPES[r.type]||{};
+    items.push({km:n.at*v.km,h:`<div class="oi"><span class="od jam" aria-hidden="true">${T.e||"⚠"}</span><div><b>${esc(T.n||"Zgłoszenie")}</b>: zgłoszenie kierowcy ${esc(fmtWhen(r.at))}, bez doliczania minut</div><span class="km">${kmTxt(n.at*v.km)}</span></div>`}); }); }catch(e){}
   if(J&&J.segs) J.segs.forEach(s=>items.push({km:s.fromKm,h:jamItem(s)}));
   items.sort((a,b)=>a.km-b.km);
   const delay=Math.round((v.t-v.free)/60);
   const jamState=J&&J.err?"Korki na odcinkach: nie udało się pobrać ("+esc(J.err)+")."
     :J?(J.segs.length?"":"Korki na odcinkach: brak, płynnie na całej trasie.")
     :jamWait.has(jamKey(v))?"Korki na odcinkach: sprawdzam…":"";
-  return `<h4>Utrudnienia na trasie ${nr}${delay>0?` · razem ok. +${delay} min korka`:""}</h4>
+  const parts=[delay>0?`+${delay} min korka`:"",D.xMin>0?`+${D.xMin} min rogatki`:""].filter(Boolean);
+  return `<h4>Utrudnienia na trasie ${nr}${parts.length?` · razem ok. ${parts.join(", ")}`:""}</h4>
     ${items.map(x=>x.h).join("")}
     ${jamState?`<div class="os2">${jamState}</div>`:""}
     ${!J&&!jamWait.has(jamKey(v))?jamBtnHtml():J&&J.err?jamBtnHtml("Spróbuj ponownie"):""}
@@ -1655,9 +1729,9 @@ function obstInner(v,nr){
 }
 /* Przycisk korków na odcinkach (od 1.11.0 tylko na żądanie, decyzja właściciela 01.12.2026): na przycisku stan osobnej puli w miesiącu. */
 function jamBtnHtml(label){
-  const u=usageState().mon.re||0, s=SERVICES.find(x=>x.k==="re"), left=s.free-u;
-  const pool=left>0?`zostało ${left} z ${s.free} gratis w tym miesiącu`:`pula wyczerpana: ok. ${(s.price/1000).toFixed(3).replace(".",",")} USD za zapytanie`;
-  return `<button id="jamBtn" type="button" class="${left>0?"btn-acc":""}">${label||"Sprawdź korki na odcinkach"}<br><small style="font-weight:600">1 zapytanie · ${pool}</small></button>`;
+  const s=SERVICES.find(x=>x.k==="re"), q=quota("re"), u=q.used, left=q.left; // ten sam licznik co na głównym przycisku (konto i limit osoby)
+  // od 1.13.0 (decyzja właściciela 01.12.2026 18:35): zielony, mniejszy, tylko „Sprawdź korki” i małe liczby: zużyto / zostało
+  return `<button id="jamBtn" type="button" class="btn-go sbtn">${label||"Sprawdź korki"}<small>${left>0?`zużyto ${u} · zostało ${left} z ${q.of}`:q.pool?`pula wyczerpana · ok. ${(s.price/1000).toFixed(3).replace(".",",")} USD`:`limit wyczerpany (${u} z ${q.of})`}</small></button>`;
 }
 function refreshObst(){
   const e=$("obst"); if(!e||!obstNow||e.dataset.key!==jamKey(obstNow.v)) return;
@@ -2012,6 +2086,7 @@ const TRAIN_ZOOM=8;                                        // poziom szczegół�
 const CROSSINGS_MANUAL=[{id:"awicenny",name:"Przejazd ul. Ibn Siny Awicenny (Wrocław Zachodni)",short:"Awicenny",
   pos:[51.090774,16.950911], road:[[51.0899,16.9518],[51.0921,16.9502]]}];
 let CROSSINGS=CROSSINGS_MANUAL.slice();
+const XING_MAYBE_MS=2*60000; // od 1.13.5: „może być zamknięty” doliczany, gdy rogatki zamykają się najpóźniej 2 min po dojeździe
 const XING_LEAD=150, XING_TRAIL=60, XING_MERGE=120;        // s: rogatki od 2 min przed pociągiem (+30 s zapasu) do 1 min po; okna bliżej niż 2 min łączymy
 const XING_ROUTE_NEAR=30;                                  // m: trasa kafelka przechodzi przez przejazd, gdy zbliża się do niego na 30 m
 const XING_TRACK_NEAR=40;                                  // m: tor kursu z Transitous przechodzi przez przejazd z OSM, gdy zbliża się do niego na 40 m
@@ -2346,11 +2421,12 @@ function routeXing(r){
 }
 function paintXing(el,r,alerts){
   if(!alerts) return;
+  if(r&&r.reps){ const rb=document.createElement("span"); rb.className="badge jam"; rb.textContent="⚠ zgłoszenie"; rb.title="Na trasie jest zgłoszenie kierowcy (wypadek, korek albo blokada); minuty nie są doliczane."; alerts.appendChild(rb); }
   const z=routeXing(r); if(!z) return;
-  const b=document.createElement("span"); b.className="badge "+z.k;
-  b.textContent=z.k==="closed"?`✕ rogatki +${z.wait}′`:z.k==="soon"?"✕ rogatki?":"✕ przejazd";
+  const b=document.createElement("span"); b.className="badge "+(r.xMin>0?"closed":z.k);
+  b.textContent=r.xMin>0?`✕ rogatki +${r.xMin}′`:z.k==="soon"?"✕ rogatki?":"✕ przejazd";
   const at=hhmm(z.eta);
-  b.title=`${z.x.name}: na trasie, dojazd ok. ${at}. `+(z.k==="closed"?`Prawdopodobnie zamknięty, możliwe czekanie ok. ${z.wait} min.`:z.k==="soon"?"Możliwe zamknięcie w czasie dojazdu.":z.k==="wait"?"Pobieram pociągi…":z.k==="far"?"Dojazd poza zakresem prognozy.":"Brak pociągów pasażerskich w prognozie przy dojeździe.")+" Szacunek, bez pociągów towarowych.";
+  b.title=(r.xMin>0?`Doliczone do czasu: ok. ${r.xMin} min czekania na rogatkach. `:"")+`${z.x.name}: na trasie, dojazd ok. ${at}. `+(z.k==="closed"?`Prawdopodobnie zamknięty, możliwe czekanie ok. ${z.wait} min.`:z.k==="soon"?"Możliwe zamknięcie w czasie dojazdu.":z.k==="wait"?"Pobieram pociągi…":z.k==="far"?"Dojazd poza zakresem prognozy.":"Brak pociągów pasażerskich w prognozie przy dojeździe.")+" Szacunek, bez pociągów towarowych.";
   b.setAttribute("role","img"); b.setAttribute("aria-label",b.title);
   alerts.appendChild(b);
 }
@@ -2379,7 +2455,7 @@ async function applyMapLayers(){ try{
    albo wklejona przez administratora w panelu Konto (tylko ten telefon). Bez konfiguracji biblioteka Firebase się nie wczytuje.
    Zasady dostępu do danych: dokumentacja, plik firestore.rules. */
 const FB_VER="13.4.0", FB_CDN=`https://www.gstatic.com/firebasejs/${FB_VER}/`;
-const SYNC_KEYS=["searchMode","plKw","plRating","plCount","plRadius","plOpen","lyrRoutes","radius","auto","streets","colormode","font","zoneColor","trafficLayer","lyrDemand","lyrOs","lyrStreets","lyrBike","lyrSat","lyrRail","lyrTrains","lyrTrain","lyrReports","lyrLive","lyrPlaces","placesOrbit"];
+const SYNC_KEYS=["searchMode","plKw","plRating","plCount","plRadius","plOpen","lyrRoutes","radius","auto","streets","colormode","font","zoneColor","trafficLayer","lyrDemand","lyrOs","lyrStreets","lyrBike","lyrSat","lyrRail","lyrTrains","lyrTrain","lyrReports","lyrLive","lyrPlaces","placesOrbit","lyrMe","lyrFriends"];
 const ACCT_USAGE_DELAY=20000, ACCT_SET_DELAY=3000;
 let acct={state:"init",cfg:null,user:null,prof:null,msg:"",msgOk:false,users:null,sum:null,timers:{},busy:false};
 let fb=null; // {A: auth, F: firestore, app, auth, db}
@@ -2430,7 +2506,7 @@ const authErr=e=>AUTH_ERR[e&&e.code]||("Błąd logowania"+(e&&e.code?" ("+e.code
 const fsErr=e=>e&&e.code==="permission-denied"?"brak uprawnień (sprawdź zasady Firestore z dokumentacji)":e&&e.code==="resource-exhausted"?"dzienny limit Firebase wyczerpany, spróbuj jutro":(e&&(e.code||e.message))||"błąd";
 function acctMsg(t,ok){ acct.msg=t||""; acct.msgOk=!!ok; renderAcct(); }
 /* Liczniki Firebase: miesięczne (w zestawieniu kosztów) i dzisiejsze tego urządzenia (limity Spark są dzienne). */
-function fbDay(){ let d=readJSON("fbDay",null); const today=new Date().toDateString(); if(!d||d.d!==today) d={d:today,r:0,w:0}; return d; }
+function fbDay(){ let d=readJSON("fbDay",null); const today=gDay(); if(!d||d.d!==today) d={d:today,r:0,w:0}; return d; } // doba Google (limity Spark odnawiają się ok. 9:00), od 1.13.0
 const fbCount=(k,n,cause)=>{ const d=fbDay(); if(k==="fbR") d.r+=n; if(k==="fbW") d.w+=n; if(k==="fbD") d.x=(d.x||0)+n; store.set("fbDay",JSON.stringify(d));
   addUsage(k,n,cause||(k==="fbR"?"odczyty konta":k==="fbW"?"zapisy konta":k==="fbD"?"usunięcia":k==="fbE"?"e-maile z konta":"logowania")); };
 function localSettings(){ const o={}; SYNC_KEYS.forEach(k=>{ const v=store.get(k,null); if(v!==null) o[k]=v; }); return o; }
@@ -2440,7 +2516,8 @@ function acctLater(what){ if(!acct.user) return; clearTimeout(acct.timers[what])
 const deviceId=()=>{ let d=store.get("devId",""); if(!d){ d="u"+Math.random().toString(36).slice(2,10)+Date.now().toString(36).slice(-4); store.set("devId",d); } return d; };
 const deviceName=()=>{ const u=navigator.userAgent||""; return /iPhone/.test(u)?"iPhone":/iPad/.test(u)?"iPad":/Android/.test(u)?"Android":/Windows/.test(u)?"Windows":/Mac/.test(u)?"Mac":"przeglądarka"; };
 async function onUser(u){
-  if(!u){ acct.user=null; acct.prof=null; acct.users=null; acct.sum=null; acct.state="out"; places=[]; try{ localStorage.removeItem("myPlaces"); }catch(e){}
+  if(!u){ try{ if(store.get("shareOn","0")==="1"&&soc.sent) shareOff(); socStop(); }catch(e){} store.set("shareOn","0");
+    acct.user=null; acct.prof=null; acct.users=null; acct.sum=null; acct.state="out"; places=[]; try{ localStorage.removeItem("myPlaces"); }catch(e){}
     renderAcct(); renderUsage(); markAcctReady(); renderAll112(); renderOrbit(); return; }
   acct.user=u; acct.state="in"; renderAcct();
   if(acct.lastUid!==u.uid){ acct.lastUid=u.uid; fbCount("fbL",1); }
@@ -2472,7 +2549,7 @@ function applyCloudSettings(s,at){
   $("streets").checked=store.get("streets","1")==="1";
   $("font").value=fontKey(); applyFont(fontKey()); $("zoneColor").value=zoneKey(); applyZoneColor(zoneKey());
   schedule(); applyTrafficLayer(); applyMapLayers(); applyOsLayer(); applyStreets(); applyRail(); drawDemandZones();
-  ["lyrPlaces","lyrReports"].forEach(k=>$(k).checked=store.get(k,"1")==="1"); $("lyrRoutes").checked=routesOn(); try{ syncModeUI(); }catch(e){} $("lyrLive").checked=store.get("lyrLive","0")==="1"; drawPlacesLayer(); drawReportsLayer(); drawLiveLayer(); renderOrbit();
+  ["lyrPlaces","lyrReports","lyrMe","lyrFriends"].forEach(k=>$(k).checked=store.get(k,"1")==="1"); $("lyrRoutes").checked=routesOn(); try{ syncModeUI(); }catch(e){} $("lyrLive").checked=store.get("lyrLive","0")==="1"; drawPlacesLayer(); drawReportsLayer(); drawLiveLayer(); renderOrbit();
   if(last) paint(); if(lastRoutes) renderRoutes();
 }
 /* Klucz w koncie (od 1.11.0): własny klucz użytkownika (ownKey, zapisywany z panelu „Klucze API”) ma pierwszeństwo,
@@ -2502,7 +2579,8 @@ async function acctPushSettings(){
 async function acctPushUsage(){
   if(!acct.user) return; const {F}=fb, st=usageState(), m=st.mon;
   const data={mo:m.mo,since:m.since,r:m.r||0,re:m.re||0,g:m.g||0,map:m.map||0,pl:m.pl||0,open:m.open||0,trains:m.trains||0,by:m.by||{},
-    hist:(st.hist||[]).slice(0,3).map(h=>({mo:h.mo,r:h.r||0,re:h.re||0,g:h.g||0,map:h.map||0,usd:h.usd||0})),name:deviceName(),updated:F.serverTimestamp()};
+    hist:(st.hist||[]).slice(0,3).map(h=>({mo:h.mo,r:h.r||0,re:h.re||0,g:h.g||0,map:h.map||0,usd:h.usd||0})),name:deviceName(),updated:F.serverTimestamp(),
+    dd:fbDay().d,dr:fbDay().r+1,dw:fbDay().w+1}; // dzisiejsze odczyty i zapisy bazy tego urządzenia (z tym zapisem): administrator sumuje je jako stan dziennego limitu
   await F.setDoc(F.doc(fb.db,"users",acct.user.uid,"devices",deviceId()),data); fbCount("fbW",1,"liczniki urządzenia");
   acct.syncAt=Date.now(); renderAcct();
 }
@@ -2559,7 +2637,8 @@ async function acctLoadUsers(){
   try{
     const [us,ds]=await Promise.all([F.getDocs(F.collection(fb.db,"users")),F.getDocs(F.collectionGroup(fb.db,"devices"))]);
     const mo=usageState().mon.mo, use={}; let n=0;
-    ds.forEach(d=>{ n++; const v=d.data(), uid=d.ref.parent.parent.id; if(v.mo!==mo) return; const u=use[uid]=use[uid]||{...zeroUse(),dev:0}; u.dev++; USE_KEYS.forEach(k=>u[k]+=v[k]||0); });
+    const day=gDay(); acct.dbDay={r:0,w:0,dev:0};
+    ds.forEach(d=>{ n++; const v=d.data(), uid=d.ref.parent.parent.id; if(v.dd===day){ acct.dbDay.r+=v.dr||0; acct.dbDay.w+=v.dw||0; acct.dbDay.dev++; } if(v.mo!==mo) return; const u=use[uid]=use[uid]||{...zeroUse(),dev:0}; u.dev++; USE_KEYS.forEach(k=>u[k]+=v[k]||0); });
     const list=[]; us.forEach(d=>{ n++; list.push({uid:d.id,...d.data(),use:use[d.id]||{...zeroUse(),dev:0}}); });
     fbCount("fbR",Math.max(1,n),"panel administratora");
     list.sort((a,b)=>(b.use.r-a.use.r)||String(a.email).localeCompare(String(b.email)));
@@ -2570,7 +2649,7 @@ async function acctSaveUser(uid){
   const {F}=fb, row=document.querySelector(`.urow[data-uid="${uid}"]`); if(!row) return;
   const num=c=>{ const v=Math.round(+row.querySelector(c).value); return v>0?v:0; };
   const data={role:row.querySelector(".ur").value,key:row.querySelector(".uk").value.trim(),keyLabel:row.querySelector(".ul").value.trim(),
-    status:row.querySelector(".ust2").value,statusWhy:row.querySelector(".uw").value.trim().slice(0,120),limit_r:num(".lr"),limit_re:num(".lre"),limit_g:num(".lg")};
+    tester:!!(row.querySelector(".utst")&&row.querySelector(".utst").checked),status:row.querySelector(".ust2").value,statusWhy:row.querySelector(".uw").value.trim().slice(0,120),limit_r:num(".lr"),limit_re:num(".lre"),limit_g:num(".lg")};
   const prevU=(acct.users||[]).find(x=>x.uid===uid)||{}, prevStatus=acctStatus(prevU), revoke=data.status==="blocked"&&(data.key||prevU.key)?{key:data.key||prevU.key,label:data.keyLabel||prevU.keyLabel||""}:null;
   if(data.status==="blocked"&&data.key){ data.key=""; } // blokada na stałe: przydzielony klucz jest odbierany (zawieszenie zostawia klucz)
   if(uid===acct.user.uid&&data.status!=="active"){ acctMsg("Nie zawieszaj ani nie blokuj własnego konta administratora."); return; }
@@ -2590,7 +2669,7 @@ function usersHtml(){
   const lim=(k,u)=>{ const l=acctLimit(k,u); return l===Infinity?"∞":l; };
   const rows=acct.users.map(u=>{ const st=acctStatus(u), me=acct.user&&u.uid===acct.user.uid, ed=acct.editUid===u.uid;
     const key=u.ownKey?`własny …${esc(u.ownKey.slice(-4))}`:u.key?`${esc(u.keyLabel||"klucz")} …${esc(u.key.slice(-4))}`:"bez klucza";
-    return `<tr class="${ed?"open":""}"><td><b>${esc(u.email||u.uid)}</b><small>${u.role==="admin"?"administrator · ":""}${key}</small></td>
+    return `<tr class="${ed?"open":""}"><td><b>${esc(u.email||u.uid)}</b><small>${u.role==="admin"?"administrator · ":""}${u.tester?"tester · ":""}${key}</small></td>
       <td><span class="stb ${st}">${STATUS_NAMES[st]}</span></td>
       <td class="num">${u.use.r}<small>/${lim("r",u)}</small></td>
       <td class="uact">${me?"":st==="suspended"?`<button type="button" data-uq="active" data-uid="${esc(u.uid)}" title="Odwieś" aria-label="Odwieś">▶</button>`:st==="active"?`<button type="button" data-uq="suspended" data-uid="${esc(u.uid)}" title="Zawieś" aria-label="Zawieś">⏸</button>`:""}<button type="button" data-ue="${esc(u.uid)}" title="Edytuj" aria-label="Edytuj">✎</button></td></tr>
@@ -2598,13 +2677,16 @@ function usersHtml(){
         <div class="uu">urządzenia ${u.use.dev} · trasy ${u.use.r} · korki ${u.use.re} · adresy ${u.use.g} · mapa ${u.use.map}${u.use.pl?` · miejsca ${u.use.pl}`:""} · wg cennika ${usd(val(u.use))} · udział ${usd(real*val(u.use)/all)}</div>
         <label>Rola i nazwa klucza<div class="row"><select class="ur" aria-label="Rola"><option value="user"${u.role!=="admin"?" selected":""}>użytkownik</option><option value="admin"${u.role==="admin"?" selected":""}>administrator</option></select>
           <input class="ul" type="text" placeholder="np. kierowca-1" value="${esc(u.keyLabel||"")}" aria-label="Nazwa klucza"></div></label>
+        <label class="check"><input type="checkbox" class="utst"${u.tester?" checked":""}> Tester: znajomi, lokalizacja, plemiona i czat</label>
         <label>Klucz przydzielony (gdy nie ma własnego)<input class="uk" type="password" autocomplete="off" value="${esc(u.key||"")}" aria-label="Klucz API"></label>
         <label>Stan konta i powód<div class="row"><select class="ust2" aria-label="Stan konta"><option value="active"${st==="active"?" selected":""}>aktywne</option><option value="suspended"${st==="suspended"?" selected":""}>zawieszone</option><option value="blocked"${st==="blocked"?" selected":""}>zablokowane</option></select>
           <input class="uw" type="text" maxlength="120" placeholder="powód (widzi użytkownik)" value="${esc(u.statusWhy||"")}" aria-label="Powód"></div></label>
         <label>Limity w miesiącu (puste = ${LIMIT_DEF.r} / ${LIMIT_DEF.re} / ${LIMIT_DEF.g})<div class="row"><input class="lr" type="number" min="0" inputmode="numeric" placeholder="trasy" value="${u.limit_r||""}" aria-label="Limit tras"><input class="lre" type="number" min="0" inputmode="numeric" placeholder="korki" value="${u.limit_re||""}" aria-label="Limit korków"><input class="lg" type="number" min="0" inputmode="numeric" placeholder="adresy" value="${u.limit_g||""}" aria-label="Limit adresów"></div></label>
         <div class="row"><button type="button" class="us btn-go" data-uid="${esc(u.uid)}">Zapisz</button><button type="button" data-ue="${esc(u.uid)}">Zamknij</button></div>
       </div></td></tr>`:""}`; }).join("");
+  const db=acct.dbDay, dbPct=db?Math.max(db.r/SOC.DB_R,db.w/SOC.DB_W):0;
   return `<div class="hint">Ten miesiąc, wszyscy: trasy ${tot.r} · wg cennika ${usd(val(tot))} · po darmowej puli ok. ${usd(real)}</div>
+  ${db?`<div class="${dbPct>=.8?"am":"hint"}">Baza dziś (doba Google, z liczników ${db.dev} urządzeń): odczyty ${db.r} z ${SOC.DB_R} · zapisy ${db.w} z ${SOC.DB_W}${dbPct>=.8?" · ponad 80% limitu: po przekroczeniu baza stanie do ok. 9:00 (bez opłat)":""}. Dokładnie: konsola Firebase → Usage.</div>`:""}
   <table class="utab"><thead><tr><th>Użytkownik</th><th>Stan</th><th class="num">Trasy</th><th></th></tr></thead><tbody>${rows}</tbody></table>
   <button id="acUsers" type="button">Odśwież listę</button>
   <details class="asec"><summary>Narzędzia administratora</summary>
@@ -2612,9 +2694,10 @@ function usersHtml(){
       <button id="acBills" type="button">Zapisz zużycie w kontach<small>każdy zobaczy swoje w „🧾 Zużycie użytkownika”</small></button>
       <button id="acCsv" type="button">Pobierz CSV<small>zużycie wszystkich do Excela</small></button>
       <button id="acX" type="button">Zgodność prognozy rogatek<small>ile zgłoszeń kierowców potwierdziło prognozę</small></button>
-      <button id="acCl" type="button">Usuń wygasłe zgłoszenia<small>porządki w bazie, raz na jakiś czas</small></button>
+      <button id="acCl" type="button">Usuń wygasłe wpisy<small>zgłoszenia, wiadomości starsze niż 30 dni, kody</small></button>
+      <button id="acAbuse" type="button">Zgłoszenia z czatu<small>wiadomości zgłoszone przez testerów</small></button>
     </div>
-    <div class="hint" id="acXStats"></div><div class="hint" id="acClean"></div></details>`;
+    <div class="hint" id="acXStats"></div><div class="hint" id="acClean"></div><div id="acAbuseBox" class="hint"></div></details>`;
 }
 async function acctQuickStatus(uid,status){
   const u=(acct.users||[]).find(x=>x.uid===uid); if(!u) return;
@@ -2665,7 +2748,7 @@ function renderAcct(){
   box.querySelectorAll(".us").forEach(b=>b.onclick=()=>acctSaveUser(b.dataset.uid));
   box.querySelectorAll("[data-ue]").forEach(b=>b.onclick=()=>{ acct.editUid=acct.editUid===b.dataset.ue?null:b.dataset.ue; renderAcct(); });
   box.querySelectorAll("[data-uq]").forEach(b=>b.onclick=()=>acctQuickStatus(b.dataset.uid,b.dataset.uq));
-  on("acBills",billSaveAll); on("acCsv",billCsv); on("acX",xStats); on("acCl",cleanupExpired);
+  on("acBills",billSaveAll); on("acCsv",billCsv); on("acX",xStats); on("acCl",cleanupExpired); on("acAbuse",abuseList);
   const pw=$("acPass"); if(pw) pw.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); acctEmail("in"); } };
   on("acCfgSave",()=>{ const c=parseFbConfig($("acCfg").value); if(!c){ acctMsg("Nie rozpoznano konfiguracji: potrzebne apiKey, projectId i appId."); return; } store.set("fbConfig",JSON.stringify(c)); location.reload(); });
   on("acCfgDel",()=>{ store.set("fbConfig",""); location.reload(); });
@@ -2678,7 +2761,7 @@ async function acctRefreshProfile(){
       if(acctStatus()==="blocked"&&store.get("keyFrom","")==="acct"){ store.set("key",""); store.set("keyFrom",""); $("key").value=""; keySummary(); }
       else if(old.key!==acct.prof.key) applyAcctKey();
       if(old.role!==acct.prof.role) acct.users=null; renderAcct(); renderUsage(); renderBill();
-      if(!wasOk&&gateState().ok) acctAfterLogin(); } }catch(e){}
+      if(!wasOk&&gateState().ok) acctAfterLogin(); else if(!!old.tester!==!!acct.prof.tester||old.role!==acct.prof.role||!gateState().ok) socInit(); } }catch(e){}
 }
 /* Panel Konto: otwieranie odporne na błędy (od 1.12.0): najpierw pokazujemy panel, potem odświeżamy treść; błąd w treści nie blokuje otwarcia. */
 function openAcct(focus){ const s=$("acctSheet"); s.hidden=false; $("acctBtn").setAttribute("aria-expanded","true");
@@ -2725,6 +2808,7 @@ function renderGate(){
   el.hidden=g.ok||!!g.wait;
   if(!g.ok&&!g.wait) el.innerHTML=`<b>${g.login?"🔒 Zaloguj się":"⛔ Dostęp wstrzymany"}</b><span>${esc(g.why)}</span>${g.login?'<button type="button" id="gateLogin" class="btn-acc">👤 Zaloguj się albo załóż konto</button>':""}`;
   // przycisk w komunikacie obsługuje jedno stałe nasłuchiwanie na #gate (treść komunikatu bywa przerysowywana w trakcie dotknięcia)
+  const gg=$("goGps"); if(gg&&!busy) gg.disabled=!g.ok;
   const go=$("go"); if(go&&!busy){ go.disabled=!g.ok&&!g.wait; if(g.ok||g.wait) go.innerHTML=goHtml(); else go.textContent=g.login?"Zaloguj się, żeby sprawdzić":"Dostęp wstrzymany"; }
 }
 /* Limity na osobę (wszystkie urządzenia konta, miesiąc kalendarzowy). Domyślne tak, żeby jedna osoba nie zużyła sama darmowej puli
@@ -2795,7 +2879,7 @@ function histCard(h){
   return `<div class="hcard">
     <div class="row"><input id="hName" type="text" maxlength="60" placeholder="Nazwa, np. Dom rano" value="${esc(h.name||"")}" aria-label="Nazwa pomiaru"><button type="button" id="hRen" style="flex:none">Zapisz nazwę</button></div>
     ${sum}<div class="hleg"><span><i class="b0"></i>wtedy</span>${c?'<span><i class="b1"></i>teraz</span>':""}</div>${rows}
-    <button type="button" class="btn-go" id="hCmp" ${histBusy?"disabled":""}>${histBusy?"Liczę…":"▶ Odtwórz i porównaj z teraz"}<br><small style="font-weight:600">${n} ${n===1?"trasa":n<5?"trasy":"tras"} · to samo miejsce i te same punkty · ${goCost({r:n}).usd>0?pln(goCost({r:n}).usd):"0 zł, w darmowej puli"}</small></button>
+    <button type="button" class="btn-go sbtn" id="hCmp" ${histBusy?"disabled":""}>${histBusy?"Liczę…":"▶ Odtwórz"}<small>${(()=>{ const q=quota("r"), c=goCost({r:n}).usd; return `zużyje ${n} ${n===1?"trasę":n<5?"trasy":"tras"}${c>0?" · "+pln(c):""} · zostało ${q.left} z ${q.of}`; })()}</small></button>
     <div class="row"><button type="button" id="hUse">Pokaż na mapie</button><button type="button" id="hDel">🗑 Usuń</button></div></div>`;
 }
 function renderHist(){
@@ -2946,7 +3030,7 @@ async function placeSave(){
     const f=$("plPhoto").files&&$("plPhoto").files[0];
     let photo=cur&&cur.photo||""; if($("plNoPhoto")&&$("plNoPhoto").checked) photo="";
     if(f){ note("Zmniejszam zdjęcie…"); photo=await shrinkPhoto(f); }
-    let icon=cur&&cur.icon||""; if(!photo) icon=""; if(crop){ icon=cropIcon(); } else if(f) icon="";
+    let icon=cur&&cur.icon||""; if(!photo) icon=""; if(crop&&crop.pre==="pl"){ icon=cropIcon(); } else if(f) icon="";
     const data={name,addr:label,pos:[+pos[0].toFixed(6),+pos[1].toFixed(6)],desc:($("plDesc").value||"").trim().slice(0,300),photo,at:cur&&cur.at||Date.now(),
       cat:($("plCat").value||"").trim().slice(0,30),on:$("plOn").checked,icon};
     endCrop();
@@ -2960,12 +3044,12 @@ async function placeSave(){
 /* Kadrowanie ikony Mojego miejsca (od 1.12.0, prośba właściciela): wybór fragmentu zdjęcia w kółku, przesuwanie palcem i przybliżanie suwakiem.
    Ikona 160×160 px JPEG (ok. 10 KB) zapisuje się osobno (pole icon); pełne zdjęcie zostaje w karcie miejsca. */
 let crop=null;
-async function startCrop(src,revoke){
-  endCrop();
+async function startCrop(src,revoke,pre){ // pre: "pl" Moje miejsca, "tb" znak plemienia (od 1.13.0)
+  endCrop(); pre=pre||"pl";
   const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(); i.src=src; }).catch(()=>null);
-  if(!img){ const n=$("plNote"); if(n) n.textContent="Nie udało się odczytać zdjęcia."; return; }
-  crop={img,src,revoke,z:1,x:0,y:0};
-  const box=$("plCrop"), cv=$("plCropC"), zr=$("plZoom"); if(!box) return; box.hidden=false; zr.value="1";
+  if(!img){ const n=$(pre+"Note"); if(n) n.textContent="Nie udało się odczytać zdjęcia."; return; }
+  crop={img,src,revoke,z:1,x:0,y:0,pre};
+  const box=$(pre+"Crop"), cv=$(pre+"CropC"), zr=$(pre+"Zoom"); if(!box) return; box.hidden=false; zr.value="1";
   let drag=null;
   cv.onpointerdown=e=>{ drag={x:e.clientX,y:e.clientY,ox:crop.x,oy:crop.y}; try{ cv.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); };
   cv.onpointermove=e=>{ if(!drag||!crop) return; const k=240/cv.getBoundingClientRect().width; crop.x=drag.ox+(e.clientX-drag.x)*k; crop.y=drag.oy+(e.clientY-drag.y)*k; drawCrop(); };
@@ -2976,14 +3060,14 @@ async function startCrop(src,revoke){
 function cropGeom(size){ const {img}=crop, base=Math.max(size/img.width,size/img.height), sc=base*crop.z, w=img.width*sc, h=img.height*sc, k=size/240;
   const mx=(w-size)/2, my=(h-size)/2; crop.x=Math.max(-mx/k,Math.min(mx/k,crop.x)); crop.y=Math.max(-my/k,Math.min(my/k,crop.y));
   return {w,h,x:(size-w)/2+crop.x*k,y:(size-h)/2+crop.y*k}; }
-function drawCrop(){ const cv=$("plCropC"); if(!cv||!crop) return; const g=cv.getContext("2d"), q=cropGeom(240);
+function drawCrop(){ const cv=crop&&$(crop.pre+"CropC"); if(!cv||!crop) return; const g=cv.getContext("2d"), q=cropGeom(240);
   g.clearRect(0,0,240,240); g.drawImage(crop.img,q.x,q.y,q.w,q.h);
   g.save(); g.fillStyle="rgba(11,16,19,.6)"; g.beginPath(); g.rect(0,0,240,240); g.arc(120,120,108,0,Math.PI*2,true); g.fill("evenodd");
   g.strokeStyle="#fff"; g.lineWidth=2; g.beginPath(); g.arc(120,120,108,0,Math.PI*2); g.stroke(); g.restore(); }
 function cropIcon(){ if(!crop) return ""; const c=document.createElement("canvas"); c.width=c.height=160; const g=c.getContext("2d"), q=cropGeom(240), k=160/216;
   // fragment w kółku (promień 108 w kadrze 240) = cała ikona 160×160
   g.drawImage(crop.img,(q.x-12)*k,(q.y-12)*k,q.w*k,q.h*k); return c.toDataURL("image/jpeg",.82); }
-function endCrop(){ if(crop&&crop.revoke) try{ URL.revokeObjectURL(crop.src); }catch(e){} crop=null; const b=$("plCrop"); if(b) b.hidden=true; }
+function endCrop(){ const pre=crop&&crop.pre||"pl"; if(crop&&crop.revoke) try{ URL.revokeObjectURL(crop.src); }catch(e){} crop=null; const b=$(pre+"Crop"); if(b) b.hidden=true; }
 async function placeDelete(){
   const id=placeEdit&&placeEdit.id; if(!id) return;
   try{ if(acct.user) await fsDel(fsRef("users",acct.user.uid,"places",id),"Moje miejsca: usunięcie"); }catch(e){ const n=$("plNote"); if(n) n.textContent="Nie usunięto: "+fsErr(e); return; }
@@ -3155,19 +3239,20 @@ function renderAnn(){
   $("annSum").textContent=fresh?`${fresh} ${fresh===1?"nowe":"nowych"}`:ann.list.length?`${ann.list.length}`:"od administratora";
   $("annPane").classList.toggle("fresh",!!fresh);
   const admin=isAdminNow();
-  box.innerHTML=(ann.list.length?ann.list.map(a=>`<article class="ann">${a.img?`<img src="${a.img}" alt="">`:""}<div><h4>${esc(a.title||"")}</h4><p>${esc(a.text||"")}</p><small>${a.at?fmtWhen(a.at):""}</small>${admin?`<button type="button" data-adel="${esc(a.id)}">Usuń ogłoszenie</button>`:""}</div></article>`).join("")
+  box.innerHTML=(ann.list.length?ann.list.map(a=>`<article class="ann${a.fs==="s"||a.fs==="l"?" fs-"+a.fs:""}">${a.img?`<img src="${a.img}" alt="">`:""}<div><h4>${esc(a.title||"")}</h4><p>${esc(a.text||"")}</p><small>${a.at?fmtWhen(a.at):""}</small>${admin?`<button type="button" data-adel="${esc(a.id)}">Usuń ogłoszenie</button>`:""}</div></article>`).join("")
       :`<div class="hint">${ann.err?"Nie udało się pobrać ogłoszeń: "+esc(ann.err):!acct.user?"Ogłoszenia widać po zalogowaniu.":"Na razie brak ogłoszeń."}</div>`)
     +(admin?`<div class="pform"><b>Nowe ogłoszenie (administrator)</b>
       <label for="anTitle">Tytuł<input id="anTitle" type="text" maxlength="80" placeholder="np. Zamknięty most Grunwaldzki w sobotę"></label>
       <label for="anText">Treść<textarea id="anText" rows="3" maxlength="600"></textarea></label>
       <label for="anImg">Zdjęcie (opcjonalnie, zmniejszy się samo)<input id="anImg" type="file" accept="image/*"></label>
+      <label for="anFs">Wielkość tekstu<select id="anFs"><option value="s">mała</option><option value="m" selected>zwykła</option><option value="l">duża</option></select></label>
       <button type="button" id="anPub" class="btn-acc">Opublikuj dla wszystkich</button><div class="hint" id="anNote" role="status"></div></div>`:"");
   box.querySelectorAll("[data-adel]").forEach(b=>b.onclick=async()=>{ try{ await fsDel(fsRef("announcements",b.dataset.adel),"ogłoszenia: usunięcie"); ann.list=ann.list.filter(a=>a.id!==b.dataset.adel); renderAnn(); }catch(e){ b.textContent="Nie usunięto: "+fsErr(e); } });
   const pub=$("anPub"); if(pub) pub.onclick=async()=>{
     const title=$("anTitle").value.trim(), text=$("anText").value.trim(), f=$("anImg").files&&$("anImg").files[0];
     if(!title&&!text){ $("anNote").textContent="Wpisz tytuł albo treść."; return; }
     pub.disabled=true; pub.textContent="Publikuję…";
-    try{ const img=f?await shrinkPhoto(f,900,140):""; const ref=fb.F.doc(fb.F.collection(fb.db,"announcements")), data={title,text,img,at:Date.now(),by:acct.user.uid};
+    try{ const img=f?await shrinkPhoto(f,900,140):""; const ref=fb.F.doc(fb.F.collection(fb.db,"announcements")), data={title,text,img,fs:($("anFs")&&$("anFs").value)||"m",at:Date.now(),by:acct.user.uid};
       await fsSet(ref,data,"ogłoszenia: publikacja"); ann.list.unshift({id:ref.id||"a"+Date.now(),...data}); renderAnn(); }
     catch(e){ $("anNote").textContent="Nie opublikowano: "+fsErr(e); pub.disabled=false; pub.textContent="Opublikuj dla wszystkich"; }
   };
@@ -3228,10 +3313,11 @@ async function cleanupExpired(){
   const box=$("acClean"); if(box) box.textContent="Sprzątam…"; let n=0;
   try{ for(const c of ["reports"]){ const qs=await fsList(fb.F.query(fb.F.collection(fb.db,c),fb.F.where("exp","<",Date.now()-3600000)),"sprzątanie wygasłych: odczyt");
       const ids=[]; qs.forEach(d=>ids.push(d.id)); for(const id of ids){ await fsDel(fsRef(c,id),"sprzątanie wygasłych"); n++; } }
-    if(box) box.textContent=`Usunięto ${n} wygasłych wpisów.`; }catch(e){ if(box) box.textContent="Nie udało się: "+fsErr(e); } }
+    n+=await cleanupSocial();
+    if(box) box.textContent=n?`Gotowe: usunięto ${n} wygasłych wpisów (zgłoszenia, wiadomości starsze niż 30 dni, kody).`:`Gotowe: nie ma nic do usunięcia (zgłoszenia, wiadomości i kody są aktualne).`; }catch(e){ if(box) box.textContent="Nie udało się: "+fsErr(e); } }
 
 /* ---- po zalogowaniu i odświeżanie danych na żywo ---- */
-function acctAfterLogin(){ loadTodo(); loadLive(true); histPull(); placesPull(); loadAnn(true); if(store.get("lyrReports","1")==="1") loadReports(true); acctLoadSum(); }
+function acctAfterLogin(){ loadTodo(); loadLive(true); histPull(); placesPull(); loadAnn(true); if(store.get("lyrReports","1")==="1") loadReports(true); acctLoadSum(); socInit(); }
 setInterval(()=>{ if(document.visibilityState!=="visible"||!acct.user) return;
   if(store.get("lyrReports","1")==="1"&&gmap||$("repPane").open) loadReports();
   if(store.get("lyrLive","0")==="1"&&gmap||$("livePane").open) loadLive(); },60000);
@@ -3263,10 +3349,19 @@ function bestByDirection(pos,found){
     if(i>=0&&(!best[i]||dist<best[i].dist)) best[i]={...f,dist}; });
   return best;
 }
+/* Licznik na przyciskach (od 1.13.2, prośba właściciela 01.12.2026 18:52): jedno źródło dla wszystkich przycisków.
+   Zużycie = konto (wszystkie urządzenia: inne z ostatniego odczytu + to na bieżąco). Zostało = osobisty limit miesięczny konta (trasy, korki, adresy);
+   bez limitu (administrator, aplikacja bez kont, wyszukiwanie miejsc) = wspólna darmowa pula Google. */
+function quota(k){
+  const s=SERVICES.find(x=>x.k===k), used=acctUsed(k);
+  let lim=Infinity; try{ if(acct.state!=="nocfg"&&LIMIT_DEF[k]) lim=acctLimit(k); }catch(e){}
+  return lim===Infinity?{used,left:Math.max(0,s.free-used),of:s.free,pool:true}:{used,left:Math.max(0,lim-used),of:lim,pool:false};
+}
 function goHtml(){
-  const need=goNeed(), c=goCost(need), places=searchMode()==="places";
+  const need=goNeed(), c=goCost(need), places=searchMode()==="places", q=quota("r"), qp=places?quota("pl"):null;
   const what=(places?`1 wyszukanie miejsc + ${need.r} ${need.r===1?"trasa":need.r<5?"trasy":"tras"}`:`${need.r} ${need.r<5?"trasy":"tras"}`);
-  const price=c.usd>0?`koszt ${pln(c.usd)} (${c.usd.toFixed(3).replace(".",",")} USD)`:`0 zł, w darmowej puli (zostało ${places?c.left.pl+" wyszukań, ":""}${c.left.r} tras)`;
+  const left=`zostało ${qp?qp.left+" wyszukań, ":""}${q.left} z ${q.of} tras${q.pool?"":" Twojego limitu"}`;
+  const price=c.usd>0?`koszt ${pln(c.usd)} (${c.usd.toFixed(3).replace(".",",")} USD) · ${left}`:`0 zł · ${left}`;
   return `${places?"Szukaj: "+esc(store.get("plKw","")||"miejsca"):GO_LABEL}<small class="gocost${c.usd>0?" paid":""}">${what} · ${price}</small>`;
 }
 function updateGo(){ const go=$("go"); if(!go||busy) return; const g=gateState(); if(g.ok||g.wait) go.innerHTML=goHtml(); }
@@ -3335,6 +3430,7 @@ function renderOrbit(){
   const ref=placeRef(), items=[];
   if(last&&!last.demo&&last.extra) last.extra.forEach((d,k)=>{ const r=last.results[9+k]; if(!d||!d.pos||!r||r.error) return; items.push({kind:"d",d,i:9+k,r,b:bearingTo(last.origin,d.pos)}); });
   if(ref&&places.length&&store.get("placesOrbit","1")==="1") places.forEach(p=>items.push({kind:"p",p,b:bearingTo(ref,p.pos)}));
+  if(ref&&friendsLyr()&&isTester()) friendLocs().forEach(x=>items.push({kind:"f",...x,b:bearingTo(ref,x.l.pos)}));
   rose.classList.toggle("orb",items.length>0);
   if(!items.length){ orb.innerHTML=""; drawPlacesLayer(); return; }
   const W=rose.clientWidth, H=rose.clientHeight; if(!W||!H){ orb.innerHTML=""; return; }
@@ -3346,8 +3442,11 @@ function renderOrbit(){
     html.push(`<button type="button" class="orb-d" data-i="${x.i}" style="left:${q[0].toFixed(1)}px;top:${q[1].toFixed(1)}px;background:${esc(x.d.c)}" aria-label="${esc(x.d.nr+" "+x.d.n+": "+m+" min, "+dirName(x.b))}">${m}</button>`); });
   items.filter(x=>x.kind==="p").sort((x,y)=>x.b-y.b).forEach(({p,b:deg})=>{ const q=put(deg), km=kmBetween(ref,p.pos), pt=last&&!last.demo&&last.placeT&&last.placeT[p.id];
     html.push(`<button type="button" class="orb-i${pt?" withm":""}" data-p="${esc(p.id)}" style="left:${q[0].toFixed(1)}px;top:${q[1].toFixed(1)}px" aria-label="${esc(p.name+": "+(pt?mm(pt.t)+" min, ":"")+km.toFixed(1).replace(".",",")+" km "+dirName(deg))}">${placeIcon(p)}${pt?`<span class="opm ${placeCls(pt)}">${mm(pt.t)}′</span>`:""}</button>`); });
+  items.filter(x=>x.kind==="f").sort((x,y)=>x.b-y.b).forEach(({f,uid,l,b:deg})=>{ const q=put(deg), km=kmBetween(ref,l.pos), old=Date.now()-l.at>SOC.STALE_MS;
+    html.push(`<button type="button" class="orb-i orb-f${old?" old":""} withm" data-fu="${esc(uid)}" style="left:${q[0].toFixed(1)}px;top:${q[1].toFixed(1)}px" aria-label="${esc(fName(f)+": "+km.toFixed(1).replace(".",",")+" km "+dirName(deg)+", "+ageText(l.at))}"><span style="background:${fColor(uid,l.at)}">${esc(initials(fName(f)))}</span><span class="opm">${km<10?km.toFixed(1).replace(".",","):Math.round(km)} km</span></button>`); });
   orb.innerHTML=html.join("");
-  orb.querySelectorAll(".orb-i").forEach(e=>e.onclick=ev=>{ ev.stopPropagation(); openPlace(e.dataset.p); });
+  orb.querySelectorAll(".orb-i[data-p]").forEach(e=>e.onclick=ev=>{ ev.stopPropagation(); openPlace(e.dataset.p); });
+  orb.querySelectorAll(".orb-f").forEach(e=>e.onclick=ev=>{ ev.stopPropagation(); openFriendCard(e.dataset.fu); });
   orb.querySelectorAll(".orb-d").forEach(e=>e.onclick=ev=>{ ev.stopPropagation(); const i=+e.dataset.i; if(openTile!==i) openDetail(i); const t=$("t"+i); if(t) t.scrollIntoView({behavior:"smooth",block:"center"}); });
   drawPlacesLayer();
 }
@@ -3389,7 +3488,507 @@ function drawTrackLines(){
       icons:[{icon:{path:"M -1,0 1,0",strokeColor:"#d7e1e6",strokeOpacity:.9,strokeWeight:1.3,scale:3},repeat:"9px"}]})); });
 }
 
-function renderAll112(){ renderHist(); renderPlaces(); renderReports(); renderLive(); renderAnn(); renderBill(); renderGate(); }
+/* ---------- 1.13.0: moja lokalizacja (N1), znajomi z lokalizacją (N2), plemiona (N3), czat (N4) ----------
+   Decyzje właściciela 01.12.2026 ok. 16:45–16:55. Wszystko na tej samej bazie Firestore (plan Spark, bez płatności: po przekroczeniu
+   dziennego limitu baza staje do ok. 9:00, rachunek nie powstaje). Bez serwera i bez AI.
+   Znajomi, plemiona i czat działają tylko dla kont oznaczonych przez administratora jako tester (pole tester w users/{uid}); administrator zawsze.
+   Budżet lokalizacji: 5 osób udostępniających całą dobę i oglądanych przez 4 pozostałe mieści się w limicie
+   (najwyżej 1600 wysyłek na osobę dziennie = 8 000 zapisów i 32 000 odczytów, reszta limitu zostaje na czat i aplikację).
+   Strona (PWA) nie ma GPS w tle: pozycja idzie tylko przy otwartej aplikacji; znajomi widzą ostatnią pozycję z jej wiekiem. */
+const SOC={SEND_MS:15000, SLOW_MS:60000, IDLE_MS:600000, MOVE_M:30, DAY_BUDGET:1600, REMIND_MS:8*3600000,
+  CHAT_N:50, CHAT_DAYS:30, TRIBE_MAX:50, STALE_MS:5*60000, CODE_DAYS:7, DB_R:50000, DB_W:20000};
+const me={pos:null,acc:0,at:0,watch:null,err:""};
+let soc={friends:[],inv:[],invOut:[],tribe:null,tribes:null,req:[],chat:null,unsub:{},locs:{},err:"",note:"",sent:null,sending:false,tribeAt:0,invAt:0,edit:null};
+let meLayer=null, friendsLayer=null;
+const isTester=()=>{ try{ return !!(acct.user&&acct.prof&&fb&&(acct.prof.tester===true||acct.prof.role==="admin")&&gateState().ok); }catch(e){ return false; } };
+const myUid=()=>acct.user&&acct.user.uid;
+const myEmail=()=>String(acct.user&&acct.user.email||"").trim().toLowerCase();
+const myName=()=>String((acct.prof&&acct.prof.nick)||(acct.user&&(acct.user.displayName||(acct.user.email||"").split("@")[0]))||"kierowca").trim().slice(0,24);
+const pairId=(a,b)=>[a,b].sort().join("_");
+const otherOf=f=>f.m[0]===myUid()?f.m[1]:f.m[0];
+const fName=f=>(f.names&&f.names[otherOf(f)])||"znajomy";
+const initials=n=>String(n||"?").trim().split(/\s+/).map(w=>w.charAt(0)).join("").slice(0,2).toUpperCase()||"?";
+const ageText=t=>{ const s=Math.max(0,Math.round((Date.now()-t)/1000)); return s<45?"teraz":s<3600?Math.max(1,Math.round(s/60))+" min temu":s<86400?Math.round(s/3600)+" h temu":fmtWhen(t); };
+/* Kolor znajomego (decyzja właściciela 01.12.2026 17:33): każdy znajomy ma swój stały odcień (z identyfikatora konta),
+   im dłużej nie było nowej pozycji, tym ciemniejszy (od świeżej do 30 min). */
+const F_HUES=[265,200,330,25,150,48,0,180,295,110];
+const fHue=uid=>{ let h=0; String(uid).split("").forEach(c=>{ h=(h*31+c.charCodeAt(0))>>>0; }); return F_HUES[h%F_HUES.length]; };
+const fColor=(uid,at)=>{ const k=at?Math.min(1,Math.max(0,(Date.now()-at)/(30*60000))):1; return `hsl(${fHue(uid)} 70% ${Math.round(60-k*38)}%)`; };
+const recvMap=()=>readJSON("friendRecv")||{};
+const recvOn=uid=>recvMap()[uid]!==false;
+const seenMap=()=>readJSON("chatSeen")||{};
+const unread=(cid,last)=>!!(last&&last.at&&last.by!==myUid()&&last.at>(seenMap()[cid]||0));
+const friendsLyr=()=>store.get("lyrFriends","1")==="1";
+
+/* ---- N1: moja lokalizacja na żywo (niebieska pulsująca kropka). GPS telefonu, nic nie trafia do Google ani do bazy. ---- */
+const meWanted=()=>store.get("lyrMe","1")==="1"||shareActive();
+function meStart(){
+  if(!gateState().ok) return;
+  if(me.watch!==null||!navigator.geolocation||!navigator.geolocation.watchPosition||document.visibilityState!=="visible"||!meWanted()) return;
+  try{ me.watch=navigator.geolocation.watchPosition(p=>{ me.pos=[p.coords.latitude,p.coords.longitude]; me.acc=Math.round(p.coords.accuracy||0); me.at=Date.now(); me.err="";
+      drawMe(); shareTick(); paintShareBar(); },
+    e=>{ me.err=e&&e.code===1?"Brak zgody na lokalizację: włącz ją dla tej strony w ustawieniach telefonu.":"Lokalizacja chwilowo niedostępna."; paintShareBar(); },
+    {enableHighAccuracy:true,maximumAge:5000,timeout:30000}); }catch(e){ me.watch=null; }
+}
+function meStop(){ if(me.watch!==null){ try{ navigator.geolocation.clearWatch(me.watch); }catch(e){} me.watch=null; } }
+function mapLayer(render,onClick){
+  class L extends google.maps.OverlayView{
+    onAdd(){ this.box=document.createElement("div"); this.getPanes().overlayMouseTarget.appendChild(this.box);
+      try{ google.maps.OverlayView.preventMapHitsAndGesturesFrom&&google.maps.OverlayView.preventMapHitsAndGesturesFrom(this.box); }catch(e){}
+      if(onClick) this.box.addEventListener("click",onClick); }
+    draw(){ const pr=this.getProjection(); if(!pr) return; this.box.innerHTML=render(ll=>pr.fromLatLngToDivPixel(new google.maps.LatLng(ll[0],ll[1]))); }
+    onRemove(){ this.box.remove(); }
+  }
+  const l=new L(); l.setMap(gmap); return l;
+}
+function drawMe(){ try{
+  const on=gmap&&me.pos&&store.get("lyrMe","1")==="1";
+  if(!on){ if(meLayer){ meLayer.setMap(null); meLayer=null; } return; }
+  if(meLayer){ meLayer.draw(); return; }
+  meLayer=mapLayer(px=>{ if(!me.pos) return ""; const q=px(me.pos); return `<div class="medot" style="left:${q.x}px;top:${q.y}px" role="img" aria-label="Twoja lokalizacja"></div>`; });
+ }catch(e){ console.warn("Kropka lokalizacji niedostępna:",e); } }
+function toMe(){
+  if(!me.pos){ meStart(); $("msg").textContent=me.err||"Szukam Twojej lokalizacji…"; return; }
+  if(!gmap){ $("msg").textContent="Mapa pojawi się po pierwszym pomiarze."; return; }
+  gmap.panTo({lat:me.pos[0],lng:me.pos[1]}); if(gmap.getZoom&&gmap.getZoom()<14&&gmap.setZoom) gmap.setZoom(15);
+  $("map").scrollIntoView({behavior:"smooth",block:"center"});
+}
+
+/* ---- N2: udostępnianie lokalizacji znajomym. Dokument locs/{uid}: pozycja, czas i lista osób (to), które mogą ją czytać.
+   Wysyłka: co 15 s w jeździe (przesunięcie > 30 m), na postoju co 10 min; po 1600 wysyłkach w dobie Google (do ok. 9:00) co 60 s.
+   Wyłączenie tylko ręczne (decyzja właściciela); po 8 h przypomnienie z pytaniem, bez wyłączania. ---- */
+const shareTo=()=>soc.friends.filter(f=>f.status==="ok"&&f.share&&f.share[myUid()]).map(otherOf);
+const shareActive=()=>{ try{ return isTester()&&store.get("shareOn","0")==="1"&&shareTo().length>0; }catch(e){ return false; } };
+function shareDay(){ let d=readJSON("shareDay"); const day=gDay(); if(!d||d.d!==day) d={d:day,n:0}; return d; }
+async function shareTick(force){
+  if(soc.sending||!me.pos) return;
+  if(!shareActive()){ if(force) await shareOff(); return; }
+  const now=Date.now(), d=shareDay(), lastS=soc.sent;
+  const moved=lastS?mDist(lastS.pos,me.pos):1e9, gap=d.n>=SOC.DAY_BUDGET?SOC.SLOW_MS:SOC.SEND_MS;
+  if(!(force||!lastS||(moved>=SOC.MOVE_M&&now-lastS.at>=gap)||now-lastS.at>=SOC.IDLE_MS)) return;
+  soc.sending=true;
+  try{ const to=shareTo().slice(0,60);
+    await fsSet(fsRef("locs",myUid()),{pos:[+me.pos[0].toFixed(6),+me.pos[1].toFixed(6)],acc:me.acc,at:now,to,name:myName()},"znajomi: wysłanie lokalizacji");
+    d.n++; store.set("shareDay",JSON.stringify(d)); soc.sent={pos:me.pos.slice(),at:now}; soc.err=""; }
+  catch(e){ soc.err="Nie wysłano lokalizacji: "+fsErr(e); }
+  soc.sending=false; paintShareBar();
+}
+async function shareOff(){ // koniec udostępniania: dokument z pozycją jest usuwany (nikt nie widzi ostatniej pozycji)
+  soc.sent=null; if(!acct.user||!fb) return;
+  try{ await fsDel(fsRef("locs",myUid()),"znajomi: koniec udostępniania"); }catch(e){}
+}
+async function shareSet(on){
+  store.set("shareOn",on?"1":"0");
+  if(on){ store.set("shareStart",String(Date.now())); store.set("shareAsked","0"); keepAwake(); meStart(); await shareTick(true); }
+  else await shareOff();
+  paintShareBar(); renderSoc(); renderOrbit();
+}
+function paintShareBar(){
+  const el=$("shareBar"); if(!el) return; const on=shareActive();
+  const ask=on&&store.get("shareAsked","0")!=="1"&&Date.now()-(+store.get("shareStart","0")||Date.now())>=SOC.REMIND_MS;
+  el.hidden=!on; el.classList.toggle("ask",ask); if(!on){ el.innerHTML=""; return; }
+  const n=shareTo().length, d=shareDay();
+  el.innerHTML=ask?`<b>📡 Udostępniasz lokalizację od ponad 8 godzin.</b><span>Nadal udostępniać ${n===1?"1 osobie":n+" osobom"}?</span><div class="row"><button type="button" id="shKeep" class="btn-go">Tak, dalej</button><button type="button" id="shStop">Wyłącz</button></div>`
+    :`<span>📡 Udostępniasz lokalizację: ${n===1?"1 osobie":n+" osobom"}${soc.sent?` · wysłano ${hhmm(soc.sent.at)}`:me.err?` · ${esc(me.err)}`:" · czekam na GPS"}${d.n>=SOC.DAY_BUDGET?" · oszczędnie (co 60 s)":""}</span><button type="button" id="shStop">Wyłącz</button>`;
+  const k=$("shKeep"); if(k) k.onclick=()=>{ store.set("shareStart",String(Date.now())); store.set("shareAsked","0"); paintShareBar(); };
+  const s=$("shStop"); if(s) s.onclick=()=>shareSet(false);
+  if(soc.err&&!ask) el.insertAdjacentHTML("beforeend",`<small class="sherr">${esc(soc.err)}</small>`);
+}
+
+/* ---- odbiór pozycji znajomych: jedno nasłuchiwanie na dokumentach locs, w których jestem na liście to (tylko przy otwartej aplikacji) ---- */
+function locsListen(){
+  if(soc.unsub.locs||!isTester()||!fb.F.onSnapshot||document.visibilityState!=="visible") return;
+  if(!friendsLyr()&&!($("socPane")&&$("socPane").open)) return;
+  const q=fb.F.query(fb.F.collection(fb.db,"locs"),fb.F.where("to","array-contains",myUid()));
+  soc.unsub.locs=fb.F.onSnapshot(q,qs=>{ let n=0;
+    const ch=qs.docChanges?qs.docChanges():[]; ch.forEach(c=>{ n++; if(c.type==="removed") delete soc.locs[c.doc.id]; else soc.locs[c.doc.id]=c.doc.data(); });
+    fbCount("fbR",Math.max(1,n),"znajomi: lokalizacja"); drawFriends(); renderOrbit(); renderSoc(true); },
+    e=>{ soc.err="Lokalizacja znajomych: "+fsErr(e); soc.unsub.locs=null; renderSoc(); });
+}
+function locsStop(){ if(soc.unsub.locs){ try{ soc.unsub.locs(); }catch(e){} soc.unsub.locs=null; } }
+const friendLocs=()=>soc.friends.filter(f=>f.status==="ok"&&recvOn(otherOf(f))).map(f=>{ const l=soc.locs[otherOf(f)]; return l&&l.pos?{f,uid:otherOf(f),l}:null; }).filter(Boolean);
+function drawFriends(){ try{
+  if(friendsLayer){ friendsLayer.setMap(null); friendsLayer=null; }
+  if(!gmap||!friendsLyr()||!isTester()) return; const list=friendLocs(); if(!list.length) return;
+  friendsLayer=mapLayer(px=>list.map(({f,uid,l})=>{ const q=px(l.pos), old=Date.now()-l.at>SOC.STALE_MS;
+      return `<div class="frm${old?" old":""}" data-fu="${esc(uid)}" role="button" tabindex="0" style="left:${q.x}px;top:${q.y}px" aria-label="${esc(fName(f)+", "+ageText(l.at))}"><span style="background:${fColor(uid,l.at)}">${esc(initials(fName(f)))}</span><b>${esc(fName(f))} · ${esc(ageText(l.at))}</b></div>`; }).join(""),
+    e=>{ const m=e.target.closest(".frm"); if(m){ e.stopPropagation(); openFriendCard(m.dataset.fu); } });
+ }catch(e){ console.warn("Warstwa znajomych niedostępna:",e); } }
+function openFriendCard(uid){
+  const f=soc.friends.find(x=>otherOf(x)===uid), l=soc.locs[uid], box=$("placeCard"); if(!f||!box) return;
+  const ref=placeRef()||me.pos, info=l&&ref?`${kmBetween(ref,l.pos).toFixed(1).replace(".",",")} km ${dirName(bearingTo(ref,l.pos))} od ${placeRef()?"miejsca pomiaru":"Ciebie"}`:"";
+  box.innerHTML=`<h2>👤 ${esc(fName(f))}</h2><div class="hint">${l?`pozycja ${esc(ageText(l.at))}${l.acc?` · dokładność ok. ${l.acc} m`:""}`:"nie udostępnia teraz lokalizacji"}${info?" · "+esc(info):""}</div>
+    <div class="row">${l?`<a class="navbtn nav-g" href="https://www.google.com/maps/dir/?api=1&destination=${l.pos[0]},${l.pos[1]}" target="_blank" rel="noopener">Nawiguj</a><button type="button" id="fcMap">Na mapie</button>`:""}<button type="button" id="fcChat">💬 Czat</button><button type="button" id="pcClose">Zamknij</button></div>`;
+  box.hidden=false; box.scrollIntoView({behavior:"smooth",block:"nearest"});
+  $("pcClose").onclick=()=>{ box.hidden=true; };
+  const m=$("fcMap"); if(m) m.onclick=()=>{ if(!gmap){ $("msg").textContent="Mapa pojawi się po pierwszym pomiarze."; return; } gmap.panTo({lat:l.pos[0],lng:l.pos[1]}); $("map").scrollIntoView({behavior:"smooth",block:"center"}); };
+  $("fcChat").onclick=()=>{ box.hidden=true; $("socPane").open=true; chatOpen("f",f.id,fName(f)); $("socPane").scrollIntoView({behavior:"smooth",block:"start"}); };
+}
+
+/* ---- znajomi: dokument friends/{uidA_uidB} (m: obie osoby, status pending/ok, by: kto zaprosił, names, share: kto komu udostępnia, last: ostatnia wiadomość) ---- */
+function friendsListen(){
+  if(soc.unsub.friends||!isTester()||!fb.F.onSnapshot||document.visibilityState!=="visible") return;
+  const q=fb.F.query(fb.F.collection(fb.db,"friends"),fb.F.where("m","array-contains",myUid()));
+  soc.unsub.friends=fb.F.onSnapshot(q,qs=>{ const out=[]; qs.forEach(d=>out.push({id:d.id,...d.data()}));
+    const n=qs.docChanges?qs.docChanges().length:out.length; fbCount("fbR",Math.max(1,n),"znajomi: lista");
+    soc.friends=out.sort((a,b)=>fName(a).localeCompare(fName(b),"pl")); soc.loaded=true;
+    if(store.get("shareOn","0")==="1"&&me.pos) shareTick(true); // zmiana listy osób, którym udostępniam
+    drawFriends(); renderOrbit(); renderSoc(true); paintShareBar(); },
+    e=>{ soc.err="Znajomi: "+fsErr(e); soc.unsub.friends=null; renderSoc(); });
+}
+async function friendAdd(uid,name,how){ // zaproszenie po identyfikatorze (z listy plemienia): czeka na akceptację drugiej osoby
+  if(!uid||uid===myUid()) return; const id=pairId(uid,myUid());
+  if(soc.friends.some(f=>f.id===id)){ socNote(how==="plemię"?"Ta osoba już jest na Twojej liście.":"Już jesteście znajomymi."); return; }
+  try{ await fsSet(fsRef("friends",id),{m:[uid,myUid()].sort(),status:"pending",by:myUid(),names:{[myUid()]:myName(),[uid]:String(name||"znajomy").slice(0,24)},share:{},at:Date.now()},"znajomi: zaproszenie");
+    socNote(`Wysłano zaproszenie do znajomych: ${name||"znajomy"}.`,true); }catch(e){ socNote("Nie wysłano zaproszenia: "+fsErr(e)); }
+}
+async function friendAccept(f){ try{ await fsUpd(fsRef("friends",f.id),{status:"ok",["names."+myUid()]:myName(),at:Date.now()},"znajomi: akceptacja"); }catch(e){ socNote("Nie udało się: "+fsErr(e)); } }
+async function friendRemove(f){ try{ await fsDel(fsRef("friends",f.id),"znajomi: usunięcie"); soc.friends=soc.friends.filter(x=>x.id!==f.id); renderSoc(); if(store.get("shareOn","0")==="1") shareTick(true); }catch(e){ socNote("Nie usunięto: "+fsErr(e)); } }
+async function friendShare(f,on){ try{ await fsUpd(fsRef("friends",f.id),{["share."+myUid()]:on},"znajomi: udostępnianie");
+    f.share={...(f.share||{}),[myUid()]:on};
+    if(on&&store.get("shareOn","0")!=="1") await shareSet(true); else await shareTick(true);
+    renderSoc(); paintShareBar(); }catch(e){ socNote("Nie zapisano: "+fsErr(e)); } }
+function friendRecv(uid,on){ const m=recvMap(); if(on) delete m[uid]; else m[uid]=false; store.set("friendRecv",JSON.stringify(m)); drawFriends(); renderOrbit(); renderSoc(); }
+
+/* zaproszenia: invites/{id}; id f_{od}_{e-mail} (znajomy po e-mailu), t_{plemię}_{e-mail albo uid} (plemię). Zasady wpuszczają tylko adresata. */
+async function loadInvites(force){
+  if(!isTester()||(!force&&Date.now()-soc.invAt<60000)) return; soc.invAt=Date.now();
+  try{ const C=fb.F.collection(fb.db,"invites"), out=[];
+    const qs=await Promise.all([fsList(fb.F.query(C,fb.F.where("toEmail","==",myEmail())),"zaproszenia: odczyt"),fsList(fb.F.query(C,fb.F.where("toUid","==",myUid())),"zaproszenia: odczyt")]);
+    qs.forEach(q=>q.forEach(d=>{ if(!out.some(x=>x.id===d.id)) out.push({id:d.id,...d.data()}); }));
+    const mine=await fsList(fb.F.query(C,fb.F.where("from","==",myUid())),"zaproszenia: wysłane"); const o=[]; mine.forEach(d=>o.push({id:d.id,...d.data()})); // od 1.13.3: wysłane, z „Cofnij”
+    soc.invOut=o.filter(i=>(i.at||0)>Date.now()-30*864e5).sort((a,b)=>(b.at||0)-(a.at||0));
+    soc.inv=out.filter(i=>(i.at||0)>Date.now()-30*864e5).sort((a,b)=>(b.at||0)-(a.at||0)); }catch(e){ soc.err="Zaproszenia: "+fsErr(e); }
+  renderSoc(!force);
+}
+async function inviteEmail(kind){
+  const inp=$(kind==="t"?"tbEmail":"frEmail"), email=String(inp&&inp.value||"").trim().toLowerCase();
+  if(!/^[^@\s/]+@[^@\s/]+\.[^@\s/]+$/.test(email)){ socNote("Wpisz poprawny adres e-mail."); return; }
+  if(email===myEmail()){ socNote("To Twój adres."); return; }
+  const t=soc.tribe, id=kind==="t"?`t_${t.id}_${email}`:`f_${myUid()}_${email}`;
+  const data={kind:kind==="t"?"tribe":"friend",from:myUid(),fromName:myName(),toEmail:email,toUid:"",tribe:kind==="t"?t.id:"",tribeName:kind==="t"?t.name:"",at:Date.now()};
+  try{ await fsSet(fsRef("invites",id),data,"zaproszenia: wysłanie"); inp.value=""; soc.invOut=[{id,...data},...soc.invOut.filter(x=>x.id!==id)];
+    socNote(`Zaproszenie zapisane. ${email} zobaczy je po zalogowaniu się tym adresem w panelu „👥 Ekipa”. Aplikacja nie wysyła e-maili: daj znać tej osobie.`,true); }
+  catch(e){ socNote("Nie wysłano: "+fsErr(e)); }
+}
+async function inviteAccept(i){
+  try{
+    if(i.kind==="friend"){ const id=pairId(i.from,myUid());
+      await fsSet(fsRef("friends",id),{m:[i.from,myUid()].sort(),status:"ok",by:i.from,names:{[i.from]:i.fromName||"znajomy",[myUid()]:myName()},share:{},at:Date.now(),inv:i.id},"znajomi: akceptacja");
+    }else{ await tribeJoin(i.tribe,i.id); }
+    await fsDel(fsRef("invites",i.id),"zaproszenia: usunięcie").catch(()=>{});
+    soc.inv=soc.inv.filter(x=>x.id!==i.id); renderSoc();
+  }catch(e){ socNote("Nie udało się przyjąć: "+(e.message&&!e.code?e.message:fsErr(e))); }
+}
+async function inviteCancel(i){ if(!i) return; try{ await fsDel(fsRef("invites",i.id),"zaproszenia: cofnięcie"); soc.invOut=soc.invOut.filter(x=>x.id!==i.id); socNote("Zaproszenie cofnięte.",true); }catch(e){ socNote("Nie cofnięto: "+fsErr(e)); } }
+const invWho=i=>i.toEmail||(()=>{ const f=soc.friends.find(x=>otherOf(x)===i.toUid); return f?fName(f):"znajomy"; })();
+async function inviteDrop(i){ try{ await fsDel(fsRef("invites",i.id),"zaproszenia: usunięcie"); soc.inv=soc.inv.filter(x=>x.id!==i.id); renderSoc(); }catch(e){ socNote("Nie usunięto: "+fsErr(e)); } }
+
+/* kod i link: codes/{KOD} (ważny 7 dni). Kto wpisze kod albo otworzy link, od razu jest znajomym właściciela kodu (właściciel sam go przekazał). */
+const CODE_ABC="ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
+async function myCode(renew){
+  let c=readJSON("myCode"); if(!renew&&c&&c.uid===myUid()&&c.exp>Date.now()+864e5) return c;
+  const code=Array.from({length:6},()=>CODE_ABC[Math.floor(Math.random()*CODE_ABC.length)]).join("");
+  c={code,uid:myUid(),name:myName(),exp:Date.now()+SOC.CODE_DAYS*864e5};
+  await fsSet(fsRef("codes",code),c,"znajomi: kod"); store.set("myCode",JSON.stringify(c)); return c;
+}
+const codeLink=code=>location.origin+location.pathname+"?znajomy="+code;
+async function useCode(raw){
+  const code=String(raw||"").trim().toUpperCase().replace(/[^A-Z0-9]/g,"");
+  if(code.length!==6){ socNote("Kod ma 6 znaków, np. K7M2QX."); return; }
+  try{ const s=await fsGet(fsRef("codes",code),"znajomi: kod");
+    const c=s.exists()?s.data():null; if(!c||c.exp<Date.now()){ socNote("Ten kod nie działa albo wygasł. Poproś o nowy."); return; }
+    if(c.uid===myUid()){ socNote("To Twój kod: przekaż go znajomemu."); return; }
+    const id=pairId(c.uid,myUid()); if(soc.friends.some(f=>f.id===id&&f.status==="ok")){ socNote("Już jesteście znajomymi."); return; }
+    await fsSet(fsRef("friends",id),{m:[c.uid,myUid()].sort(),status:"ok",by:c.uid,code,names:{[c.uid]:c.name||"znajomy",[myUid()]:myName()},share:{},at:Date.now()},"znajomi: dodanie z kodu");
+    socNote(`Dodano do znajomych: ${c.name||"znajomy"}.`,true);
+  }catch(e){ socNote("Nie udało się: "+fsErr(e)); }
+}
+
+/* ---- N3: plemiona. tribes/{id}: name, sign (ikona z kadru), adm (administratorzy), mem (członkowie, do 50), names, open (na liście plemion), last.
+   Jedna osoba = jedno plemię. Dołączanie: zaproszenie od administratora plemienia, prośba (tribes/{id}/req/{uid}), lista plemion. ---- */
+async function loadTribe(force){
+  if(!isTester()||(!force&&Date.now()-soc.tribeAt<60000)) return; soc.tribeAt=Date.now();
+  try{ const qs=await fsList(fb.F.query(fb.F.collection(fb.db,"tribes"),fb.F.where("mem","array-contains",myUid())),"plemię: odczyt");
+    let t=null; qs.forEach(d=>{ if(!t) t={id:d.id,...d.data()}; }); soc.tribe=t; soc.req=[];
+    if(t&&(t.adm||[]).includes(myUid())){ const rq=await fsList(fb.F.collection(fb.db,"tribes",t.id,"req"),"plemię: prośby"); rq.forEach(d=>soc.req.push({id:d.id,...d.data()})); }
+  }catch(e){ soc.err="Plemię: "+fsErr(e); }
+  renderSoc(!force);
+}
+async function loadTribes(){
+  try{ const qs=await fsList(fb.F.query(fb.F.collection(fb.db,"tribes"),fb.F.where("open","==",true)),"plemiona: lista");
+    const out=[]; qs.forEach(d=>out.push({id:d.id,...d.data()})); soc.tribes=out.sort((a,b)=>(b.mem||[]).length-(a.mem||[]).length).slice(0,50); }
+  catch(e){ socNote("Lista plemion: "+fsErr(e)); }
+  renderSoc();
+}
+async function tribeSave(){
+  const t=soc.tribe, name=String($("tbName").value||"").trim().slice(0,30); if(!name){ socNote("Wpisz nazwę plemienia."); return; }
+  const btn=$("tbSave"); btn.disabled=true;
+  try{ const sign=crop?cropIcon():(t&&t.sign)||""; endCrop();
+    if(t){ await fsUpd(fsRef("tribes",t.id),{name,sign,open:$("tbOpen").checked},"plemię: zmiana"); }
+    else{ if(soc.tribe) throw new Error("Jesteś już w plemieniu.");
+      const ref=fb.F.doc(fb.F.collection(fb.db,"tribes"));
+      await fsSet(ref,{name,sign,open:$("tbOpen").checked,adm:[myUid()],mem:[myUid()],names:{[myUid()]:myName()},at:Date.now()},"plemię: założenie"); }
+    soc.edit=null; await loadTribe(true); socNote(t?"Zapisano.":"Plemię założone. Zaproś członków e-mailem albo spośród znajomych.",true);
+  }catch(e){ socNote("Nie zapisano: "+(e.code?fsErr(e):e.message)); }
+  finally{ const b=$("tbSave"); if(b) b.disabled=false; }
+}
+async function tribeJoin(tid,invId){
+  if(soc.tribe) throw new Error("Najpierw opuść obecne plemię (jedna osoba = jedno plemię).");
+  const s=await fsGet(fsRef("tribes",tid),"plemię: odczyt"); if(!s.exists()) throw new Error("To plemię już nie istnieje.");
+  const t=s.data(); if((t.mem||[]).length>=SOC.TRIBE_MAX) throw new Error(`Plemię ma już ${SOC.TRIBE_MAX} członków.`);
+  await fsUpd(fsRef("tribes",tid),{mem:[...(t.mem||[]),myUid()],["names."+myUid()]:myName()},"plemię: dołączenie"); // zasady sprawdzają zaproszenie invites/t_{plemię}_{uid albo e-mail}
+  await loadTribe(true);
+}
+async function tribeRequest(t){
+  if(soc.tribe){ socNote("Najpierw opuść obecne plemię."); return; }
+  try{ await fsSet(fsRef("tribes",t.id,"req",myUid()),{name:myName(),at:Date.now()},"plemię: prośba"); socNote(`Wysłano prośbę o dołączenie do „${t.name}”. Administrator plemienia ją przyjmie.`,true); }
+  catch(e){ socNote("Nie wysłano: "+fsErr(e)); }
+}
+async function tribeReqAnswer(r,yes){
+  const t=soc.tribe; if(!t) return;
+  try{ if(yes){ if((t.mem||[]).length>=SOC.TRIBE_MAX){ socNote(`Plemię ma już ${SOC.TRIBE_MAX} członków.`); return; }
+      await fsUpd(fsRef("tribes",t.id),{mem:[...t.mem,r.id],["names."+r.id]:r.name||"członek"},"plemię: przyjęcie"); }
+    await fsDel(fsRef("tribes",t.id,"req",r.id),"plemię: prośby"); await loadTribe(true); }catch(e){ socNote("Nie udało się: "+fsErr(e)); }
+}
+async function tribeInviteFriend(uid){
+  const t=soc.tribe, f=soc.friends.find(x=>otherOf(x)===uid); if(!t||!f) return;
+  try{ await fsSet(fsRef("invites",`t_${t.id}_${uid}`),{kind:"tribe",from:myUid(),fromName:myName(),toEmail:"",toUid:uid,tribe:t.id,tribeName:t.name,at:Date.now()},"zaproszenia: wysłanie");
+    soc.invOut=[{id:`t_${t.id}_${uid}`,kind:"tribe",toUid:uid,toEmail:"",tribe:t.id,at:Date.now()},...soc.invOut.filter(x=>x.id!==`t_${t.id}_${uid}`)];
+    socNote(`Zaproszono do plemienia: ${fName(f)}.`,true); }catch(e){ socNote("Nie wysłano: "+fsErr(e)); }
+}
+async function tribeMember(uid,act){
+  const t=soc.tribe; if(!t) return; const mem=(t.mem||[]).slice(), adm=(t.adm||[]).slice();
+  let data;
+  if(act==="out"){ if(uid===myUid()&&adm.includes(uid)&&adm.length===1&&mem.length>1){ socNote("Jesteś jedynym administratorem: najpierw nadaj tę rolę innemu członkowi."); return; }
+    if(uid===myUid()&&mem.length===1){ try{ await fsDel(fsRef("tribes",t.id),"plemię: usunięcie"); soc.tribe=null; renderSoc(); socNote("Plemię usunięte.",true); }catch(e){ socNote("Nie usunięto: "+fsErr(e)); } return; }
+    const names={...(t.names||{})}; delete names[uid];
+    data=uid===myUid()&&!adm.includes(uid)?{mem:mem.filter(x=>x!==uid),names}:{mem:mem.filter(x=>x!==uid),adm:adm.filter(x=>x!==uid),names}; }
+  else if(act==="adm") data={adm:adm.includes(uid)?adm.filter(x=>x!==uid):[...adm,uid]};
+  if(act==="adm"&&data.adm.length===0){ socNote("Plemię musi mieć administratora."); return; }
+  try{ await fsUpd(fsRef("tribes",t.id),data,"plemię: członkowie"); if(uid===myUid()&&act==="out") soc.tribe=null; await loadTribe(true); }catch(e){ socNote("Nie udało się: "+fsErr(e)); }
+}
+
+/* ---- N4: czat. fchats/{uidA_uidB}/msgs i tchats/{plemię}/msgs: tekst (do 500 znaków), zdjęcie (zmniejszone, do ok. 120 KB), autor, czas.
+   Wczytywane 50 ostatnich; wiadomości starsze niż 30 dni są ukryte i usuwane przyciskiem w Narzędziach administratora.
+   Usuwa autor; w czacie plemienia także administrator plemienia; zawsze administrator aplikacji. „Zgłoś” trafia do administratora (abuse). ---- */
+function chatOpen(kind,id,title){
+  chatClose(true); if(!isTester()) return;
+  soc.chat={kind,id,title,msgs:[],cid:kind+"_"+id};
+  const q=fb.F.query(fb.F.collection(fb.db,kind==="f"?"fchats":"tchats",id,"msgs"),fb.F.orderBy("at","desc"),fb.F.limit(SOC.CHAT_N));
+  if(fb.F.onSnapshot) soc.unsub.chat=fb.F.onSnapshot(q,qs=>{ if(!soc.chat) return; const out=[]; qs.forEach(d=>out.push({id:d.id,...d.data()}));
+    const n=qs.docChanges?qs.docChanges().length:out.length; fbCount("fbR",Math.max(1,n),"czat: wiadomości");
+    soc.chat.msgs=out.filter(m=>(m.at||0)>Date.now()-SOC.CHAT_DAYS*864e5).sort((a,b)=>a.at-b.at); chatSeen(); renderSoc(true); },
+    e=>{ if(soc.chat){ soc.chat.err=fsErr(e); renderChat(); } });
+  renderSoc(); renderChat();
+}
+function chatClose(silent){ if(soc.unsub.chat){ try{ soc.unsub.chat(); }catch(e){} soc.unsub.chat=null; } soc.chat=null; renderChat(); if(!silent){ renderSoc(); } }
+function chatSeen(){ if(!soc.chat) return; const m=seenMap(); m[soc.chat.cid]=Date.now(); store.set("chatSeen",JSON.stringify(m)); }
+const canDelMsg=m=>m.uid===myUid()||isAdminNow()||(soc.chat&&soc.chat.kind==="t"&&soc.tribe&&(soc.tribe.adm||[]).includes(myUid()));
+function renderChat(){
+  const box=$("chatView"); if(!box) return; const c=soc.chat; box.hidden=!c; if(!c){ box.innerHTML=""; return; }
+  if(!$("chatList")){
+    box.innerHTML=`<div class="chhd"><button type="button" id="chBack" aria-label="Wróć do listy">←</button><b id="chTitle"></b></div>
+      <div class="chlist" id="chatList" aria-live="polite"></div>
+      <div class="chin"><textarea id="chText" rows="1" maxlength="500" placeholder="Wiadomość"></textarea>
+        <label class="chph" title="Zdjęcie" aria-label="Dodaj zdjęcie">📷<input id="chImg" type="file" accept="image/*"></label><button type="button" id="chSend" class="btn-go">Wyślij</button></div>
+      <div class="hint" id="chNote" role="status"></div>`;
+    $("chBack").onclick=()=>chatClose(); $("chSend").onclick=chatSend;
+    $("chImg").onchange=()=>{ const f=$("chImg").files&&$("chImg").files[0]; $("chNote").textContent=f?"Zdjęcie dołączone: "+f.name:""; };
+    $("chText").onkeydown=e=>{ if(e.key==="Enter"&&!e.shiftKey){ e.preventDefault(); chatSend(); } };
+  }
+  $("chTitle").textContent=(c.kind==="t"?"🏕 ":"💬 ")+c.title;
+  const list=$("chatList"), atBottom=list.scrollHeight-list.scrollTop-list.clientHeight<60;
+  list.innerHTML=c.err?`<div class="hint">Nie udało się wczytać czatu: ${esc(c.err)}</div>`:c.msgs.length?c.msgs.map(m=>{ const mine=m.uid===myUid();
+      return `<div class="cm${mine?" mine":""}"><small>${mine?"Ty":esc(m.name||"?")} · ${esc(fmtWhen(m.at))}</small>${m.img?`<img src="${m.img}" alt="Zdjęcie od ${esc(m.name||"")}" loading="lazy">`:""}${m.text?`<p>${esc(m.text)}</p>`:""}
+        <span class="cma">${canDelMsg(m)?`<button type="button" data-cdel="${esc(m.id)}">Usuń</button>`:""}${mine?"":`<button type="button" data-crep="${esc(m.id)}">Zgłoś</button>`}</span></div>`; }).join("")
+    :`<div class="hint">Brak wiadomości z ostatnich ${SOC.CHAT_DAYS} dni. Napisz pierwszą.</div>`;
+  list.querySelectorAll("[data-cdel]").forEach(b=>b.onclick=()=>chatDelete(b.dataset.cdel));
+  list.querySelectorAll("[data-crep]").forEach(b=>b.onclick=()=>chatReport(b.dataset.crep,b));
+  list.querySelectorAll("img").forEach(i=>i.onclick=()=>{ try{ window.open(i.src,"_blank"); }catch(e){} });
+  if(atBottom||!c.drawn){ list.scrollTop=list.scrollHeight; c.drawn=true; }
+}
+const chatColl=c=>fb.F.collection(fb.db,c.kind==="f"?"fchats":"tchats",c.id,"msgs");
+async function chatSend(){
+  const c=soc.chat; if(!c) return; const t=$("chText"), text=String(t.value||"").trim().slice(0,500), f=$("chImg").files&&$("chImg").files[0];
+  if(!text&&!f) return; const b=$("chSend"); b.disabled=true; $("chNote").textContent=f?"Zmniejszam zdjęcie…":"";
+  try{ const img=f?await shrinkPhoto(f,900,120):"", now=Date.now(), ref=fb.F.doc(chatColl(c));
+    const data={uid:myUid(),name:myName(),text,img,at:now,exp:now+SOC.CHAT_DAYS*864e5};
+    await fsSet(ref,data,"czat: wiadomość");
+    fsUpd(fsRef(c.kind==="f"?"friends":"tribes",c.id),{last:{at:now,by:myUid()}},"czat: powiadomienie").catch(()=>{});
+    if(!fb.F.onSnapshot){ c.msgs.push({id:ref.id||"m"+now,...data}); renderChat(); }
+    t.value=""; $("chImg").value=""; $("chNote").textContent=""; chatSeen();
+  }catch(e){ $("chNote").textContent="Nie wysłano: "+fsErr(e); }
+  b.disabled=false;
+}
+async function chatDelete(mid){ const c=soc.chat; if(!c) return;
+  try{ await fsDel(fb.F.doc(chatColl(c),mid),"czat: usunięcie"); c.msgs=c.msgs.filter(m=>m.id!==mid); renderChat(); }catch(e){ $("chNote").textContent="Nie usunięto: "+fsErr(e); } }
+async function chatReport(mid,btn){ const c=soc.chat, m=c&&c.msgs.find(x=>x.id===mid); if(!m) return;
+  try{ await fsSet(fb.F.doc(fb.F.collection(fb.db,"abuse")),{kind:c.kind,chat:c.id,msg:mid,text:String(m.text||"").slice(0,500),img:!!m.img,author:m.uid,authorName:m.name||"",by:myUid(),at:Date.now()},"czat: zgłoszenie");
+    btn.textContent="Zgłoszono"; btn.disabled=true; }catch(e){ $("chNote").textContent="Nie zgłoszono: "+fsErr(e); } }
+
+/* ---- panel „👥 Ekipa” (nazwa: decyzja właściciela 01.12.2026 17:33) ---- */
+function socNote(t,ok){ soc.note=t||""; soc.noteOk=!!ok; renderSoc(); clearTimeout(socNote.t); if(t) socNote.t=setTimeout(()=>{ if(soc.note===t){ soc.note=""; renderSoc(true); } },12000); }
+async function saveNick(){
+  const v=String($("socNick").value||"").trim().slice(0,24); if(!v){ socNote("Wpisz nazwę."); return; }
+  try{ await fsUpd(fsRef("users",myUid()),{nick:v},"znajomi: nazwa"); acct.prof.nick=v;
+    const tasks=soc.friends.map(f=>fsUpd(fsRef("friends",f.id),{["names."+myUid()]:v},"znajomi: nazwa").catch(()=>{}));
+    if(soc.tribe) tasks.push(fsUpd(fsRef("tribes",soc.tribe.id),{["names."+myUid()]:v},"plemię: nazwa").catch(()=>{}));
+    await Promise.all(tasks); store.set("myCode",""); socNote("Zapisano nazwę.",true); }catch(e){ socNote("Nie zapisano: "+fsErr(e)); }
+}
+function renderSoc(soft){
+  const pane=$("socPane"), box=$("socMain"); if(!pane||!box) return;
+  const ok=isTester(), lw=$("lyrFriendsWrap"); if(lw) lw.hidden=!ok;
+  // od 1.13.3: panel widzi każdy zalogowany; bez flagi tester tylko informacja (wcześniej panel był ukryty i nie było wiadomo, czemu)
+  let inApp=false; try{ inApp=!!(acct.user&&gateState().ok&&acct.state!=="nocfg"); }catch(e){}
+  pane.hidden=!inApp;
+  if(!ok){ if(soc.chat) chatClose(true); renderChat(); $("socSum").textContent="w testach";
+    box.innerHTML=inApp?`<div class="hint">👥 Ekipa (znajomi, udostępnianie lokalizacji, plemię i czat) jest w testach i działa dla kont oznaczonych przez administratora jako tester.</div>
+      <div class="row"><button type="button" id="socRecheck">Sprawdź ponownie</button></div><div class="hint">Administrator: 👤 → „Pokaż użytkowników” → ✎ przy koncie → „Tester” → Zapisz.</div>`:"";
+    const rc=$("socRecheck"); if(rc) rc.onclick=async()=>{ rc.disabled=true; rc.textContent="Sprawdzam…"; await acctRefreshProfile(); if(isTester()) socInit(); else { rc.disabled=false; rc.textContent="Jeszcze nie: sprawdź ponownie"; } };
+    return; }
+  const uid=myUid(), fr=soc.friends, okF=fr.filter(f=>f.status==="ok"), inPend=fr.filter(f=>f.status==="pending"&&f.by!==uid), outPend=fr.filter(f=>f.status==="pending"&&f.by===uid);
+  const t=soc.tribe, tAdm=t&&(t.adm||[]).includes(uid);
+  const nUnread=okF.filter(f=>unread("f_"+f.id,f.last)).length+(t&&unread("t_"+t.id,t.last)?1:0), nWait=inPend.length+soc.inv.length+(tAdm?soc.req.length:0);
+  $("socSum").textContent=[okF.length?`${okF.length} ${okF.length===1?"znajomy":"znajomych"}`:"znajomi i plemię",shareActive()?"udostępniasz":"",nUnread?`💬 ${nUnread}`:"",nWait?`🔔 ${nWait}`:""].filter(Boolean).join(" · ");
+  pane.classList.toggle("fresh",!!(nUnread||nWait));
+  box.hidden=!!soc.chat; if(soc.chat){ renderChat(); return; }
+  const ae=document.activeElement; // odświeżenie z bazy nie przerywa pisania ani kadrowania znaku plemienia
+  if(soft&&(soc.edit||(ae&&box.contains(ae)&&/INPUT|TEXTAREA|SELECT/.test(ae.tagName)&&ae.type!=="checkbox"))){ clearTimeout(renderSoc.t); renderSoc.t=setTimeout(()=>renderSoc(true),4000); return; }
+  const keep={}; ["socNick","frEmail","frCode","tbEmail","tbName"].forEach(id=>{ const e=$(id); if(e) keep[id]=e.value; });
+  const shareOn=store.get("shareOn","0")==="1", d=shareDay();
+  const fRow=f=>{ const o=otherOf(f), l=soc.locs[o], sh=!!(f.share&&f.share[uid]), they=!!(f.share&&f.share[o]), u=unread("f_"+f.id,f.last);
+    return `<div class="frow"><span class="fav" style="background:${fColor(o,l&&l.at)}">${esc(initials(fName(f)))}</span><div class="fmain"><b>${esc(fName(f))}</b>
+      <small>${they?`udostępnia Ci lokalizację${l?` · ${esc(ageText(l.at))}`:" · teraz nie wysyła"}`:"nie udostępnia Ci lokalizacji"}</small>
+      <label class="check"><input type="checkbox" data-fsh="${esc(f.id)}"${sh?" checked":""}> Udostępniaj moją lokalizację</label>
+      <label class="check"><input type="checkbox" data-frv="${esc(o)}"${recvOn(o)?" checked":""}${they?"":" disabled"}> Pokazuj na mapie i orbicie</label></div>
+      <div class="fact"><button type="button" data-fch="${esc(f.id)}" class="${u?"btn-acc":""}">💬${u?" nowe":""}</button>${l?`<button type="button" data-fcard="${esc(o)}" aria-label="Karta znajomego">📍</button>`:""}<button type="button" data-fdel="${esc(f.id)}" aria-label="Usuń ze znajomych">✕</button></div></div>`; };
+  const tribeHtml=()=>{
+    if(soc.edit==="tribe"||(!t&&soc.edit==="new")) return `<div class="pform"><b>${t?"Zmień plemię":"Nowe plemię"}</b>
+      <label for="tbName">Nazwa<input id="tbName" type="text" maxlength="30" placeholder="np. Nocna zmiana Fabryczna" value="${esc(t?t.name:"")}"></label>
+      <label for="tbPhoto">Znak plemienia: zdjęcie (opcjonalnie)<input id="tbPhoto" type="file" accept="image/*"></label>
+      <div id="tbCrop" class="crop" hidden><canvas id="tbCropC" width="240" height="240" aria-label="Kadr znaku"></canvas>
+        <label for="tbZoom">Przybliżenie<input id="tbZoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+        <div class="hint">Przesuń zdjęcie palcem, żeby w kółku był znak plemienia.</div></div>
+      <label class="check"><input type="checkbox" id="tbOpen"${!t||t.open!==false?" checked":""}> Widoczne na liście plemion (inni mogą poprosić o dołączenie)</label>
+      <div class="row"><button type="button" id="tbSave" class="btn-go">Zapisz</button><button type="button" id="tbCancel">Anuluj</button></div><div class="hint" id="tbNote"></div></div>`;
+    if(!t){
+      const tl=soc.tribes?(soc.tribes.length?soc.tribes.map(x=>`<div class="frow"><span class="fav tsign"${x.sign?` style="background-image:url('${x.sign}')"`:""}>${x.sign?"":esc(initials(x.name))}</span><div class="fmain"><b>${esc(x.name)}</b><small>${(x.mem||[]).length} z ${SOC.TRIBE_MAX} członków</small></div><div class="fact"><button type="button" data-treq="${esc(x.id)}"${(x.mem||[]).length>=SOC.TRIBE_MAX?" disabled":""}>Poproś o dołączenie</button></div></div>`).join(""):`<div class="hint">Nie ma jeszcze plemion na liście.</div>`):"";
+      return `<div class="hint">Nie należysz do plemienia. Jedna osoba może być w jednym plemieniu.</div>
+        <div class="row"><button type="button" id="tbNew" class="btn-acc">+ Załóż plemię</button><button type="button" id="tbList">${soc.tribes?"Odśwież listę plemion":"Lista plemion"}</button></div>${tl}`; }
+    const mem=(t.mem||[]).map(m=>{ const nm=(t.names&&t.names[m])||"członek", isA=(t.adm||[]).includes(m), isF=fr.some(f=>otherOf(f)===m);
+      return `<div class="frow"><span class="fav">${esc(initials(nm))}</span><div class="fmain"><b>${esc(nm)}${m===uid?" (Ty)":""}</b><small>${isA?"administrator":"członek"}</small></div>
+        <div class="fact">${m!==uid&&!isF?`<button type="button" data-tfr="${esc(m)}">+ Znajomy</button>`:""}${tAdm&&m!==uid?`<button type="button" data-tadm="${esc(m)}">${isA?"Odbierz rolę":"Administrator"}</button><button type="button" data-tout="${esc(m)}" aria-label="Usuń z plemienia">✕</button>`:""}</div></div>`; }).join("");
+    const req=tAdm&&soc.req.length?`<b class="sh">Prośby o dołączenie</b>`+soc.req.map(r=>`<div class="frow"><span class="fav">${esc(initials(r.name))}</span><div class="fmain"><b>${esc(r.name||"?")}</b><small>${esc(fmtWhen(r.at))}</small></div><div class="fact"><button type="button" data-rq="${esc(r.id)}" data-y="1" class="btn-go">Przyjmij</button><button type="button" data-rq="${esc(r.id)}">Odrzuć</button></div></div>`).join(""):"";
+    const canInv=okF.filter(f=>!(t.mem||[]).includes(otherOf(f)));
+    return `<div class="thd"><span class="fav tsign big"${t.sign?` style="background-image:url('${t.sign}')"`:""}>${t.sign?"":esc(initials(t.name))}</span><div><b>${esc(t.name)}</b><small>${(t.mem||[]).length} z ${SOC.TRIBE_MAX} · jesteś ${tAdm?"administratorem":"członkiem"}${t.open===false?" · ukryte na liście":""}</small></div></div>
+      <div class="row"><button type="button" id="tbChat" class="${unread("t_"+t.id,t.last)?"btn-acc":""}">🏕 Czat plemienia${unread("t_"+t.id,t.last)?" · nowe":""}</button>${tAdm?'<button type="button" id="tbEdit">Zmień nazwę i znak</button>':""}</div>
+      ${req}<b class="sh">Członkowie</b>${mem}
+      ${tAdm?(()=>{ const pend=soc.invOut.filter(i=>i.kind==="tribe"&&i.tribe===t.id); return pend.length?`<b class="sh">Zaproszeni, czekają na odpowiedź</b>`+pend.map(i=>`<div class="frow"><span class="fav">${esc(initials(invWho(i)))}</span><div class="fmain"><b>${esc(invWho(i))}</b><small>zaproszenie z ${esc(fmtWhen(i.at))}</small></div><div class="fact"><button type="button" data-icx="${esc(i.id)}">Cofnij</button></div></div>`).join(""):""; })():""}
+      ${tAdm?`<b class="sh">Zaproś do plemienia</b><div class="row"><input id="tbEmail" type="email" inputmode="email" placeholder="e-mail osoby"><button type="button" id="tbInv" class="btn-acc" style="flex:none">Zaproś</button></div>
+        ${canInv.length?`<div class="chips">${canInv.map(f=>`<button type="button" class="chip" data-tinv="${esc(otherOf(f))}">+ ${esc(fName(f))}</button>`).join("")}</div>`:""}`:""}
+      <button type="button" id="tbLeave" class="linkbtn">${(t.mem||[]).length===1?"Usuń plemię":"Opuść plemię"}</button>`;
+  };
+  const invHtml=soc.inv.length||inPend.length?`<b class="sh">Zaproszenia do Ciebie</b>`
+    +inPend.map(f=>`<div class="frow"><span class="fav">${esc(initials(fName(f)))}</span><div class="fmain"><b>${esc(fName(f))}</b><small>zaprasza do znajomych</small></div><div class="fact"><button type="button" data-facc="${esc(f.id)}" class="btn-go">Przyjmij</button><button type="button" data-fdel="${esc(f.id)}">Odrzuć</button></div></div>`).join("")
+    +soc.inv.map(i=>`<div class="frow"><span class="fav">${esc(initials(i.fromName))}</span><div class="fmain"><b>${esc(i.fromName||"?")}</b><small>${i.kind==="tribe"?`zaprasza do plemienia „${esc(i.tribeName||"")}”`:"zaprasza do znajomych"}</small></div><div class="fact"><button type="button" data-iacc="${esc(i.id)}" class="btn-go">Przyjmij</button><button type="button" data-idel="${esc(i.id)}">Odrzuć</button></div></div>`).join(""):"";
+  box.innerHTML=`${soc.note?`<div class="am${soc.noteOk?" ok":""}" role="status">${esc(soc.note)}</div>`:""}${soc.err?`<div class="am" role="status">${esc(soc.err)}</div>`:""}
+    <div class="shbox${shareOn?" on":""}"><label class="check big"><input type="checkbox" id="socShare"${shareOn?" checked":""}> 📡 Udostępniam lokalizację</label>
+      <small>${shareOn?(shareTo().length?`do ${shareTo().length} ${shareTo().length===1?"osoby":"osób"} · wysyłek dziś: ${d.n}${d.n>=SOC.DAY_BUDGET?" (od teraz co 60 s)":""}`:"zaznacz niżej, komu udostępniać"):"wyłączone: nikt nie widzi Twojej pozycji"}</small>
+      <small>Tylko przy otwartej aplikacji (ekran nie gaśnie sam). Co 15 s w jeździe, co 10 min na postoju. Wyłączasz tylko Ty; po 8 h aplikacja zapyta, czy dalej udostępniać.</small></div>
+    ${invHtml}
+    <b class="sh">Znajomi</b>${okF.length?okF.map(fRow).join(""):`<div class="hint">Nie masz jeszcze znajomych. Zaproś kogoś niżej.</div>`}
+    ${(()=>{ const fi=soc.invOut.filter(i=>i.kind==="friend"); return outPend.length||fi.length?`<b class="sh">Wysłane zaproszenia</b>`
+      +outPend.map(f=>`<div class="frow"><span class="fav">${esc(initials(fName(f)))}</span><div class="fmain"><b>${esc(fName(f))}</b><small>czeka na akceptację</small></div><div class="fact"><button type="button" data-fdel="${esc(f.id)}">Cofnij</button></div></div>`).join("")
+      +fi.map(i=>`<div class="frow"><span class="fav">@</span><div class="fmain"><b>${esc(i.toEmail)}</b><small>zaproszenie e-mailem z ${esc(fmtWhen(i.at))}</small></div><div class="fact"><button type="button" data-icx="${esc(i.id)}">Cofnij</button></div></div>`).join(""):""; })()}
+    <details class="asec"><summary>+ Dodaj znajomego</summary>
+      <label for="frEmail">Po e-mailu<div class="row"><input id="frEmail" type="email" inputmode="email" placeholder="adres, którym loguje się znajomy"><button type="button" id="frInv" class="btn-acc" style="flex:none">Zaproś</button></div></label>
+      <label for="frCode">Kod od znajomego<div class="row"><input id="frCode" type="text" maxlength="8" autocapitalize="characters" placeholder="np. K7M2QX"><button type="button" id="frUse" class="btn-acc" style="flex:none">Dodaj</button></div></label>
+      <div class="row"><button type="button" id="frMy">Mój kod i link</button></div><div class="hint" id="frMyBox"></div>
+      <div class="hint">Z listy członków plemienia: przycisk „+ Znajomy”.</div></details>
+    <b class="sh">Plemię</b>${tribeHtml()}
+    <details class="asec"><summary>Twoja nazwa: ${esc(myName())}</summary><label for="socNick">Nazwa widoczna dla znajomych i w plemieniu<div class="row"><input id="socNick" type="text" maxlength="24" value="${esc(myName())}"><button type="button" id="socNickSave" style="flex:none">Zapisz</button></div></label></details>
+    <div class="hint">Funkcje w testach (konta testerów). Dane: nazwa, lista znajomych, plemię, wiadomości (30 dni) i pozycja tylko podczas udostępniania. Czat: zgłoszenie trafia do administratora.</div>`;
+  Object.entries(keep).forEach(([id,v])=>{ const e=$(id); if(e) e.value=v; });
+  const on=(id,f)=>{ const e=$(id); if(e) e.onclick=f; }, all=(sel,f)=>box.querySelectorAll(sel).forEach(e=>e.onclick=()=>f(e));
+  const byId=id=>fr.find(f=>f.id===id);
+  $("socShare").onchange=e=>shareSet(e.target.checked);
+  box.querySelectorAll("[data-fsh]").forEach(c=>c.onchange=()=>friendShare(byId(c.dataset.fsh),c.checked));
+  box.querySelectorAll("[data-frv]").forEach(c=>c.onchange=()=>friendRecv(c.dataset.frv,c.checked));
+  all("[data-fch]",b=>{ const f=byId(b.dataset.fch); chatOpen("f",f.id,fName(f)); });
+  all("[data-fcard]",b=>openFriendCard(b.dataset.fcard));
+  all("[data-fdel]",b=>{ const f=byId(b.dataset.fdel); if(f&&confirmLight(b,"Na pewno?")) friendRemove(f); });
+  all("[data-facc]",b=>friendAccept(byId(b.dataset.facc)));
+  all("[data-iacc]",b=>inviteAccept(soc.inv.find(i=>i.id===b.dataset.iacc)));
+  all("[data-idel]",b=>inviteDrop(soc.inv.find(i=>i.id===b.dataset.idel)));
+  all("[data-icx]",b=>inviteCancel(soc.invOut.find(i=>i.id===b.dataset.icx)));
+  on("frInv",()=>inviteEmail("f")); on("frUse",()=>useCode($("frCode").value)); on("socNickSave",saveNick);
+  on("frMy",async()=>{ const bx=$("frMyBox"); bx.textContent="Tworzę kod…";
+    try{ const c=await myCode(); const link=codeLink(c.code);
+      bx.innerHTML=`Twój kod: <b class="code">${esc(c.code)}</b> (ważny do ${esc(fmtWhen(c.exp))})<br><span class="lnk">${esc(link)}</span><div class="row"><button type="button" id="frShare" class="btn-acc">Wyślij link</button><button type="button" id="frNew">Nowy kod</button></div>`;
+      $("frShare").onclick=async()=>{ const txt=`Dodaj mnie do znajomych w Taxi Radar: ${link}`; try{ if(navigator.share) await navigator.share({title:"Taxi Radar",text:txt,url:link}); else { await navigator.clipboard.writeText(txt); $("frShare").textContent="Skopiowano"; } }catch(e){} };
+      $("frNew").onclick=async()=>{ await myCode(true); $("frMy").click(); };
+    }catch(e){ bx.textContent="Nie udało się: "+fsErr(e); } });
+  on("tbNew",()=>{ soc.edit="new"; renderSoc(); }); on("tbList",loadTribes); on("tbEdit",()=>{ soc.edit="tribe"; renderSoc(); });
+  on("tbCancel",()=>{ soc.edit=null; endCrop(); renderSoc(); }); on("tbSave",tribeSave); on("tbInv",()=>inviteEmail("t"));
+  on("tbChat",()=>chatOpen("t",t.id,t.name)); on("tbLeave",b=>{ if(confirmLight($("tbLeave"),"Na pewno?")) tribeMember(uid,"out"); });
+  const tp=$("tbPhoto"); if(tp) tp.onchange=()=>{ const f=tp.files&&tp.files[0]; if(f) startCrop(URL.createObjectURL(f),true,"tb"); };
+  all("[data-treq]",b=>tribeRequest((soc.tribes||[]).find(x=>x.id===b.dataset.treq)));
+  all("[data-tfr]",b=>friendAdd(b.dataset.tfr,t&&t.names&&t.names[b.dataset.tfr],"plemię"));
+  all("[data-tadm]",b=>tribeMember(b.dataset.tadm,"adm"));
+  all("[data-tout]",b=>{ if(confirmLight(b,"Usunąć?")) tribeMember(b.dataset.tout,"out"); });
+  all("[data-rq]",b=>tribeReqAnswer(soc.req.find(r=>r.id===b.dataset.rq),!!b.dataset.y));
+  all("[data-tinv]",b=>tribeInviteFriend(b.dataset.tinv));
+}
+/* potwierdzenie bez okna dialogowego: pierwsze stuknięcie zmienia napis, drugie wykonuje */
+function confirmLight(b,txt){ if(b.dataset.sure==="1") return true; b.dataset.sure="1"; b.dataset.old=b.textContent; b.textContent=txt;
+  setTimeout(()=>{ if(b.isConnected){ b.dataset.sure=""; b.textContent=b.dataset.old; } },4000); return false; }
+
+/* ---- start, zatrzymanie i odświeżanie ---- */
+function socInit(){
+  meStart(); renderSoc(); if(!isTester()){ socStop(); return; }
+  friendsListen(); locsListen(); loadInvites(true); loadTribe(true);
+  const code=sessionStorage.getItem("friendCode"); if(code){ sessionStorage.removeItem("friendCode"); $("socPane").open=true; useCode(code); }
+}
+function socStop(){ locsStop(); if(soc.unsub.friends){ try{ soc.unsub.friends(); }catch(e){} soc.unsub.friends=null; } chatClose(true); soc.friends=[]; soc.locs={}; soc.inv=[]; soc.tribe=null; soc.tribes=null; soc.req=[];
+  drawFriends(); paintShareBar(); renderChat(); }
+document.addEventListener("visibilitychange",()=>{
+  if(document.visibilityState==="visible"){ meStart(); if(isTester()){ friendsListen(); locsListen(); if(soc.chat) chatOpen(soc.chat.kind,soc.chat.id,soc.chat.title); } }
+  else{ meStop(); locsStop(); if(soc.unsub.friends){ try{ soc.unsub.friends(); }catch(e){} soc.unsub.friends=null; } if(soc.unsub.chat){ try{ soc.unsub.chat(); }catch(e){} soc.unsub.chat=null; } }
+});
+let socPushAt=Date.now();
+setInterval(()=>{ if(document.visibilityState!=="visible") return;
+  shareTick(); paintShareBar();
+  if(isTester()){ if($("socPane")&&$("socPane").open){ loadInvites(); loadTribe(); }
+    if(Date.now()-socPushAt>15*60000){ socPushAt=Date.now(); acctPushUsage().catch(()=>{}); } } // liczniki bazy dla administratora
+  if(acct.user&&Date.now()-(acct.sumPullAt||0)>10*60000){ acct.sumPullAt=Date.now(); acctLoadSum().catch(()=>{}); } // zużycie innych urządzeń konta dla liczników na przyciskach
+  if(friendsLayer) friendsLayer.draw(); },60000);
+(()=>{ try{ const c=new URLSearchParams(location.search).get("znajomy"); if(c){ sessionStorage.setItem("friendCode",c); history.replaceState(null,"",location.pathname); } }catch(e){} })();
+
+/* ---- administrator: zgłoszenia z czatu i sprzątanie (wiadomości starsze niż 30 dni, wygasłe kody) ---- */
+async function abuseList(){
+  const box=$("acAbuseBox"); if(!box) return; box.textContent="Wczytuję…";
+  try{ const qs=await fsList(fb.F.collection(fb.db,"abuse"),"zgłoszenia z czatu: odczyt"); const out=[]; qs.forEach(d=>out.push({id:d.id,...d.data()}));
+    out.sort((a,b)=>(b.at||0)-(a.at||0));
+    box.innerHTML=out.length?out.map(a=>`<div class="frow"><div class="fmain"><b>${esc(a.authorName||"?")}</b><small>${a.kind==="t"?"czat plemienia":"czat znajomych"} · ${esc(fmtWhen(a.at))}${a.img?" · ze zdjęciem":""}</small><p class="pdesc">${esc(a.text||"(bez tekstu)")}</p></div>
+      <div class="fact"><button type="button" data-abm="${esc(a.id)}">Usuń wiadomość</button><button type="button" data-abx="${esc(a.id)}">Zamknij</button></div></div>`).join("")
+      :"Brak zgłoszeń z czatu: nikt nie zgłosił żadnej wiadomości.";
+    box.querySelectorAll("[data-abm]").forEach(b=>b.onclick=async()=>{ const a=out.find(x=>x.id===b.dataset.abm);
+      try{ await fsDel(fsRef(a.kind==="t"?"tchats":"fchats",a.chat,"msgs",a.msg),"zgłoszenia z czatu: usunięcie wiadomości"); await fsDel(fsRef("abuse",a.id),"zgłoszenia z czatu"); abuseList(); }catch(e){ b.textContent="Nie udało się: "+fsErr(e); } });
+    box.querySelectorAll("[data-abx]").forEach(b=>b.onclick=async()=>{ try{ await fsDel(fsRef("abuse",b.dataset.abx),"zgłoszenia z czatu"); abuseList(); }catch(e){ b.textContent="Nie udało się: "+fsErr(e); } });
+  }catch(e){ box.textContent="Nie udało się: "+fsErr(e); }
+}
+async function cleanupSocial(){
+  let n=0; const now=Date.now();
+  // bez filtra: zapytanie grupy z filtrem wymagałoby osobnego indeksu w Firestore; wiadomości testerów jest mało, więc filtrujemy w telefonie
+  const qs=await fsList(fb.F.collectionGroup(fb.db,"msgs"),"sprzątanie czatu: odczyt");
+  const refs=[]; qs.forEach(d=>{ const v=d.data(); if((v.exp||0)<now) refs.push(d.ref); }); for(const r of refs){ await fb.F.deleteDoc(r); fbCount("fbD",1,"sprzątanie czatu"); n++; }
+  const cs=await fsList(fb.F.query(fb.F.collection(fb.db,"codes"),fb.F.where("exp","<",now)),"sprzątanie kodów: odczyt");
+  const ids=[]; cs.forEach(d=>ids.push(d.id)); for(const id of ids){ await fsDel(fsRef("codes",id),"sprzątanie kodów"); n++; }
+  return n;
+}
+
+function renderAll112(){ renderHist(); renderPlaces(); renderReports(); renderLive(); renderAnn(); renderBill(); renderGate(); renderSoc(); paintShareBar(); }
 
 /* ---------- zdarzenia ---------- */
 $("key").value=store.get("key","");
@@ -3507,6 +4106,9 @@ bindDestForm($("destInput"),$("destAdd"),$("destNav"));
 $("pickSave").addEventListener("click",pickSave);
 $("pickCancel").addEventListener("click",pickCancel);
 $("useGps").addEventListener("click",()=>{ manualOrigin=null; endPick(); closeOrigin(); check("Sprawdź teraz"); });
+/* „🔄 Odśwież z mojej lokalizacji” (od 1.13.0, prośba właściciela 01.12.2026 17:41): nowy pomiar z bieżącej pozycji GPS według obecnych ustawień
+   (tryb, dystans, własne adresy, zaznaczone Moje miejsca). Wybrany wcześniej adres pomiaru zostaje zastąpiony GPS; poprzedni pomiar jest w „Ostatnich trasach”. */
+$("goGps").addEventListener("click",()=>{ if(busy) return; manualOrigin=null; endPick(); closeOrigin(); keepAwake(); check("Odśwież z mojej lokalizacji"); });
 $("addrSearch").addEventListener("click",searchAddress);
 $("addrInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); searchAddress(); } });
 $("pickOnMap").addEventListener("click",pickOnMap);
@@ -3528,10 +4130,18 @@ $("lyrRoutes").onchange=e=>{ store.set("lyrRoutes",e.target.checked?"1":"0"); if
 initModeUI();
 $("lyrPlaces").checked=store.get("lyrPlaces","1")==="1"; $("lyrReports").checked=store.get("lyrReports","1")==="1"; $("lyrLive").checked=store.get("lyrLive","0")==="1";
 $("lyrPlaces").onchange=e=>{ store.set("lyrPlaces",e.target.checked?"1":"0"); drawPlacesLayer(); settingsTouched(); };
+$("lyrMe").checked=store.get("lyrMe","1")==="1"; $("lyrFriends").checked=friendsLyr();
+$("lyrMe").onchange=e=>{ store.set("lyrMe",e.target.checked?"1":"0"); if(e.target.checked) meStart(); else if(!shareActive()) meStop(); drawMe(); settingsTouched(); };
+$("lyrFriends").onchange=e=>{ store.set("lyrFriends",e.target.checked?"1":"0"); if(e.target.checked) locsListen(); drawFriends(); renderOrbit(); settingsTouched(); };
+$("toMe").onclick=toMe;
+$("socPane").addEventListener("toggle",()=>{ if(!$("socPane").open) return; if(!isTester()){ acctRefreshProfile().then(()=>{ if(isTester()) socInit(); else renderSoc(); }); return; } locsListen(); loadInvites(); loadTribe(); renderSoc(); });
+acctReady.then(()=>{ if(acct.state==="nocfg") meStart(); });
 $("saveMeas").onclick=()=>{ if(histAdd(last)){ $("msg").textContent="Zapisano w „🕘 Ostatnie trasy”: tam możesz nazwać pomiar, odtworzyć go z porównaniem albo usunąć."; } };
 $("lyrReports").onchange=e=>{ store.set("lyrReports",e.target.checked?"1":"0"); if(e.target.checked) loadReports(); drawReportsLayer(); settingsTouched(); };
 $("lyrLive").onchange=e=>{ store.set("lyrLive",e.target.checked?"1":"0"); $("liveLegend").hidden=!e.target.checked; if(e.target.checked) loadLive(); drawLiveLayer(); settingsTouched(); };
-$("lyrRail").onchange=e=>{ store.set("lyrRail",e.target.checked?"1":"0"); applyRail(); settingsTouched(); };
+/* „Tory i rogatki” (od 1.13.0, decyzja właściciela 01.12.2026 18:35): jeden przełącznik dla torów z przejazdami i zamkniętych rogatek, domyślnie włączony. */
+if(store.get("railMerged","")!=="1"){ store.set("lyrRail","1"); store.set("lyrTrain","1"); store.set("railMerged","1"); }
+$("lyrRail").onchange=e=>{ const v=e.target.checked?"1":"0"; store.set("lyrRail",v); store.set("lyrTrain",v); applyRail(); settingsTouched(); };
 applyRail();
 $("lyrOs").checked=store.get("lyrOs","1")==="1";
 try{ localStorage.removeItem("lyrTransit"); }catch(e){} // warstwa komunikacji miejskiej usunięta w 1.9.0

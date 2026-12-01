@@ -1,8 +1,8 @@
 # Taxi Radar: dokumentacja
 
-**Aktualna wersja: 1.12.0** · stan na 2026-12-01
+**Aktualna wersja: 1.13.5** · stan na 2026-12-01 (1.13.0 wgrana na Netlify ok. 17:51; 1.13.5 do wgrania)
 
-> Aplikacja: **https://peppy-fox-ecfa2a.netlify.app** (Netlify, ręczne wgrywanie folderu `strona`). Repozytorium `dolnyslask-tech/TAXI-MAPA-WROCLAW` (pull request #6 z wersją 1.12.0 czeka na scalenie); GitHub Pages bez tras, bo klucz Map jest ograniczony do Netlify. Firebase: projekt `roza-konta` (konto dolnyslask.tech, plan Spark). Kopia w repozytorium: bez adresów e-mail i danych prywatnych kont.
+> Aplikacja: **https://peppy-fox-ecfa2a.netlify.app** (Netlify, ręczne wgrywanie folderu `strona`). Repozytorium `dolnyslask-tech/TAXI-MAPA-WROCLAW` (pull request #6 z wersją 1.12.0 czeka na scalenie; 1.13.0 na gałęzi `wersja/1.13.0`); GitHub Pages bez tras, bo klucz Map jest ograniczony do Netlify. Firebase: projekt `roza-konta` (konto dolnyslask.tech, plan Spark). Kopia w repozytorium: bez adresów e-mail i danych prywatnych kont.
 
 > Ten plik zawsze opisuje **aktualną** wersję narzędzia. Historia zmian jest w `CHANGELOG.md`.
 > Dokumentacja jest prowadzona wyłącznie w plikach .md (od 2026-11-29). Większe pomysły i propozycje z researchem są w `POMYSLY.md`.
@@ -341,8 +341,32 @@ Liczą się wyłącznie dane wgrane przez administratora: komplet „osiedle →
 
 ### Ogłoszenia i zużycie użytkownika (od 1.12.0)
 
-- **Ogłoszenia** (`announcements`): administrator publikuje kafelek z tytułem, treścią i zdjęciem (ok. 140 KB); pobierane po zalogowaniu i przy otwarciu panelu (najwyżej co 10 min); nowe oznacza kropka.
+- **Ogłoszenia** (`announcements`): administrator publikuje kafelek z tytułem, treścią i zdjęciem (ok. 140 KB); pobierane po zalogowaniu i przy otwarciu panelu (najwyżej co 10 min); nowe oznacza kropka. Od 1.13.4 zdjęcie w ramce, do 150 px wysokości, i wybór wielkości tekstu (mała, zwykła, duża; pole `fs`).
 - **Zużycie użytkownika:** zużycie konta w miesiącu, wartość wg cennika, limity i ile zostało, zestawienia zapisane przez administratora (`bills`). Monitorowanie zużycia, nie rachunek: aplikacja nie pobiera opłat (płatne usługi stowarzyszenia wymagałyby uchwały, statut §7 i §28).
+
+#### Jak liczy się zużycie i dlaczego to bezpieczne (od 1.13.4, prośba właściciela 01.12.2026)
+
+- **Skąd liczby:** każdy telefon liczy własne zapytania (trasy, korki na odcinkach, adresy, mapa, wyszukiwanie miejsc, odczyty i zapisy bazy) z przyczyną i zapisuje sumy miesiąca w `users/{uid}/devices/{urządzenie}` (1 zapis najwyżej co 20 s po zmianie). Zużycie konta = suma urządzeń tego konta; inne urządzenia odczytywane po zalogowaniu, przy otwarciu kosztów i co 10 min przy otwartej aplikacji.
+- **Jeden licznik na przyciskach (od 1.13.2):** „Sprawdź najszybszą trasę”, „Sprawdź korki” i „▶ Odtwórz” pokazują „zostało X z Y” z tego samego źródła: zużycie konta i osobisty limit miesięczny (domyślnie 2000 tras, 150 korków, 3000 adresów). Administrator nie ma limitu: widzi wspólną darmową pulę Google.
+- **Kto co może:** użytkownik zapisuje tylko liczniki swoich urządzeń i czyta tylko swoje konto. Limity, stan konta, klucz od administratora i zestawienia miesięczne (`bills`) zmienia wyłącznie administrator (zasady Firestore, pola tylko dla administratora). Użytkownik nie może podnieść sobie limitu ani zmienić rozliczenia.
+- **Bez pieniędzy w aplikacji:** liczby to szacunek według cennika Google, nie faktura. Prawdziwe koszty nalicza tylko Google Cloud na koncie z kluczami Map (alert budżetu i limity dzienne: 400 tras, 500 adresów, 300 wyszukań miejsc). Baza Firebase jest na planie Spark bez karty: po przekroczeniu dziennego limitu staje do ok. 9:00, rachunek nie powstaje.
+- **Hamulce:** osobisty limit miesięczny zatrzymuje pomiar przed wysłaniem zapytań; 300 tras dziennie na urządzenie chroni przed pomyłką (np. odświeżanie co chwilę); limity dzienne w Google Cloud są ostatnią granicą dla całego projektu.
+- **Lokalizacja (od 1.13.4 w „Koszty i zużycie”):** „udostępnianie lokalizacji dziś: X z 1600 wysyłek”; 0 zł, liczy się do dziennego limitu zapisów bazy.
+- **Ograniczenie:** licznik innych urządzeń może być spóźniony do 10 min, więc przy kilku telefonach naraz konto może przekroczyć limit o kilka zapytań. Telefon z wyczyszczonymi danymi przeglądarki zaczyna własny licznik od zera, ale suma konta zostaje w bazie.
+
+### Moja lokalizacja, znajomi, plemiona i czat (od 1.13.0)
+
+Decyzje właściciela 01.12.2026 (N1–N4). Bez serwera i bez AI, w tej samej bazie Firestore (plan Spark: 0 zł, po przekroczeniu dziennego limitu baza staje do ok. 9:00).
+
+- **„🔄 Odśwież z mojej lokalizacji” (wszyscy zalogowani):** przycisk pod „Sprawdź najszybszą trasę”: pomiar z bieżącego GPS według obecnych ustawień; jeśli wybrany był adres albo punkt na mapie, miejscem pomiaru staje się GPS. Zapytania jak przy „Sprawdź” (przyczyna w kosztach: „Odśwież z mojej lokalizacji”).
+- **Moja lokalizacja (wszyscy zalogowani):** niebieska pulsująca kropka z GPS telefonu, tylko przy otwartej aplikacji; nie trafia do bazy ani do Google. Warstwa „Moja lokalizacja” (domyślnie włączona), przycisk „◎ Do mnie” nad warstwami.
+- **Kto ma dostęp:** panel „👥 Ekipa” widzi każdy zalogowany (od 1.13.3; bez flagi tylko wyjaśnienie i „Sprawdź ponownie”), a znajomi, warstwa „Znajomi”, plemię, czat i udostępnianie działają tylko dla kont z polem `tester` (ustawia administrator w tabeli użytkowników) i dla administratora. Decyzja: do czasu regulaminu i polityki prywatności tylko testerzy.
+- **Znajomi:** dokument `friends/{uidA_uidB}` (osoby, status, kto zaprosił, nazwy, kto komu udostępnia, ostatnia wiadomość). Dodanie: e-mail (`invites/f_{uid}_{e-mail}`; aplikacja nie wysyła e-maili, adresat widzi zaproszenie po zalogowaniu), kod lub link (`codes/{KOD}`, 7 dni; kto użyje kodu, od razu jest znajomym właściciela), „+ Znajomy” przy członku plemienia (czeka na akceptację).
+- **Udostępnianie lokalizacji:** główny przełącznik i wybór osób (przy każdym znajomym). Dokument `locs/{uid}`: pozycja, dokładność, czas i lista osób, które mogą go czytać. Wysyłka co 15 s w jeździe (przesunięcie > 30 m), na postoju co 10 min, po 1600 wysyłkach w dobie Google co 60 s. Odbiór: jedno nasłuchiwanie na żywo, tylko przy otwartej aplikacji. Wyłączenie tylko ręczne (decyzja właściciela); po 8 h pasek pyta „Nadal udostępniać?”. Wyłączenie i wylogowanie usuwają dokument z pozycją.
+- **Tło:** strona (PWA) nie ma GPS przy zablokowanym ekranie ani w tle. Aplikacja trzyma ekran włączony, gdy jest otwarta; po zamknięciu znajomi widzą ostatnią pozycję z wiekiem (kółko ciemnieje do 30 min). Praca w tle wymagałaby aplikacji ze sklepu (`POMYSLY.md`, punkt 9).
+- **Plemiona:** `tribes/{id}` (nazwa, znak 160 px z kadru, administratorzy, członkowie do 50, nazwy, widoczność na liście, ostatnia wiadomość), prośby `tribes/{id}/req/{uid}`, zaproszenia `invites/t_{plemię}_{e-mail albo uid}`. Jedna osoba = jedno plemię. Administrator plemienia: nazwa i znak, przyjmowanie próśb, zaproszenia, role, usuwanie członków; ostatni członek usuwa plemię.
+- **Czat:** `fchats/{uidA_uidB}/msgs` i `tchats/{plemię}/msgs` (tekst do 500 znaków, zdjęcie do ok. 120 KB, `exp` = +30 dni). Na żywo 50 ostatnich; licznik nowych na panelu z pola `last` znajomości albo plemienia (bez czytania wiadomości). Usuwa autor, w czacie plemienia administrator plemienia, zawsze administrator aplikacji. „Zgłoś” zapisuje kopię w `abuse` dla administratora. Wiadomości po 30 dniach usuwa przycisk „Usuń wygasłe wpisy” (plan Spark nie ma automatów po stronie serwera).
+- **Koszt w bazie (szacunek):** wiadomość = 2 zapisy (wiadomość i znacznik) + 1 odczyt u każdego, kto ma czat otwarty; zasady sprawdzają uprawnienia dodatkowymi odczytami (`get`) przy wiadomościach, zaproszeniach i plemieniu, ale nie przy wysyłce lokalizacji. Administrator widzi sumę dzisiejszych odczytów i zapisów z liczników urządzeń (ostrzeżenie od 80%); dokładne liczby: konsola Firebase → Usage.
 
 ### Orbita, trasy na mapie i tory (od 1.12.0)
 
@@ -363,7 +387,8 @@ Liczą się wyłącznie dane wgrane przez administratora: komplet „osiedle →
 8c. **Sekcja „Przejazdy” pod mapą (od 1.11.0, zastępuje wcześniejszy panel):** rozwijana (domyślnie zwinięta, stan zostaje przy odświeżaniu co 5 s), widoczna, gdy pobierane są pociągi (warstwa „Tory i przejazdy”, „Pociągi na żywo” albo „Zamknięte rogatki”). Nagłówek: „teraz zamknięty Awicenny (+1 w 30 min)”, „16:44 zamknięcie Awicenny (+2 w 30 min)” albo „bez zamknięć w ciągu 30 min”. Po rozwinięciu wiersze w kolejności godzin (do 10): **godziny rogatek** (czerwone = teraz zamknięty, żółte = za ≤5 min), nazwa przejazdu, plakietka „trasa 1, 3” dla tras kafelków przez przejazd, „teraz zamknięty, do ok. …” albo „za X min” i pociąg (przewoźnik, linia, opóźnienie). Pod spodem jedno zdanie wyjaśnienia (godziny = szacowane zamknięcie od ok. 2,5 min przed pociągiem do 1 min po; tylko zarejestrowane pociągi osobowe), czas danych i źródła.
 8d. **Przejazdy na trasach (od 1.11.0):** na każdym przejeździe leżącym na narysowanej trasie kafelka (do 30 m) jest znak w kolorze stanu przy dojeździe tą trasą: czerwony = zamknięty, żółty = może być zamknięty, zielony = otwarty (brak pociągów osobowych), szary = brak prognozy; przy czerwonym i żółtym godziny rogatek. Przy kilku trasach przez ten sam przejazd liczy się najgorszy stan. Stuknięcie otwiera dymek (niżej). Działa niezależnie od warstwy „Zamknięte rogatki”, bez kosztów.
 8b. **Dymek przejazdu (od 1.11.0):** stuknięcie znaku przejazdu na mapie otwiera dymek: nazwa, stan teraz („Teraz prawdopodobnie zamknięty, do ok. 16:48 (KD D6)”) i szacowane zamknięcia w najbliższych 30 min z godzinami, za ile minut i pociągami (do 4), czas danych i dopisek, że to szacunek tylko dla zarejestrowanych pociągów osobowych; bez pociągów: „zamknięcia nie przewiduję”. ✕ albo stuknięcie mapy zamyka dymek. Bez zapytań i bez kosztów.
-8a. **Na mapie:** warstwa **„Tory i przejazdy”** (osobny przełącznik, domyślnie włączona, bez internetu poza samym plikiem): tory kolejowe (cienkie szaroniebieskie linie z poprzecznymi kreskami) i znaki przejazdów (mały biały znak z czerwonym ✕, od przybliżenia 12; nazwa ulicy od przybliżenia 15). Warstwa „Zamknięte rogatki” dodaje przejazdy prawdopodobnie zamknięte (czerwony ✕) albo możliwie zamknięte (żółty ✕) z godzinami, i pociągi w ruchu. Pod mapą panel: tylko przejazdy, przez które w ciągu 30 min przejedzie pociąg (najbliższe 6), zbliżające się pociągi, liczba przejazdów, czas danych, transfer, źródła i zastrzeżenie.
+8a. **Na mapie:** warstwa **„Tory i rogatki”** (od 1.13.1 jeden przełącznik razem z zamkniętymi rogatkami; wcześniej „Tory i przejazdy”, osobny przełącznik, domyślnie włączona, bez internetu poza samym plikiem): tory kolejowe (cienkie szaroniebieskie linie z poprzecznymi kreskami) i znaki przejazdów (mały biały znak z czerwonym ✕, od przybliżenia 12; nazwa ulicy od przybliżenia 15). Warstwa „Zamknięte rogatki” dodaje przejazdy prawdopodobnie zamknięte (czerwony ✕) albo możliwie zamknięte (żółty ✕) z godzinami, i pociągi w ruchu. Pod mapą panel: tylko przejazdy, przez które w ciągu 30 min przejedzie pociąg (najbliższe 6), zbliżające się pociągi, liczba przejazdów, czas danych, transfer, źródła i zastrzeżenie.
+9a. **Czekanie doliczane do czasu trasy (od 1.13.5, decyzja właściciela 01.12.2026 19:46):** czas na kafelku i w karcie trasy = czas Google z korkami + suma czekania na rogatkach. Przejazdy liczone po kolei (czekanie przesuwa dojazd do następnych). Zamknięty przy dojeździe: do końca okna. Może być zamknięty: doliczony, gdy zamknięcie zaczyna się najpóźniej 2 min po dojeździe (`XING_MAYBE_MS`). Zgłoszenie kierowcy „Rogatki zamknięte” (15 min): co najmniej 3 min. Kolory, prędkość, ★ i ramki liczą się z czasu z rogatkami. Zgłoszenia „wypadek/korek” i „blokada” na trasie: plakietka „⚠ zgłoszenie”, bez minut. 0 zł.
 9. **Kafelki:** jeśli trasa kafelka przechodzi w odległości do 30 m od przejazdu (`XING_ROUTE_NEAR`), aplikacja liczy czas dojazdu do przejazdu przy wyjeździe teraz (część trasy × czas trasy) i sprawdza, czy przejazd będzie wtedy zamknięty. Plakietka u góry kafelka pokazuje wynik i możliwe czekanie; przy kilku przejazdach na trasie najważniejszy (zamknięty przed możliwym, potem najbliższy). Kafelki bez przejazdu na trasie nie mają plakietki. Czas trasy i kolejność kafelków się nie zmieniają (zasada bez mnożników).
 10. **Pociąg zbliżający się do przejazdu:** gdy pociąg jedzie już odcinkiem prowadzącym przez przejazd (jest na mapie przed przejazdem), aplikacja liczy z jego pozycji na mapie odległość po torze do przejazdu i szacowaną godzinę przejazdu. Do 1.10.0 panel pokazywał np. „Zbliża się: KD D6 → Jelenia Góra: 1,8 km do przejazdu Awicenny, przejazd ok. 16:47 (za 2 min), rogatki ok. 16:44–16:48” (do 4 pociągów). Ten pociąg jest na mapie wyróżniony na żółto, a przy znaku przejazdu widać godziny zamknięcia. Ręcznych pomiarów nie robimy (usunięte 30.11.2026).
 11. **Koszt:** 0 zł. Transitous jest bezpłatny do użytku niekomercyjnego i „lekkiego”, wymaga widocznego linku do źródeł (jest w panelu). Plik przejazdów jest częścią aplikacji (OpenStreetMap wymaga podania źródła: jest w panelu). Kosztem jest transfer danych komórkowych: do ok. 15 MB na godzinę przy włączonych „Zamkniętych rogatkach”. Zestawienie kosztów liczy pobrania i megabajty.
@@ -421,7 +446,7 @@ Zmiany zapisuje przycisk **Zapisz**, a pod nim pojawia się komunikat „Zapisan
 | `zoneColor` | kolor stref popytu: `violet`, `teal`, `blue`, `amber` (od 1.9.0) | `violet` |
 | `customDest` | własne adresy docelowe (do 15): nazwa i punkt | brak |
 | `lastResult` | ostatni pomiar z trasami i szczegółami, przywracany po otwarciu (do 12 h; od 1.9.0) | — |
-| `lyrRail` | warstwa „Tory i przejazdy” (1/0, od 1.9.0) | `1` |
+| `lyrRail` | warstwa „Tory i rogatki” (1/0, od 1.9.0; od 1.13.1 steruje też `lyrTrain`) | `1` |
 | `keyFrom` | skąd jest klucz: `acct` (z konta), `own` (wpisany ręcznie) (od 1.11.0) | — |
 | `settingsAt` | czas ostatniej zmiany ustawień (do porównania z kontem, od 1.11.0) | — |
 | `devId` | losowy identyfikator tego urządzenia w koncie (od 1.11.0) | — |
@@ -435,6 +460,9 @@ Zmiany zapisuje przycisk **Zapisz**, a pod nim pojawia się komunikat „Zapisan
 | `searchMode`, `plKw`, `plRating`, `plRadius`, `plOpen` | tryb „Co sprawdzać” i filtry wyszukiwania miejsc (od 1.12.0) | `dirs` |
 | `routesOff` | trasy ukryte okiem na kafelku (od 1.12.0) | brak |
 | `placesOrbit` | Moje miejsca na orbicie (1/0, od 1.12.0) | `1` |
+| `lyrMe`, `lyrFriends` | warstwy „Moja lokalizacja” i „Znajomi” (1/0, od 1.13.0) | `1` |
+| `shareOn`, `shareStart`, `shareAsked`, `shareDay` | udostępnianie lokalizacji: włączone, od kiedy (pytanie po 8 h), liczba wysyłek w dobie Google (od 1.13.0) | `0` |
+| `friendRecv`, `chatSeen`, `myCode` | znajomi ukryci na mapie, ostatnie odczytanie czatów, mój kod znajomego (od 1.13.0) | — |
 | `routeHist`, `myPlaces` | kopie Ostatnich tras i Moich miejsc z konta (od 1.12.0) | — |
 | `repAt`, `annSeen` | czas ostatniego zgłoszenia (odstęp 1 min) i ostatniego otwarcia ogłoszeń (od 1.12.0) | — |
 
@@ -702,7 +730,7 @@ Przy zleceniu zmiany Claude'owi napisz: „Aktualizacja Taxi Radar: [opis]. Zakt
 
 ## 15. Pomysły i ich stan
 
-Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.12.0). Szczegóły i research większych pomysłów: `POMYSLY.md`.
+Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.13.0). Szczegóły i research większych pomysłów: `POMYSLY.md`.
 
 | Pomysł | Stan | Uwagi |
 | --- | --- | --- |
@@ -752,7 +780,8 @@ Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.12.0
 | Przyciski „Nawiguj”: Google Maps, Waze, na Androidzie „Inna aplikacja” | wdrożone (1.6.0) | 0 zł; Yanosik nadal jako pomysł (`POMYSLY.md`, punkt 11) |
 | Pozycje autobusów i tramwajów MPK na żywo | odłożone | otwarte dane Wrocławia, wymaga pośrednika |
 | Warstwa „Komunikacja miejska” (Google) | usunięta (1.9.0) | ciemny styl mapy ukrywał linie; decyzja D9 |
-| Znajomi obok i spotkania (akceptacje 0/2 → 2/2, czat, grupy) | propozycja: plan minimum „zaproszenie linkiem” bez serwera (D8) | pełna wersja wymaga kont i aplikacji natywnej; `POMYSLY.md`, punkt 8 |
+| Znajomi obok i spotkania (akceptacje 0/2 → 2/2, czat, grupy) | znajomi, lokalizacja, plemiona i czat wdrożone w 1.13.0 (N2–N4, tylko testerzy); spotkania przez link: pomysł na później | praca w tle wymaga aplikacji natywnej; `POMYSLY.md`, punkt 8 |
+| Moja lokalizacja na żywo (niebieska kropka, „Do mnie”) | wdrożone (1.13.0) | N1, 0 zł |
 | Wspólny licznik dla kilku urządzeń | wdrożone (1.11.0) | suma urządzeń konta |
 | Układ na pół ekranu (Android, podzielony ekran z Uberem) | pomysł | dopasowanie kafelków do połowy wysokości ekranu |
 | Ostatni wynik po ponownym otwarciu (z godziną, bez zapytań) | wdrożone (1.9.0) | D1 |
@@ -1121,6 +1150,38 @@ Symulowana przeglądarka (jsdom) z podstawionym Google, Transitous i Firebase (b
 | Poprawki po przeglądzie (ok. 3:20): sekcja „Przejazdy” rozwijana i zwinięta, krótki nagłówek, wiersz z godzinami rogatek, przejazdem, „trasa N” i pociągiem, stan zostaje przy odświeżaniu, czerwony znak z godzinami na trasie, katalog z godziną dojazdu, wyszukiwanie adresu z obszarem Wrocławia | OK (razem 75 z 75) |
 | Poprawki po przeglądzie (ok. 3:10): napis „Taxi Radar”, brak mikrofonu, pole adresu tylko pod kafelkami, ✕ na kafelkach wariantów (usuwa jeden, bez zapytań, pozostały działa), 4 adresy (limit 15), dymek przejazdu z szacowanym zamknięciem i dopiskiem, ✕ zamyka | OK (razem 68 z 68) |
 
+### Test wersji 1.13.0 przed wdrożeniem (2026-12-01, ok. 17:20)
+
+Symulowana przeglądarka (jsdom), dwa telefony na wspólnej bazie Firestore w pamięci z nasłuchiwaniem na żywo: **76 z 76** sprawdzeń `test113.js`, a także 81 z 81 (`test112.js`) i 85 z 85 (`test111.js`). Wygląd panelu i czatu sprawdzony zrzutami (Chrome, 390 px). Sprawdzone m.in.: konto bez flagi tester nie widzi panelu; kropka i „Do mnie”; flaga tester z tabeli administratora; kod znajomego, zaproszenie e-mailem, usuwanie; wysyłka lokalizacji (15 s w jeździe, nic na postoju poniżej 30 m, sygnał po 10 min, po 1600 wysyłkach co 60 s), odbiór na mapie i orbicie, ukrywanie znajomego, pytanie po 8 h; czat (licznik nowych, odczytanie, „Zgłoś”, usuwanie); plemię (założenie, zaproszenie e-mailem, role, usunięcie, prośba z listy, czat plemienia, jedno plemię na osobę); zgłoszenia i sprzątanie u administratora, stan limitu bazy z ostrzeżeniem od 80%; zatrzymanie nasłuchiwania i GPS w tle; wyłączenie i wylogowanie usuwają pozycję.
+
+**Nie sprawdzone:** zasady Firestore (emulator niedostępny w środowisku Claude) i prawdziwe telefony (GPS, kilka urządzeń naraz).
+
+### Lista kontrolna po wdrożeniu wersji 1.13.0
+
+Najpierw: Firebase → Firestore → Rules → wklej `firestore.rules` → Publish. Potem wgranie folderu `strona` (`nawigacja.md`, rozdział 11).
+- [ ] G1. Stopka „wersja 1.13.0”; kropka lokalizacji po pomiarze, „◎ Do mnie”; „🔄 Odśwież z mojej lokalizacji” po wybraniu innego adresu mierzy z GPS.
+- [ ] G2. Administrator: ✎ przy koncie testera → „Tester” → Zapisz; tester po otwarciu 👤 widzi „👥 Ekipa”.
+- [ ] G3. Kod: „Mój kod i link” → „Wyślij link” na drugi telefon → otwarcie linku dodaje znajomego.
+- [ ] G4. Udostępnianie: zaznacz „Udostępniaj moją lokalizację” → pasek 📡 na górze; na drugim telefonie kółko w kolorze znajomego na mapie i orbicie, wiek pozycji (kółko ciemnieje, gdy pozycja się starzeje); „Wyłącz” → kółko znika.
+- [ ] G5. Czat znajomych: wiadomość, zdjęcie, licznik 💬 na drugim telefonie, „Zgłoś”, „Usuń”.
+- [ ] G6. Plemię: założenie ze znakiem, zaproszenie e-mailem, przyjęcie, rola administratora, prośba z listy plemion, czat plemienia.
+- [ ] G7. Administrator: „Zgłoszenia z czatu”, „Usuń wygasłe wpisy”, linia „Baza dziś”.
+- [ ] G8. Konsola Firebase → Firestore → Usage po dniu testów: odczyty i zapisy w limicie.
+
+### Wyniki listy kontrolnej (01.12.2026 ok. 19:07, telefon właściciela i konto testowe, wersja 1.13.0 na Netlify)
+
+| Punkt | Wynik | Uwagi i co zrobiono |
+| --- | --- | --- |
+| C2, C3 | OK | miejsca we wszystkich kierunkach; koszty 0,00 USD, 4/5000 |
+| D1 | OK | prośba: mały „▶ Odtwórz” z małym zużyciem i limitem → 1.13.4 |
+| D2, D6 | OK | D6: opis bezpieczeństwa liczenia zużycia → sekcja „Jak liczy się zużycie” |
+| E1, E2, E3, E5 | OK | E5: mniejsze zdjęcie w ramce i wielkość tekstu → 1.13.4 |
+| F2, G1 | OK | G1: licznik wysyłek lokalizacji w kosztach → 1.13.4 |
+| G3 | błąd zgłoszony | konto testowe bez flagi „Tester” nie widziało Ekipy → 1.13.3 (panel z wyjaśnieniem, „Sprawdź ponownie”); flagę ustawia administrator |
+| G5, G6 | OK / częściowo | wiadomość wysłana, plemię założone; dołączenie po nadaniu flagi „Tester” |
+| G7 | uwaga | „nic się nie dzieje”: sprzątanie pokazuje teraz wyraźny wynik, zapytanie wiadomości bez osobnego indeksu Firestore → 1.13.4 |
+| D3–D5, E4, E6, F1, F3, G2, G4, G8 | nie sprawdzone | do następnego przejścia |
+
 ### Lista kontrolna: założenie Firebase (01.12.2026)
 
 Szczegóły każdego kroku: sekcja 5, „Firebase: konta”. Kroki 1–8 wykonał Claude w przeglądarce właściciela ok. 10:35–10:45 (regulamin Firebase zaakceptowany po zgodzie właściciela).
@@ -1148,5 +1209,7 @@ Na początku nowej rozmowy z Claude:
 1. Udostępnij folder `roza-kierunkow` (albo dołącz `DOKUMENTACJA.md`, `CHANGELOG.md`, `nawigacja.md`, przy zmianach w kodzie także `strona\index.html`).
 2. Napisz: „Kontynuujemy Taxi Radar 1.12.0, wgrane na Netlify, przechodzimy listę kontrolną (sekcja 17), potem nowe zmiany: [opis]”.
 3. Po zmianach wgraj folder `strona` na Netlify (`nawigacja.md`, rozdział 11) i sprawdź wersję w stopce.
+
+**Stan 01.12.2026 ok. 17:30:** wersja 1.13.0 (N1–N4) gotowa na gałęzi `wersja/1.13.0` w środowisku Claude i w paczce .zip; testy 76 + 81 + 85 OK. Przed wgraniem: lista kontrolna 1.12.0, przegląd zmian przez właściciela, publikacja nowych zasad Firestore. Decyzje: `claude/DECYZJE-2026-12-01.md` (projekt Claude).
 
 **Stan na zamknięcie rozmowy 01.12.2026 ok. 16:00:** wersja 1.12.0 gotowa w folderze `strona` (testy 81 + 85 OK), zasady Firestore opublikowane (z polami `cat`, `on`, `icon` dla Moich miejsc), Places API (New) włączone i dopisane do klucza „google mapsy”, klucz przeglądarkowy Firebase ograniczony do adresów aplikacji, pull request #6 w repozytorium. Otwarte sprawy: sekcja 17, „Punkty kontrolne”. Następne funkcje: `POMYSLY.md`, „Następny etap” (N1–N4).

@@ -1,5 +1,5 @@
 rules_version = '2';
-// Taxi Radar: zasady dostępu do danych (Firestore), wersja dla aplikacji 1.12.0.
+// Taxi Radar: zasady dostępu do danych (Firestore), wersja dla aplikacji 1.13.0.
 // Wklej w konsoli Firebase: Firestore Database → Rules → Publish.
 // users/{uid}: profil, rola, stan konta (status: active/suspended/blocked, statusWhy), limity (limit_r, limit_re, limit_g),
 //   klucz od administratora (key, keyLabel), własny klucz (ownKey), ustawienia, rozliczenia (bills).
@@ -10,6 +10,14 @@ rules_version = '2';
 // adminTodo/{id}: powiadomienia administratora (np. usuń klucz zablokowanego konta).
 // xfeedback/{id}: potwierdzenia prognozy rogatek (czyta administrator). announcements/{id}: ogłoszenia (pisze administrator).
 // Konto zawieszone albo zablokowane nie zapisuje niczego poza swoimi licznikami i nie czyta danych wspólnych.
+// Od 1.13.0 (znajomi, lokalizacja, plemiona, czat; tylko konta z polem tester = true, które ustawia administrator, oraz administrator):
+//   friends/{uidA_uidB}: m (obie osoby), status pending/ok, by (kto zaprosił), names, share (kto komu udostępnia lokalizację), last (ostatnia wiadomość).
+//   locs/{uid}: ostatnia pozycja i lista to: czytają tylko osoby z listy (bez dodatkowych odczytów w zasadach, bo zapis idzie co 15 s).
+//   invites/{id}: zaproszenia po e-mailu (toEmail) albo do plemienia (toUid); czyta adresat i nadawca.
+//   codes/{KOD}: kod znajomego (ważny 7 dni); odczyt tylko po znanym kodzie, bez listy.
+//   tribes/{id}: plemię (adm, mem do 50, names, sign, open, last); tribes/{id}/req/{uid}: prośby o dołączenie.
+//   fchats/{uidA_uidB}/msgs, tchats/{plemię}/msgs: wiadomości (tekst do 500 znaków, zdjęcie do ok. 150 KB, exp = +30 dni).
+//   abuse/{id}: zgłoszenia wiadomości (czyta administrator).
 service cloud.firestore {
   match /databases/{database}/documents {
     function signedIn() { return request.auth != null; }
@@ -19,15 +27,23 @@ service cloud.firestore {
     function active() { return signedIn() && exists(myDoc()) && !(me().get('status', 'active') in ['suspended', 'blocked']); }
     function own(uid) { return signedIn() && request.auth.uid == uid; }
     function fresh(hours) { return request.resource.data.exp is number && request.resource.data.exp < request.time.toMillis() + hours * 3600000; }
-    function adminOnly() { return ['role', 'key', 'keyLabel', 'status', 'statusWhy', 'limit_r', 'limit_re', 'limit_g', 'bills']; }
+    function adminOnly() { return ['role', 'key', 'keyLabel', 'status', 'statusWhy', 'limit_r', 'limit_re', 'limit_g', 'bills', 'tester']; }
+    function tester() { return active() && (me().get('tester', false) == true || me().role == 'admin'); }
+    function myEmail() { return request.auth.token.email.lower(); }
+    function onlyMyKey(field) {
+      return !(field in request.resource.data) || !(field in resource.data)
+        ? true
+        : request.resource.data[field].diff(resource.data[field]).affectedKeys().hasOnly([request.auth.uid]);
+    }
 
     match /users/{uid} {
       allow read: if own(uid) || isAdmin();
       allow create: if own(uid) && request.resource.data.role == 'user'
-        && !request.resource.data.keys().hasAny(['key', 'keyLabel', 'status', 'statusWhy', 'limit_r', 'limit_re', 'limit_g', 'bills']);
+        && !request.resource.data.keys().hasAny(['key', 'keyLabel', 'status', 'statusWhy', 'limit_r', 'limit_re', 'limit_g', 'bills', 'tester']);
       allow update: if isAdmin()
         || (own(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(adminOnly())
-            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settings', 'settingsAt', 'seen', 'email', 'name', 'ownKey', 'ownKeyAt']));
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settings', 'settingsAt', 'seen', 'email', 'name', 'ownKey', 'ownKeyAt', 'nick'])
+            && (!('nick' in request.resource.data) || (request.resource.data.nick is string && request.resource.data.nick.size() <= 24)));
       allow delete: if isAdmin();
       match /devices/{device} {
         allow read: if own(uid) || isAdmin();
@@ -74,6 +90,118 @@ service cloud.firestore {
       allow read: if active();
       allow write: if isAdmin()
         && (request.resource == null || !('img' in request.resource.data) || request.resource.data.img.size() < 300000);
+    }
+  
+    // ---- 1.13.0: znajomi, lokalizacja, plemiona, czat ----
+    match /friends/{id} {
+      allow read: if signedIn() && request.auth.uid in resource.data.m;
+      allow create: if tester() && request.resource.data.m is list && request.resource.data.m.size() == 2
+        && request.auth.uid in request.resource.data.m && id == request.resource.data.m[0] + '_' + request.resource.data.m[1]
+        && request.resource.data.m[0] < request.resource.data.m[1]
+        && request.resource.data.by in request.resource.data.m
+        && request.resource.data.keys().hasOnly(['m', 'status', 'by', 'names', 'share', 'at', 'inv', 'code'])
+        && request.resource.data.share.size() == 0
+        && ((request.resource.data.status == 'pending' && request.resource.data.by == request.auth.uid)
+          || (request.resource.data.status == 'ok' && request.resource.data.by != request.auth.uid
+            && (exists(/databases/$(database)/documents/invites/$('f_' + request.resource.data.by + '_' + myEmail()))
+              || ('code' in request.resource.data
+                && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.uid == request.resource.data.by
+                && get(/databases/$(database)/documents/codes/$(request.resource.data.code)).data.exp > request.time.toMillis()))));
+      allow update: if signedIn() && request.auth.uid in resource.data.m
+        && request.resource.data.m == resource.data.m && request.resource.data.by == resource.data.by
+        && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['status', 'names', 'share', 'last', 'at'])
+        && (request.resource.data.status == resource.data.status
+          || (resource.data.status == 'pending' && request.resource.data.status == 'ok' && resource.data.by != request.auth.uid))
+        && onlyMyKey('share') && onlyMyKey('names');
+      allow delete: if signedIn() && request.auth.uid in resource.data.m;
+    }
+    match /locs/{uid} {
+      allow read: if signedIn() && request.auth.uid in resource.data.to;
+      allow create, update: if own(uid) && request.resource.data.to is list && request.resource.data.to.size() <= 60
+        && request.resource.data.keys().hasOnly(['pos', 'acc', 'at', 'to', 'name']);
+      allow delete: if own(uid);
+    }
+    match /invites/{id} {
+      // każde zaproszenie ma oba pola adresata: toEmail i toUid (jedno z nich puste)
+      allow read: if signedIn() && (resource.data.from == request.auth.uid
+        || resource.data.toUid == request.auth.uid || resource.data.toEmail == myEmail());
+      allow create: if tester() && request.resource.data.from == request.auth.uid
+        && request.resource.data.keys().hasOnly(['kind', 'from', 'fromName', 'toEmail', 'toUid', 'tribe', 'tribeName', 'at'])
+        && request.resource.data.toEmail is string && request.resource.data.toUid is string
+        && ((request.resource.data.kind == 'friend' && request.resource.data.toUid == '' && request.resource.data.toEmail.size() > 3
+            && id == 'f_' + request.auth.uid + '_' + request.resource.data.toEmail)
+          || (request.resource.data.kind == 'tribe'
+            && request.auth.uid in get(/databases/$(database)/documents/tribes/$(request.resource.data.tribe)).data.adm
+            && ((request.resource.data.toEmail.size() > 3 && id == 't_' + request.resource.data.tribe + '_' + request.resource.data.toEmail)
+              || (request.resource.data.toUid.size() > 3 && id == 't_' + request.resource.data.tribe + '_' + request.resource.data.toUid))));
+      allow delete: if signedIn() && (resource.data.from == request.auth.uid
+        || resource.data.toUid == request.auth.uid || resource.data.toEmail == myEmail() || isAdmin());
+    }
+    match /codes/{code} {
+      allow get: if tester();
+      allow create, update: if tester() && request.resource.data.uid == request.auth.uid && request.resource.data.exp is number
+        && request.resource.data.keys().hasOnly(['code', 'uid', 'name', 'exp']);
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+      allow list: if isAdmin();
+    }
+    match /tribes/{tid} {
+      allow read: if tester();
+      allow create: if tester() && request.resource.data.adm == [request.auth.uid] && request.resource.data.mem == [request.auth.uid]
+        && request.resource.data.name is string && request.resource.data.name.size() <= 30
+        && (!('sign' in request.resource.data) || request.resource.data.sign.size() < 60000)
+        && request.resource.data.keys().hasOnly(['name', 'sign', 'open', 'adm', 'mem', 'names', 'at']);
+      allow update: if tester() && request.resource.data.mem.size() <= 50 && (
+        // administrator plemienia: wszystko (nazwa, znak, członkowie, role); musi zostać choć jeden administrator
+        (request.auth.uid in resource.data.adm && request.resource.data.adm.size() > 0
+          && request.resource.data.mem.hasAll(request.resource.data.adm)
+          && (!('sign' in request.resource.data) || request.resource.data.sign.size() < 60000))
+        // dołączenie: tylko siebie, z zaproszeniem
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mem', 'names'])
+          && request.resource.data.mem.toSet().difference(resource.data.mem.toSet()) == [request.auth.uid].toSet()
+          && resource.data.mem.toSet().difference(request.resource.data.mem.toSet()).size() == 0
+          && (exists(/databases/$(database)/documents/invites/$('t_' + tid + '_' + request.auth.uid))
+            || exists(/databases/$(database)/documents/invites/$('t_' + tid + '_' + myEmail()))))
+        // odejście członka (nie administratora)
+        || (request.resource.data.diff(resource.data).affectedKeys().hasOnly(['mem', 'names'])
+          && !(request.auth.uid in resource.data.adm)
+          && resource.data.mem.toSet().difference(request.resource.data.mem.toSet()) == [request.auth.uid].toSet()
+          && request.resource.data.mem.toSet().difference(resource.data.mem.toSet()).size() == 0)
+        // członek: znacznik ostatniej wiadomości i własna nazwa
+        || (request.auth.uid in resource.data.mem && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['last', 'names'])
+          && onlyMyKey('names')));
+      allow delete: if signedIn() && (request.auth.uid in resource.data.adm || isAdmin());
+      match /req/{uid} {
+        allow read: if signedIn() && (own(uid) || request.auth.uid in get(/databases/$(database)/documents/tribes/$(tid)).data.adm);
+        allow create: if tester() && own(uid) && request.resource.data.keys().hasOnly(['name', 'at']);
+        allow delete: if signedIn() && (own(uid) || request.auth.uid in get(/databases/$(database)/documents/tribes/$(tid)).data.adm);
+      }
+    }
+    function msgOk() {
+      return request.resource.data.uid == request.auth.uid
+        && request.resource.data.keys().hasOnly(['uid', 'name', 'text', 'img', 'at', 'exp'])
+        && request.resource.data.text is string && request.resource.data.text.size() <= 500
+        && (!('img' in request.resource.data) || request.resource.data.img.size() < 200000)
+        && request.resource.data.exp is number && request.resource.data.exp <= request.time.toMillis() + 31 * 86400000;
+    }
+    match /fchats/{pid}/msgs/{mid} {
+      function pal() { let f = get(/databases/$(database)/documents/friends/$(pid)).data; return request.auth.uid in f.m && f.status == 'ok'; }
+      allow read: if signedIn() && pal();
+      allow create: if tester() && pal() && msgOk();
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+    match /tchats/{tid}/msgs/{mid} {
+      function member() { return request.auth.uid in get(/databases/$(database)/documents/tribes/$(tid)).data.mem; }
+      allow read: if signedIn() && member();
+      allow create: if tester() && member() && msgOk();
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin()
+        || request.auth.uid in get(/databases/$(database)/documents/tribes/$(tid)).data.adm);
+    }
+    match /{path=**}/msgs/{mid} {
+      allow read, delete: if isAdmin(); // sprzątanie wiadomości starszych niż 30 dni
+    }
+    match /abuse/{id} {
+      allow create: if tester() && request.resource.data.by == request.auth.uid;
+      allow read, delete: if isAdmin();
     }
   }
 }

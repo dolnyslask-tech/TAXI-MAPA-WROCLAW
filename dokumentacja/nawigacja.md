@@ -110,7 +110,17 @@ Panel Konto pokazuje e-mail i etykiety: rola, stan konta, klucz (końcówka i sk
 
 **📣 Ogłoszenia** od administratora (czerwona kropka = nowe) i **🧾 Zużycie użytkownika**: zużycie konta w miesiącu, limit, ile zostało i zestawienia od administratora (monitorowanie, nie rachunek).
 
-**Limity:** każde konto ma miesięczny limit (domyślnie 2000 tras, 150 sprawdzeń korków, 3000 adresów) i 300 tras dziennie na telefon. Po limicie aplikacja pokaże komunikat; większy limit ustala administrator.
+**👥 Ekipa: znajomi, lokalizacja, plemię i czat (od 1.13.0, tylko testerzy).** Panel pojawia się, gdy administrator oznaczy konto jako tester.
+- **Dodaj znajomego:** „+ Dodaj znajomego” → e-mail (znajomy zobaczy zaproszenie w tym panelu po zalogowaniu; aplikacja nie wysyła e-maili) albo kod od znajomego; „Mój kod i link” → „Wyślij link” (np. SMS-em). Kto otworzy link albo wpisze kod, od razu jest Twoim znajomym.
+- **Lokalizacja:** zaznacz przy znajomym „Udostępniaj moją lokalizację”. U góry pojawi się pasek „📡 Udostępniasz lokalizację” z przyciskiem „Wyłącz”. Pozycja idzie tylko przy otwartej aplikacji (co 15 s w jeździe, co 10 min na postoju). Po 8 h aplikacja zapyta, czy dalej udostępniać. Znajomi, którzy udostępniają Tobie, są kółkami z inicjałami na mapie i na orbicie: każdy w swoim kolorze, tym ciemniejszym, im dłużej nie było nowej pozycji (do 30 min).
+- **Wysłane zaproszenia:** widać je w panelu (znajomi: „Wysłane zaproszenia”; plemię: „Zaproszeni, czekają na odpowiedź”) i można je cofnąć przyciskiem „Cofnij”.
+- **Bez flagi tester** panel pokazuje tylko wyjaśnienie; po włączeniu „Tester” przez administratora naciśnij „Sprawdź ponownie”.
+- **Plemię:** „+ Załóż plemię” (nazwa, znak ze zdjęcia) albo „Lista plemion” → „Poproś o dołączenie”. Administrator plemienia przyjmuje prośby, zaprasza e-mailem albo spośród znajomych, nadaje rolę administratora i usuwa członków. Jedno plemię na osobę, do 50 członków.
+- **Czat:** 💬 przy znajomym albo „🏕 Czat plemienia”. Wiadomości znikają po 30 dniach. „Zgłoś” wysyła wiadomość do administratora.
+- **🔄 Odśwież z mojej lokalizacji** (pod zielonym przyciskiem): nowy pomiar z miejsca, w którym jesteś, według obecnych ustawień. Koszt jak „Sprawdź”.
+- **Moja lokalizacja:** niebieska kropka na mapie i „◎ Do mnie” nad warstwami (dla wszystkich).
+
+**Limity:** każde konto ma miesięczny limit (domyślnie 2000 tras, 150 sprawdzeń korków, 3000 adresów) i 300 tras dziennie na telefon. Po limicie aplikacja pokaże komunikat; większy limit ustala administrator. Na przyciskach „Sprawdź najszybszą trasę” i „Sprawdź korki” widać, ile zostało z Twojego limitu w tym miesiącu (liczone dla całego konta, ze wszystkich telefonów).
 
 ---
 
@@ -131,7 +141,10 @@ Zmiany działają u użytkownika po otwarciu 👤 albo najpóźniej po 15 min. *
 - **Zapisz zużycie w kontach:** każdy zobaczy swoje zużycie i udział w koszcie za ten miesiąc w „🧾 Zużycie użytkownika” (raz na koniec miesiąca).
 - **Pobierz CSV:** ta sama tabela do Excela (warto co miesiąc, baza nie ma kopii zapasowych).
 - **Zgodność prognozy rogatek:** ile zgłoszeń kierowców „Zamknięty / Otwarty teraz” zgadzało się z prognozą.
-- **Usuń wygasłe zgłoszenia:** porządki w bazie, raz na jakiś czas.
+- **Usuń wygasłe wpisy:** zgłoszenia z drogi, wiadomości czatu starsze niż 30 dni i wygasłe kody znajomych (raz w tygodniu).
+- **Zgłoszenia z czatu:** wiadomości zgłoszone przez testerów; „Usuń wiadomość” albo „Zamknij”.
+
+**Testerzy (od 1.13.0):** ✎ przy koncie → „Tester: znajomi, lokalizacja, plemiona i czat” → Zapisz. Nad tabelą linia **„Baza dziś”**: suma odczytów i zapisów bazy z liczników urządzeń (doba do ok. 9:00); od 80% ostrzeżenie. Po przekroczeniu limitu baza staje do 9:00 (bez opłat), z nią logowanie do kont.
 
 **Popyt od kierowców:** 🚖 → pole „Dane” (wzór `Osiedle;Poziom`, wpisane są wszystkie 48 osiedla) → poziomy 1–4 (puste = brak danych) albo wczytaj CSV z Excela → **„Opublikuj dla wszystkich”**. Błędna nazwa osiedla albo poziom zatrzymują publikację. „Wyczyść dane” usuwa komplet.
 

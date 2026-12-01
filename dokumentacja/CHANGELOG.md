@@ -17,6 +17,102 @@ Szablon wpisu:
 
 ---
 
+## [1.13.5] - 2026-12-01
+
+Prośba właściciela (01.12.2026 19:46): czas stania na przejeździe ma być wliczony w czas trasy.
+
+### Zmieniono
+- **Czekanie na rogatkach doliczane do czasu trasy** (kafelek, karta trasy, kolory, prędkość, ★ i ramka najlepszych): przejazdy liczone po kolei, czekanie na jednym przesuwa dojazd do następnych.
+  - „Zamknięty przy dojeździe”: doliczone do końca okna zamknięcia.
+  - „Może być zamknięty”: doliczone, gdy rogatki zamykają się najpóźniej 2 min po dojeździe (dokładność prognozy ±2–5 min); później: bez doliczania.
+  - Zgłoszenie kierowcy „Rogatki zamknięte” przy przejeździe (ważne 15 min): co najmniej 3 min.
+- Plakietka „✕ rogatki +N′” pokazuje sumę doliczonych minut; w karcie trasy „razem ok. +X min korka, +Y min rogatki” i przy przejeździe „doliczone ok. N min”.
+- **Zgłoszenia kierowców „wypadek/korek” i „blokada” na trasie:** plakietka „⚠ zgłoszenie” na kafelku i pozycja w utrudnieniach, bez doliczania minut (nie wiadomo, ile kosztują czasu). Korki i wypadki znane Google są już w czasie trasy z Google.
+- Koszt: 0 zł, bez nowych zapytań (pociągi i zgłoszenia są już pobierane).
+- Service worker: pamięć `taxi-radar-v1.13.5`.
+
+---
+
+## [1.13.4] - 2026-12-01
+
+Uwagi właściciela z listy kontrolnej (01.12.2026 19:07).
+
+### Zmieniono
+- **Ostatnie trasy:** mały zielony przycisk „▶ Odtwórz”, pod spodem małym tekstem: ile tras zużyje, koszt (gdy ponad pulę) i ile zostało z limitu.
+- **Ogłoszenia:** zdjęcie mniejsze (do 150 px) w ramce; przy publikacji wybór wielkości tekstu (mała, zwykła, duża).
+- **Koszty i zużycie:** licznik „udostępnianie lokalizacji dziś: X z 1600 wysyłek”.
+- **Narzędzia administratora:** „Usuń wygasłe wpisy” pokazuje wyraźny wynik („Gotowe: …”), „Zgłoszenia z czatu” piszą, gdy nie ma zgłoszeń; sprzątanie wiadomości działa bez osobnego indeksu Firestore (zapytanie z filtrem na grupie wiadomości mogło się nie wykonać).
+- Dokumentacja: jak liczy się zużycie i dlaczego to bezpieczne; wyniki listy kontrolnej.
+- Service worker: pamięć `taxi-radar-v1.13.4`.
+
+---
+
+## [1.13.3] - 2026-12-01
+
+Uwagi właściciela z testu na drugim koncie (01.12.2026 19:06).
+
+### Zmieniono
+- **Panel „👥 Ekipa” widzi każdy zalogowany.** Konto bez flagi „Tester” dostaje wyjaśnienie (funkcja w testach, jak ją włącza administrator) i przycisk „Sprawdź ponownie”, który od razu odczytuje profil (1 odczyt). Otwarcie panelu też sprawdza profil. Wcześniej panel był ukryty i nie było wiadomo dlaczego.
+
+### Dodano
+- **Wysłane zaproszenia z „Cofnij”:** administrator plemienia widzi „Zaproszeni, czekają na odpowiedź” (e-mail albo nazwa znajomego, data) i może cofnąć zaproszenie; w części „Znajomi” lista „Wysłane zaproszenia” (prośby czekające na akceptację i zaproszenia e-mailem) z „Cofnij”.
+- Service worker: pamięć `taxi-radar-v1.13.3`.
+
+---
+
+## [1.13.2] - 2026-12-01
+
+Uwaga właściciela po teście na drugim koncie (01.12.2026 18:52): liczniki na przyciskach pokazywały różne liczby.
+
+### Poprawiono
+- **Jeden licznik dla wszystkich przycisków:** „Sprawdź najszybszą trasę” i „Sprawdź korki” liczą z tego samego źródła: zużycie konta (wszystkie urządzenia) i **osobisty limit miesięczny** (domyślnie 2000 tras, 150 sprawdzeń korków; ustala administrator). Wcześniej główny przycisk pokazywał wspólną darmową pulę Google (5000 tras), a „Sprawdź korki” zużycie samego telefonu z pulą 1000.
+- Napis na przycisku: „zostało X z Y tras Twojego limitu”; u administratora i bez kont „zostało X z Y” z darmowej puli Google (bez osobistego limitu). Po wyczerpaniu limitu „limit wyczerpany”.
+- Zużycie innych urządzeń konta odświeża się co 10 min przy otwartej aplikacji (wcześniej tylko po zalogowaniu i przy otwarciu kosztów).
+- Service worker: pamięć `taxi-radar-v1.13.2`.
+
+---
+
+## [1.13.1] - 2026-12-01
+
+Uwagi właściciela po wgraniu 1.13.0 (01.12.2026 18:35).
+
+### Poprawiono
+- Pusty fioletowy pasek nad kafelkami: pasek „📡 Udostępniasz lokalizację” był widoczny, choć nic nie było udostępniane (styl `display:flex` wygrywał z atrybutem `hidden`). Teraz `hidden` zawsze ukrywa element; to samo dotyczyło okna czatu.
+
+### Zmieniono
+- **Warstwy mapy w grupach:** Ty i ekipa · Trasy i ruch · Kolej · Popyt · Wygląd mapy.
+- **„Tory i rogatki”**: jeden przełącznik zamiast „Tory i przejazdy” i „Zamknięte rogatki”, domyślnie włączony (jednorazowo włączony też u osób, które miały go wyłączonego).
+- **Karta trasy:** zielone, mniejsze przyciski „Sprawdź korki” (pod spodem małe liczby: zużyto · zostało z 1000) i „Szczegółowe trasy”.
+- „Koszty i zużycie” → „Jak działa ta aplikacja”: wyjaśnienie, że kierunek i odległość Moich miejsc i znajomych na orbicie liczy telefon za darmo, a płatne są tylko adres przy dodaniu miejsca i minuty do zaznaczonych miejsc (pytanie właściciela 18:41).
+- Service worker: pamięć `taxi-radar-v1.13.1`.
+
+---
+
+## [1.13.0] - 2026-12-01
+
+Zakres zaakceptowany przez właściciela 01.12.2026 ok. 16:00 (N1–N4), decyzje szczegółowe z ankiety 16:43–16:51 (`claude/DECYZJE-2026-12-01.md` w projekcie). **Przed wgraniem na Netlify opublikuj nowe zasady Firestore** (`firestore.rules`): bez nich znajomi, plemiona i czat zwrócą „brak uprawnień”. Zasady nie zostały sprawdzone na emulatorze (niedostępny w środowisku Claude): po publikacji sprawdź je w konsoli (Rules Playground) i w liście kontrolnej.
+
+### Dodano
+- **„🔄 Odśwież z mojej lokalizacji”** pod głównym przyciskiem (prośba właściciela 01.12.2026 17:41): nowy pomiar z bieżącej pozycji GPS według obecnych ustawień (tryb, dystans, własne adresy, zaznaczone Moje miejsca); wybrany wcześniej adres pomiaru zastępuje GPS, poprzedni pomiar zostaje w „Ostatnich trasach”. Koszt jak „Sprawdź”, osobna przyczyna w kosztach.
+- **N1 Moja lokalizacja:** niebieska, pulsująca kropka na mapie (GPS telefonu, nic nie trafia do bazy ani do Google), warstwa „Moja lokalizacja” domyślnie włączona, przycisk „◎ Do mnie” (mapa nie podąża sama).
+- **N2 Znajomi z lokalizacją** (panel „👥 Ekipa”): zaproszenia po e-mailu, kodem lub linkiem (`?znajomy=KOD`, ważny 7 dni) i z listy plemienia; przy każdym znajomym „udostępnia Ci lokalizację: tak/nie” z wiekiem pozycji, przełączniki „Udostępniaj moją lokalizację” i „Pokazuj na mapie i orbicie”; znajomi na mapie i na orbicie (kierunek i km od miejsca pomiaru; każdy w swoim kolorze, tym ciemniejszym, im starsza pozycja), karta znajomego z nawigacją i czatem. Główny przełącznik „📡 Udostępniam lokalizację”, pasek na ekranie głównym z „Wyłącz”, po 8 h pytanie „Nadal udostępniać?” (bez automatycznego wyłączania, decyzja właściciela).
+- **Budżet lokalizacji w darmowym limicie:** wysyłka co 15 s w jeździe (przesunięcie > 30 m), co 10 min na postoju, po 1600 wysyłkach w dobie Google co 60 s. 5 osób przez 24 h, każda oglądana przez 4: najwyżej 8 000 zapisów (40%) i 32 000 odczytów (64%) dziennego limitu.
+- **N3 Plemiona:** zakładanie (nazwa, znak ze zdjęcia z kadrem jak w Moich miejscach, widoczność na liście), role administrator i członek, do 50 członków, jedno plemię na osobę; dołączanie przez zaproszenie (e-mail albo znajomy), prośbę z publicznej listy plemion (administrator przyjmuje); nadawanie i odbieranie roli, usuwanie członków, opuszczanie i usuwanie plemienia.
+- **N4 Czat** znajomych i plemienia: 50 ostatnich wiadomości na żywo, zdjęcia (zmniejszane do ok. 120 KB), przechowywanie 30 dni, usuwanie (autor, administrator plemienia w czacie plemienia, administrator aplikacji), „Zgłoś” do administratora, licznik nowych wiadomości i zaproszeń na panelu.
+- **Administrator:** pole „Tester” przy koncie (znajomi, lokalizacja, plemiona i czat tylko dla testerów; administrator zawsze), stan dziennego limitu bazy z liczników urządzeń z ostrzeżeniem od 80%, „Zgłoszenia z czatu”, sprzątanie wiadomości starszych niż 30 dni i wygasłych kodów.
+- Testy `narzedzia/testy/test113.js` (dwa telefony na wspólnej bazie w pamięci).
+
+### Zmieniono
+- Zasady Firestore: nowe zbiory `friends`, `locs`, `invites`, `codes`, `tribes` (z `req`), `fchats`, `tchats`, `abuse`; pola `tester` (tylko administrator) i `nick` (użytkownik).
+- Dzienny licznik bazy na urządzeniu liczony w dobie Google (limity Spark odnawiają się ok. 9:00), urządzenie zapisuje go w swoich licznikach.
+- Kadrowanie zdjęcia działa dla Moich miejsc i znaku plemienia.
+- Service worker: pamięć `taxi-radar-v1.13.0`.
+
+### Poprawiono
+- `README.md`: adres GitHub Pages wielkimi literami (zamiast pull requestu #3).
+
+---
+
 ## [1.12.0] - 2026-12-01
 
 Zmiany zlecone przez właściciela 01.12.2026 (12:57, 13:45, 14:42, 15:18, 15:30, 15:46), zebrane w jednej wersji przed wgraniem. Zasady Firestore opublikowane 01.12.2026 (ostatnio ok. 15:55, zgodne wstecz z 1.11.0); Places API (New) włączone i dopisane do klucza Map; klucz przeglądarkowy Firebase ograniczony do adresów aplikacji. **Do wgrania na Netlify** (folder `strona`).
