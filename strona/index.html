@@ -206,6 +206,7 @@ button{cursor:pointer}
 button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 input[type=range]{padding:0;border:none;background:none;accent-color:var(--accent);height:32px}
 #go,.btn-go{background:#22b35e;color:#03200f;font-weight:800;border:none}
+.sbtn{width:auto!important;align-self:flex-start;min-height:36px;padding:6px 16px;font-size:14px;line-height:1.2;display:inline-flex;flex-direction:column;align-items:center;justify-content:center;border-radius:12px}.sbtn small{font-size:11px;font-weight:600;opacity:.8}
 #go{font-size:19px;width:100%;min-height:56px;box-shadow:0 3px 12px rgba(34,179,94,.25)}
 #go:active,.btn-go:active{background:#1c9a50}
 #go{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;line-height:1.15}
@@ -278,7 +279,9 @@ label b{color:var(--text)}
 .layers b{color:var(--text);font-weight:600}
 .layers label{display:flex;flex-direction:row;align-items:center;gap:6px;cursor:pointer;margin:0;font-size:13px;color:var(--text);padding:4px 10px 4px 6px;border:1px solid var(--line);border-radius:999px}
 .layers label[hidden]{display:none}
+[hidden]{display:none!important} /* od 1.13.0: atrybut hidden wygrywa z display:flex (pusty fioletowy pasek nad kafelkami) */
 .layers b{width:100%}
+.layers .lgrp{width:100%;margin:8px 0 -2px;font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
 .layers .lhint{width:100%}
 .layers input{width:18px;height:18px;accent-color:var(--accent);margin:0}
 .layers .lhint{font-size:11px;color:#b7c4cb}
@@ -550,21 +553,25 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
     </div>
     <div class="mebar"><button id="toMe" type="button">◎ Do mnie</button></div>
     <div class="layers" id="layers"><b>Warstwy mapy:</b>
+      <span class="lgrp">Ty i ekipa</span>
       <label><input type="checkbox" id="lyrMe"> Moja lokalizacja</label>
       <label id="lyrFriendsWrap" hidden><input type="checkbox" id="lyrFriends"> Znajomi</label>
+      <label><input type="checkbox" id="lyrPlaces"> Moje miejsca</label>
+      <span class="lgrp">Trasy i ruch</span>
       <label><input type="checkbox" id="lyrRoutes"> Trasy na mapie</label>
       <label><input type="checkbox" id="lyrTraffic"> Korki na ulicach</label>
+      <label><input type="checkbox" id="lyrReports"> Zgłoszenia kierowców</label>
+      <span class="lgrp">Kolej</span>
+      <label><input type="checkbox" id="lyrRail"> Tory i rogatki</label><input type="checkbox" id="lyrTrain" hidden>
+      <label><input type="checkbox" id="lyrTrains"> Pociągi na żywo</label>
+      <span class="lgrp">Popyt</span>
       <label id="lyrDemandWrap" hidden><input type="checkbox" id="lyrDemand"> Strefy popytu <span class="zscale" aria-hidden="true"><i style="background:rgb(var(--zone) / .06)"></i><i style="background:rgb(var(--zone) / .15)"></i><i style="background:rgb(var(--zone) / .26)"></i><i style="background:rgb(var(--zone) / .40)"></i></span></label>
+      <label><input type="checkbox" id="lyrLive"> Popyt od kierowców <span class="zscale" aria-hidden="true"><i style="background:#FF6B5A"></i><i style="background:#FF9F43"></i><i style="background:#F5C542"></i><i style="background:#3DDC84"></i></span></label>
+      <span class="lgrp">Wygląd mapy</span>
       <label><input type="checkbox" id="lyrOs"> Nazwy osiedli</label>
       <label><input type="checkbox" id="lyrStreets"> Nazwy ulic</label>
       <label><input type="checkbox" id="lyrBike"> Trasy rowerowe</label>
       <label><input type="checkbox" id="lyrSat"> Widok satelitarny</label>
-      <label><input type="checkbox" id="lyrRail"> Tory i przejazdy</label>
-      <label><input type="checkbox" id="lyrTrains"> Pociągi na żywo</label>
-      <label><input type="checkbox" id="lyrTrain"> Zamknięte rogatki</label>
-      <label><input type="checkbox" id="lyrReports"> Zgłoszenia kierowców</label>
-      <label><input type="checkbox" id="lyrLive"> Popyt od kierowców <span class="zscale" aria-hidden="true"><i style="background:#FF6B5A"></i><i style="background:#FF9F43"></i><i style="background:#F5C542"></i><i style="background:#3DDC84"></i></span></label>
-      <label><input type="checkbox" id="lyrPlaces"> Moje miejsca</label>
       <span class="lhint">wszystkie warstwy są w cenie mapy: włączanie i wyłączanie nic nie kosztuje</span>
       <span id="demSlot" class="ldem" hidden role="status"></span>
       <span id="liveLegend" class="ldem" hidden>popyt od kierowców (ostatnie 90 min): czerwony niski · pomarańczowy umiarkowany · żółty wysoki · zielony bardzo wysoki; osiedla bez ocen bez koloru</span>
@@ -676,7 +683,7 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
 </div>
 
 <script>
-const APP_VERSION="1.13.0"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
+const APP_VERSION="1.13.1"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
 const DIRS=[ /* nr: 1 = północ, dalej zgodnie z ruchem wskazówek zegara; c: kolor trasy na mapie */
   {n:"Pn-Zach",b:315,nr:8,c:"#9fa8da"},{n:"Północ",b:0,nr:1,c:"#4fc3f7"},{n:"Pn-Wsch",b:45,nr:2,c:"#ce93d8"},
   {n:"Zachód",b:270,nr:7,c:"#4db6ac"},null,{n:"Wschód",b:90,nr:3,c:"#ff8a65"},
@@ -1302,6 +1309,7 @@ function renderUsage(st){
       <ol>
         <li><b>Hosting</b> (GitHub Pages albo Netlify) wysyła na telefon plik aplikacji (ok. ${PAGE_KB} KB). Bez opłat.</li>
         <li><b>Telefon</b> liczy kierunki, przycina trasy, wybiera najlepsze, przypisuje strefy popytu i prowadzi to zestawienie. Bez opłat.</li>
+        <li><b>Moje miejsca i znajomi na orbicie i mapie:</b> kierunek i odległość w linii prostej liczy telefon z zapisanego punktu. Bez opłat i bez zapytań. Płatne są tylko: dodanie miejsca po adresie (1 adres, „Moje miejsca: adres”) i minuty dojazdu do <b>zaznaczonych</b> miejsc (1 trasa na miejsce przy każdym pomiarze, „Moje miejsca: trasy”). Odznaczone miejsce zostaje na orbicie bez minut i nic nie kosztuje.</li>
         <li><b>Google Maps Platform</b> dostarcza trasy z korkami, adresy i mapę. Za to płaci administrator z konta Google Cloud; miesięczne darmowe pule są wspólne dla wszystkich kluczy.</li>
         <li><b>Konta</b> (Firebase, wymagane do pracy): profil, klucz, ustawienia, liczniki urządzeń, Ostatnie trasy, Moje miejsca, zgłoszenia z drogi, popyt od kierowców, ogłoszenia i rozliczenia, w darmowych limitach planu Spark (bez karty, więc bez rachunku). <b>Wkrótce:</b> dziennik zużycia kluczy w Arkuszu Google.</li>
       </ol>
@@ -1531,7 +1539,7 @@ function openDetail(i){
   else if(last.fans&&last.fans[i]){ if(!d.temp&&!(last.temp&&last.temp[0]&&last.temp[0].from===i)) makeTemp(i,last.fans[i]); renderFan(i); return; } // szczegóły już pobrane: bez nowych zapytań
   else box.innerHTML=`${detailHead(i)}
     ${varRow(classify(r,store.get("colormode","traffic")),d.temp?"wariant":"główny punkt",false,0,d.nr,d.c,true)}
-    ${last.demo?'<div class="hint demo-flag">W trybie demo szczegóły są niedostępne.</div>':d.temp?`<div class="hint">To wariant ze szczegółów trasy ${SL(d.from)?SL(d.from).nr:""}; zniknie przy następnym „Sprawdź teraz”.</div>`:'<button id="dFan" class="btn-acc">Szczegółowe trasy</button>'}
+    ${last.demo?'<div class="hint demo-flag">W trybie demo szczegóły są niedostępne.</div>':d.temp?`<div class="hint">To wariant ze szczegółów trasy ${SL(d.from)?SL(d.from).nr:""}; zniknie przy następnym „Sprawdź teraz”.</div>`:'<button id="dFan" class="btn-go sbtn">Szczegółowe trasy</button>'}
     <button id="dClose">Zamknij</button>`;
   box.hidden=false;
   $("dClose").onclick=()=>closeDetail();
@@ -1693,8 +1701,8 @@ function obstInner(v,nr){
 /* Przycisk korków na odcinkach (od 1.11.0 tylko na żądanie, decyzja właściciela 01.12.2026): na przycisku stan osobnej puli w miesiącu. */
 function jamBtnHtml(label){
   const u=usageState().mon.re||0, s=SERVICES.find(x=>x.k==="re"), left=s.free-u;
-  const pool=left>0?`zostało ${left} z ${s.free} gratis w tym miesiącu`:`pula wyczerpana: ok. ${(s.price/1000).toFixed(3).replace(".",",")} USD za zapytanie`;
-  return `<button id="jamBtn" type="button" class="${left>0?"btn-acc":""}">${label||"Sprawdź korki na odcinkach"}<br><small style="font-weight:600">1 zapytanie · ${pool}</small></button>`;
+  // od 1.13.0 (decyzja właściciela 01.12.2026 18:35): zielony, mniejszy, tylko „Sprawdź korki” i małe liczby: zużyto / zostało
+  return `<button id="jamBtn" type="button" class="btn-go sbtn">${label||"Sprawdź korki"}<small>${left>0?`zużyto ${u} · zostało ${left} z ${s.free}`:`pula wyczerpana · ok. ${(s.price/1000).toFixed(3).replace(".",",")} USD`}</small></button>`;
 }
 function refreshObst(){
   const e=$("obst"); if(!e||!obstNow||e.dataset.key!==jamKey(obstNow.v)) return;
@@ -4072,7 +4080,9 @@ acctReady.then(()=>{ if(acct.state==="nocfg") meStart(); });
 $("saveMeas").onclick=()=>{ if(histAdd(last)){ $("msg").textContent="Zapisano w „🕘 Ostatnie trasy”: tam możesz nazwać pomiar, odtworzyć go z porównaniem albo usunąć."; } };
 $("lyrReports").onchange=e=>{ store.set("lyrReports",e.target.checked?"1":"0"); if(e.target.checked) loadReports(); drawReportsLayer(); settingsTouched(); };
 $("lyrLive").onchange=e=>{ store.set("lyrLive",e.target.checked?"1":"0"); $("liveLegend").hidden=!e.target.checked; if(e.target.checked) loadLive(); drawLiveLayer(); settingsTouched(); };
-$("lyrRail").onchange=e=>{ store.set("lyrRail",e.target.checked?"1":"0"); applyRail(); settingsTouched(); };
+/* „Tory i rogatki” (od 1.13.0, decyzja właściciela 01.12.2026 18:35): jeden przełącznik dla torów z przejazdami i zamkniętych rogatek, domyślnie włączony. */
+if(store.get("railMerged","")!=="1"){ store.set("lyrRail","1"); store.set("lyrTrain","1"); store.set("railMerged","1"); }
+$("lyrRail").onchange=e=>{ const v=e.target.checked?"1":"0"; store.set("lyrRail",v); store.set("lyrTrain",v); applyRail(); settingsTouched(); };
 applyRail();
 $("lyrOs").checked=store.get("lyrOs","1")==="1";
 try{ localStorage.removeItem("lyrTransit"); }catch(e){} // warstwa komunikacji miejskiej usunięta w 1.9.0

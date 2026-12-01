@@ -17,6 +17,22 @@ Szablon wpisu:
 
 ---
 
+## [1.13.1] - 2026-12-01
+
+Uwagi właściciela po wgraniu 1.13.0 (01.12.2026 18:35).
+
+### Poprawiono
+- Pusty fioletowy pasek nad kafelkami: pasek „📡 Udostępniasz lokalizację” był widoczny, choć nic nie było udostępniane (styl `display:flex` wygrywał z atrybutem `hidden`). Teraz `hidden` zawsze ukrywa element; to samo dotyczyło okna czatu.
+
+### Zmieniono
+- **Warstwy mapy w grupach:** Ty i ekipa · Trasy i ruch · Kolej · Popyt · Wygląd mapy.
+- **„Tory i rogatki”**: jeden przełącznik zamiast „Tory i przejazdy” i „Zamknięte rogatki”, domyślnie włączony (jednorazowo włączony też u osób, które miały go wyłączonego).
+- **Karta trasy:** zielone, mniejsze przyciski „Sprawdź korki” (pod spodem małe liczby: zużyto · zostało z 1000) i „Szczegółowe trasy”.
+- „Koszty i zużycie” → „Jak działa ta aplikacja”: wyjaśnienie, że kierunek i odległość Moich miejsc i znajomych na orbicie liczy telefon za darmo, a płatne są tylko adres przy dodaniu miejsca i minuty do zaznaczonych miejsc (pytanie właściciela 18:41).
+- Service worker: pamięć `taxi-radar-v1.13.1`.
+
+---
+
 ## [1.13.0] - 2026-12-01
 
 Zakres zaakceptowany przez właściciela 01.12.2026 ok. 16:00 (N1–N4), decyzje szczegółowe z ankiety 16:43–16:51 (`claude/DECYZJE-2026-12-01.md` w projekcie). **Przed wgraniem na Netlify opublikuj nowe zasady Firestore** (`firestore.rules`): bez nich znajomi, plemiona i czat zwrócą „brak uprawnień”. Zasady nie zostały sprawdzone na emulatorze (niedostępny w środowisku Claude): po publikacji sprawdź je w konsoli (Rules Playground) i w liście kontrolnej.
