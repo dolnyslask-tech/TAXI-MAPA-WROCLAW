@@ -1084,10 +1084,10 @@ Wgrana na Netlify 01.12.2026 ok. 3:34.
 
 **Do decyzji właściciela**
 - [x] **Konto organizacji a projekt prywatny:** właściciel zdecydował 01.12.2026 ok. 12:57: projekt stowarzyszenia (sekcje 10 i 16).
-- [ ] **Uchwała Zarządu** o projekcie Taxi Radar (dwóch członków Zarządu), sprawdzenie konfliktu interesów (§27), decyzja o przeniesieniu kluczy Map i Netlify na konto organizacji oraz o ewentualnych rozliczeniach z kierowcami (płatne usługi tylko po uchwale, §7 i §28).
+- [ ] **Uchwała Zarządu** (decyzja 01.12.2026: zadanie na później) o projekcie Taxi Radar (dwóch członków Zarządu), sprawdzenie konfliktu interesów (§27), decyzja o przeniesieniu kluczy Map i Netlify na konto organizacji oraz o ewentualnych rozliczeniach z kierowcami (płatne usługi tylko po uchwale, §7 i §28).
 - [ ] **Regulamin i polityka prywatności** przed udostępnieniem kont kierowcom (zbieramy e-maile, a przy K1/K4 także miejsca). `POMYSLY.md`, punkt 9. Warto skonsultować RODO.
 - [x] **Nazwa:** ujednolicona jako „Taxi Radar” w 1.12.0 (folder na komputerze i repozytorium zostają pod starymi nazwami; po instalacji z ekranu głównego nazwa zmieni się po ponownym dodaniu aplikacji).
-- [ ] **Repozytorium GitHub:** pull request #5 (1.10.0) czeka na scalenie; 1.11.0 nie jest w repozytorium (odłożone 01.12.2026). Na GitHub Pages logowanie Google zadziała tylko oknem (bez `_redirects`), e-mail działa.
+- [ ] **Repozytorium GitHub:** pull request **#6** (wersja 1.12.0, zawiera też 1.10 i 1.11; dokumentacja bez e-maili) czeka na scalenie przez właściciela; po scaleniu zamknij #5. Na GitHub Pages trasy nie działają, bo klucz Map „google mapsy” jest ograniczony do Netlify (decyzja 01.12.2026: na razie tylko Netlify); logowanie Google na Pages tylko oknem.
 
 **Do sprawdzenia w terenie albo w dzień**
 - [ ] Prognoza zamknięć rogatek a rzeczywistość (kilka przejazdów, różne pory). Dane płyną (10:30: 9 pociągów, 104 okna zamknięć w 30 min).
@@ -1101,7 +1101,7 @@ Wgrana na Netlify 01.12.2026 ok. 3:34.
 - [ ] Limity dzienne kluczy Map w Google Cloud (trasy 400, adresy 500) i lista API w ograniczeniu klucza: niesprawdzone (wymaga hasła).
 - [ ] Osobne klucze dla kierowców z limitami (punkt 12 listy Firebase).
 - [ ] E-mail niepotwierdzony nie blokuje konta (decyzja: bez zatwierdzania kont); nadużycia zatrzymuje zawieszenie lub blokada i limity.
-- [ ] Polityka prywatności przed zaproszeniem kierowców: w 1.12.0 doszły adresy (Moje miejsca), zdjęcia i zgłoszenia z punktem.
+- [ ] Polityka prywatności i regulamin przed zaproszeniem kierowców: **szkic gotowy** (`regulamin-i-prywatnosc-SZKIC.md`, 01.12.2026); do uzupełnienia (KRS, adres, kontakt), konsultacji RODO i przyjęcia przez Zarząd, potem link w aplikacji.
 - [ ] Netlify: dziś ok. 5 wgrań (75 z 300 kredytów); łączyć zmiany w paczki.
 - [ ] Brak kopii zapasowych Firestore (plan Spark); dane kont da się odtworzyć, ale role i klucze trzeba by nadać ponownie. Raz w miesiącu eksport listy użytkowników z panelu (K10) albo ręcznie.
 
@@ -1181,5 +1181,7 @@ Na początku nowej rozmowy z Claude:
 1. Dołącz pliki `DOKUMENTACJA.md`, `CHANGELOG.md` i w razie potrzeby `POMYSLY.md` z folderu `roza-kierunkow\dokumentacja` (przy zmianach w kodzie także `strona\index.html`), albo udostępnij Claude'owi folder `roza-kierunkow`.
 2. Napisz: „Kontynuujemy projekt Taxi Radar, wersja 1.12.0. Dokumentacja i changelog w załączniku. Chcę: [opis zmiany]. Zaktualizuj kod, wersję, CHANGELOG i dokumentację (pliki .md) i zapisz pliki w ich stałych miejscach.”
 3. Po zmianach wgraj folder `strona` na Netlify i sprawdź numer wersji w Ustawieniach.
+
+**Stan na zamknięcie rozmowy 01.12.2026 ok. 15:45:** wersja 1.12.0 gotowa w folderze `strona` (testy: 85 + 81 OK), zasady Firestore opublikowane (z polami `cat`, `on` dla Moich miejsc), Places API (New) włączone i dopisane do klucza „google mapsy”, klucz przeglądarkowy Firebase ograniczony do adresów aplikacji, pull request #6 w repozytorium. **Następny krok w nowej rozmowie:** wgrać folder `strona` na Netlify i przejść „Listę kontrolną po wdrożeniu wersji 1.12.0” (sekcja 17). Otwarte: uchwała Zarządu (§27), regulamin i polityka prywatności (szkic), scalenie PR #6.
 
 Instrukcja pierwszego wdrożenia (Google Cloud, Netlify, telefon) jest w dokumencie „Róża kierunków: wdrożenie krok po kroku” (dawna nazwa) w Claude: https://claude.ai/artifact/1ddiXeH3o3CCjvZrVnZ4zd . Opisuje stan z wersji 1.0. Aktualny sposób wdrażania (tylko folder `strona`) opisują sekcje 13 i 14 tej dokumentacji.
