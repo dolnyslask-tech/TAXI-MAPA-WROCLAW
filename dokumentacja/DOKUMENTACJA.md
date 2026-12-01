@@ -1,8 +1,8 @@
 # Taxi Radar: dokumentacja
 
-**Aktualna wersja: 1.12.0** · stan na 2026-12-01
+**Aktualna wersja: 1.13.0** · stan na 2026-12-01 (przygotowana, przed wgraniem; na Netlify działa 1.12.0)
 
-> Aplikacja: **https://peppy-fox-ecfa2a.netlify.app** (Netlify, ręczne wgrywanie folderu `strona`). Repozytorium `dolnyslask-tech/TAXI-MAPA-WROCLAW` (pull request #6 z wersją 1.12.0 czeka na scalenie); GitHub Pages bez tras, bo klucz Map jest ograniczony do Netlify. Firebase: projekt `roza-konta` (konto dolnyslask.tech, plan Spark). Kopia w repozytorium: bez adresów e-mail i danych prywatnych kont.
+> Aplikacja: **https://peppy-fox-ecfa2a.netlify.app** (Netlify, ręczne wgrywanie folderu `strona`). Repozytorium `dolnyslask-tech/TAXI-MAPA-WROCLAW` (pull request #6 z wersją 1.12.0 czeka na scalenie; 1.13.0 na gałęzi `wersja/1.13.0`); GitHub Pages bez tras, bo klucz Map jest ograniczony do Netlify. Firebase: projekt `roza-konta` (konto dolnyslask.tech, plan Spark). Kopia w repozytorium: bez adresów e-mail i danych prywatnych kont.
 
 > Ten plik zawsze opisuje **aktualną** wersję narzędzia. Historia zmian jest w `CHANGELOG.md`.
 > Dokumentacja jest prowadzona wyłącznie w plikach .md (od 2026-11-29). Większe pomysły i propozycje z researchem są w `POMYSLY.md`.
@@ -344,6 +344,19 @@ Liczą się wyłącznie dane wgrane przez administratora: komplet „osiedle →
 - **Ogłoszenia** (`announcements`): administrator publikuje kafelek z tytułem, treścią i zdjęciem (ok. 140 KB); pobierane po zalogowaniu i przy otwarciu panelu (najwyżej co 10 min); nowe oznacza kropka.
 - **Zużycie użytkownika:** zużycie konta w miesiącu, wartość wg cennika, limity i ile zostało, zestawienia zapisane przez administratora (`bills`). Monitorowanie zużycia, nie rachunek: aplikacja nie pobiera opłat (płatne usługi stowarzyszenia wymagałyby uchwały, statut §7 i §28).
 
+### Moja lokalizacja, znajomi, plemiona i czat (od 1.13.0)
+
+Decyzje właściciela 01.12.2026 (N1–N4). Bez serwera i bez AI, w tej samej bazie Firestore (plan Spark: 0 zł, po przekroczeniu dziennego limitu baza staje do ok. 9:00).
+
+- **Moja lokalizacja (wszyscy zalogowani):** niebieska pulsująca kropka z GPS telefonu, tylko przy otwartej aplikacji; nie trafia do bazy ani do Google. Warstwa „Moja lokalizacja” (domyślnie włączona), przycisk „◎ Do mnie” nad warstwami.
+- **Kto ma dostęp:** panel „👥 Znajomi i plemię”, warstwa „Znajomi” i udostępnianie tylko dla kont z polem `tester` (ustawia administrator w tabeli użytkowników) i dla administratora. Decyzja: do czasu regulaminu i polityki prywatności tylko testerzy.
+- **Znajomi:** dokument `friends/{uidA_uidB}` (osoby, status, kto zaprosił, nazwy, kto komu udostępnia, ostatnia wiadomość). Dodanie: e-mail (`invites/f_{uid}_{e-mail}`; aplikacja nie wysyła e-maili, adresat widzi zaproszenie po zalogowaniu), kod lub link (`codes/{KOD}`, 7 dni; kto użyje kodu, od razu jest znajomym właściciela), „+ Znajomy” przy członku plemienia (czeka na akceptację).
+- **Udostępnianie lokalizacji:** główny przełącznik i wybór osób (przy każdym znajomym). Dokument `locs/{uid}`: pozycja, dokładność, czas i lista osób, które mogą go czytać. Wysyłka co 15 s w jeździe (przesunięcie > 30 m), na postoju co 10 min, po 1600 wysyłkach w dobie Google co 60 s. Odbiór: jedno nasłuchiwanie na żywo, tylko przy otwartej aplikacji. Wyłączenie tylko ręczne (decyzja właściciela); po 8 h pasek pyta „Nadal udostępniać?”. Wyłączenie i wylogowanie usuwają dokument z pozycją.
+- **Tło:** strona (PWA) nie ma GPS przy zablokowanym ekranie ani w tle. Aplikacja trzyma ekran włączony, gdy jest otwarta; po zamknięciu znajomi widzą ostatnią pozycję z wiekiem (szara po 5 min). Praca w tle wymagałaby aplikacji ze sklepu (`POMYSLY.md`, punkt 9).
+- **Plemiona:** `tribes/{id}` (nazwa, znak 160 px z kadru, administratorzy, członkowie do 50, nazwy, widoczność na liście, ostatnia wiadomość), prośby `tribes/{id}/req/{uid}`, zaproszenia `invites/t_{plemię}_{e-mail albo uid}`. Jedna osoba = jedno plemię. Administrator plemienia: nazwa i znak, przyjmowanie próśb, zaproszenia, role, usuwanie członków; ostatni członek usuwa plemię.
+- **Czat:** `fchats/{uidA_uidB}/msgs` i `tchats/{plemię}/msgs` (tekst do 500 znaków, zdjęcie do ok. 120 KB, `exp` = +30 dni). Na żywo 50 ostatnich; licznik nowych na panelu z pola `last` znajomości albo plemienia (bez czytania wiadomości). Usuwa autor, w czacie plemienia administrator plemienia, zawsze administrator aplikacji. „Zgłoś” zapisuje kopię w `abuse` dla administratora. Wiadomości po 30 dniach usuwa przycisk „Usuń wygasłe wpisy” (plan Spark nie ma automatów po stronie serwera).
+- **Koszt w bazie (szacunek):** wiadomość = 2 zapisy (wiadomość i znacznik) + 1 odczyt u każdego, kto ma czat otwarty; zasady sprawdzają uprawnienia dodatkowymi odczytami (`get`) przy wiadomościach, zaproszeniach i plemieniu, ale nie przy wysyłce lokalizacji. Administrator widzi sumę dzisiejszych odczytów i zapisów z liczników urządzeń (ostrzeżenie od 80%); dokładne liczby: konsola Firebase → Usage.
+
 ### Orbita, trasy na mapie i tory (od 1.12.0)
 
 - **Orbita:** kółka na obrzeżu siatki w kierunku (azymucie) od miejsca pomiaru; bliższe niż 32 px są rozsuwane o 7°. Kafelki od 9: liczba minut w kolorze kafelka; Moje miejsca: ikona i minuty.
@@ -435,6 +448,9 @@ Zmiany zapisuje przycisk **Zapisz**, a pod nim pojawia się komunikat „Zapisan
 | `searchMode`, `plKw`, `plRating`, `plRadius`, `plOpen` | tryb „Co sprawdzać” i filtry wyszukiwania miejsc (od 1.12.0) | `dirs` |
 | `routesOff` | trasy ukryte okiem na kafelku (od 1.12.0) | brak |
 | `placesOrbit` | Moje miejsca na orbicie (1/0, od 1.12.0) | `1` |
+| `lyrMe`, `lyrFriends` | warstwy „Moja lokalizacja” i „Znajomi” (1/0, od 1.13.0) | `1` |
+| `shareOn`, `shareStart`, `shareAsked`, `shareDay` | udostępnianie lokalizacji: włączone, od kiedy (pytanie po 8 h), liczba wysyłek w dobie Google (od 1.13.0) | `0` |
+| `friendRecv`, `chatSeen`, `myCode` | znajomi ukryci na mapie, ostatnie odczytanie czatów, mój kod znajomego (od 1.13.0) | — |
 | `routeHist`, `myPlaces` | kopie Ostatnich tras i Moich miejsc z konta (od 1.12.0) | — |
 | `repAt`, `annSeen` | czas ostatniego zgłoszenia (odstęp 1 min) i ostatniego otwarcia ogłoszeń (od 1.12.0) | — |
 
@@ -702,7 +718,7 @@ Przy zleceniu zmiany Claude'owi napisz: „Aktualizacja Taxi Radar: [opis]. Zakt
 
 ## 15. Pomysły i ich stan
 
-Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.12.0). Szczegóły i research większych pomysłów: `POMYSLY.md`.
+Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.13.0). Szczegóły i research większych pomysłów: `POMYSLY.md`.
 
 | Pomysł | Stan | Uwagi |
 | --- | --- | --- |
@@ -752,7 +768,8 @@ Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.12.0
 | Przyciski „Nawiguj”: Google Maps, Waze, na Androidzie „Inna aplikacja” | wdrożone (1.6.0) | 0 zł; Yanosik nadal jako pomysł (`POMYSLY.md`, punkt 11) |
 | Pozycje autobusów i tramwajów MPK na żywo | odłożone | otwarte dane Wrocławia, wymaga pośrednika |
 | Warstwa „Komunikacja miejska” (Google) | usunięta (1.9.0) | ciemny styl mapy ukrywał linie; decyzja D9 |
-| Znajomi obok i spotkania (akceptacje 0/2 → 2/2, czat, grupy) | propozycja: plan minimum „zaproszenie linkiem” bez serwera (D8) | pełna wersja wymaga kont i aplikacji natywnej; `POMYSLY.md`, punkt 8 |
+| Znajomi obok i spotkania (akceptacje 0/2 → 2/2, czat, grupy) | znajomi, lokalizacja, plemiona i czat wdrożone w 1.13.0 (N2–N4, tylko testerzy); spotkania przez link: pomysł na później | praca w tle wymaga aplikacji natywnej; `POMYSLY.md`, punkt 8 |
+| Moja lokalizacja na żywo (niebieska kropka, „Do mnie”) | wdrożone (1.13.0) | N1, 0 zł |
 | Wspólny licznik dla kilku urządzeń | wdrożone (1.11.0) | suma urządzeń konta |
 | Układ na pół ekranu (Android, podzielony ekran z Uberem) | pomysł | dopasowanie kafelków do połowy wysokości ekranu |
 | Ostatni wynik po ponownym otwarciu (z godziną, bez zapytań) | wdrożone (1.9.0) | D1 |
@@ -1121,6 +1138,24 @@ Symulowana przeglądarka (jsdom) z podstawionym Google, Transitous i Firebase (b
 | Poprawki po przeglądzie (ok. 3:20): sekcja „Przejazdy” rozwijana i zwinięta, krótki nagłówek, wiersz z godzinami rogatek, przejazdem, „trasa N” i pociągiem, stan zostaje przy odświeżaniu, czerwony znak z godzinami na trasie, katalog z godziną dojazdu, wyszukiwanie adresu z obszarem Wrocławia | OK (razem 75 z 75) |
 | Poprawki po przeglądzie (ok. 3:10): napis „Taxi Radar”, brak mikrofonu, pole adresu tylko pod kafelkami, ✕ na kafelkach wariantów (usuwa jeden, bez zapytań, pozostały działa), 4 adresy (limit 15), dymek przejazdu z szacowanym zamknięciem i dopiskiem, ✕ zamyka | OK (razem 68 z 68) |
 
+### Test wersji 1.13.0 przed wdrożeniem (2026-12-01, ok. 17:20)
+
+Symulowana przeglądarka (jsdom), dwa telefony na wspólnej bazie Firestore w pamięci z nasłuchiwaniem na żywo: **76 z 76** sprawdzeń `test113.js`, a także 81 z 81 (`test112.js`) i 85 z 85 (`test111.js`). Wygląd panelu i czatu sprawdzony zrzutami (Chrome, 390 px). Sprawdzone m.in.: konto bez flagi tester nie widzi panelu; kropka i „Do mnie”; flaga tester z tabeli administratora; kod znajomego, zaproszenie e-mailem, usuwanie; wysyłka lokalizacji (15 s w jeździe, nic na postoju poniżej 30 m, sygnał po 10 min, po 1600 wysyłkach co 60 s), odbiór na mapie i orbicie, ukrywanie znajomego, pytanie po 8 h; czat (licznik nowych, odczytanie, „Zgłoś”, usuwanie); plemię (założenie, zaproszenie e-mailem, role, usunięcie, prośba z listy, czat plemienia, jedno plemię na osobę); zgłoszenia i sprzątanie u administratora, stan limitu bazy z ostrzeżeniem od 80%; zatrzymanie nasłuchiwania i GPS w tle; wyłączenie i wylogowanie usuwają pozycję.
+
+**Nie sprawdzone:** zasady Firestore (emulator niedostępny w środowisku Claude) i prawdziwe telefony (GPS, kilka urządzeń naraz).
+
+### Lista kontrolna po wdrożeniu wersji 1.13.0
+
+Najpierw: Firebase → Firestore → Rules → wklej `firestore.rules` → Publish. Potem wgranie folderu `strona` (`nawigacja.md`, rozdział 11).
+- [ ] G1. Stopka „wersja 1.13.0”; kropka lokalizacji po pomiarze, „◎ Do mnie”.
+- [ ] G2. Administrator: ✎ przy koncie testera → „Tester” → Zapisz; tester po otwarciu 👤 widzi „👥 Znajomi i plemię”.
+- [ ] G3. Kod: „Mój kod i link” → „Wyślij link” na drugi telefon → otwarcie linku dodaje znajomego.
+- [ ] G4. Udostępnianie: zaznacz „Udostępniaj moją lokalizację” → pasek 📡 na górze; na drugim telefonie fioletowe kółko na mapie i orbicie, wiek pozycji; „Wyłącz” → kółko znika.
+- [ ] G5. Czat znajomych: wiadomość, zdjęcie, licznik 💬 na drugim telefonie, „Zgłoś”, „Usuń”.
+- [ ] G6. Plemię: założenie ze znakiem, zaproszenie e-mailem, przyjęcie, rola administratora, prośba z listy plemion, czat plemienia.
+- [ ] G7. Administrator: „Zgłoszenia z czatu”, „Usuń wygasłe wpisy”, linia „Baza dziś”.
+- [ ] G8. Konsola Firebase → Firestore → Usage po dniu testów: odczyty i zapisy w limicie.
+
 ### Lista kontrolna: założenie Firebase (01.12.2026)
 
 Szczegóły każdego kroku: sekcja 5, „Firebase: konta”. Kroki 1–8 wykonał Claude w przeglądarce właściciela ok. 10:35–10:45 (regulamin Firebase zaakceptowany po zgodzie właściciela).
@@ -1148,5 +1183,7 @@ Na początku nowej rozmowy z Claude:
 1. Udostępnij folder `roza-kierunkow` (albo dołącz `DOKUMENTACJA.md`, `CHANGELOG.md`, `nawigacja.md`, przy zmianach w kodzie także `strona\index.html`).
 2. Napisz: „Kontynuujemy Taxi Radar 1.12.0, wgrane na Netlify, przechodzimy listę kontrolną (sekcja 17), potem nowe zmiany: [opis]”.
 3. Po zmianach wgraj folder `strona` na Netlify (`nawigacja.md`, rozdział 11) i sprawdź wersję w stopce.
+
+**Stan 01.12.2026 ok. 17:30:** wersja 1.13.0 (N1–N4) gotowa na gałęzi `wersja/1.13.0` w środowisku Claude i w paczce .zip; testy 76 + 81 + 85 OK. Przed wgraniem: lista kontrolna 1.12.0, przegląd zmian przez właściciela, publikacja nowych zasad Firestore. Decyzje: `claude/DECYZJE-2026-12-01.md` (projekt Claude).
 
 **Stan na zamknięcie rozmowy 01.12.2026 ok. 16:00:** wersja 1.12.0 gotowa w folderze `strona` (testy 81 + 85 OK), zasady Firestore opublikowane (z polami `cat`, `on`, `icon` dla Moich miejsc), Places API (New) włączone i dopisane do klucza „google mapsy”, klucz przeglądarkowy Firebase ograniczony do adresów aplikacji, pull request #6 w repozytorium. Otwarte sprawy: sekcja 17, „Punkty kontrolne”. Następne funkcje: `POMYSLY.md`, „Następny etap” (N1–N4).

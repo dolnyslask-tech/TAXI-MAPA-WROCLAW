@@ -17,6 +17,30 @@ Szablon wpisu:
 
 ---
 
+## [1.13.0] - 2026-12-01
+
+Zakres zaakceptowany przez właściciela 01.12.2026 ok. 16:00 (N1–N4), decyzje szczegółowe z ankiety 16:43–16:51 (`claude/DECYZJE-2026-12-01.md` w projekcie). **Przed wgraniem na Netlify opublikuj nowe zasady Firestore** (`firestore.rules`): bez nich znajomi, plemiona i czat zwrócą „brak uprawnień”. Zasady nie zostały sprawdzone na emulatorze (niedostępny w środowisku Claude): po publikacji sprawdź je w konsoli (Rules Playground) i w liście kontrolnej.
+
+### Dodano
+- **N1 Moja lokalizacja:** niebieska, pulsująca kropka na mapie (GPS telefonu, nic nie trafia do bazy ani do Google), warstwa „Moja lokalizacja” domyślnie włączona, przycisk „◎ Do mnie” (mapa nie podąża sama).
+- **N2 Znajomi z lokalizacją** (panel „👥 Znajomi i plemię”): zaproszenia po e-mailu, kodem lub linkiem (`?znajomy=KOD`, ważny 7 dni) i z listy plemienia; przy każdym znajomym „udostępnia Ci lokalizację: tak/nie” z wiekiem pozycji, przełączniki „Udostępniaj moją lokalizację” i „Pokazuj na mapie i orbicie”; znajomi na mapie i na orbicie (kierunek i km od miejsca pomiaru), karta znajomego z nawigacją i czatem. Główny przełącznik „📡 Udostępniam lokalizację”, pasek na ekranie głównym z „Wyłącz”, po 8 h pytanie „Nadal udostępniać?” (bez automatycznego wyłączania, decyzja właściciela).
+- **Budżet lokalizacji w darmowym limicie:** wysyłka co 15 s w jeździe (przesunięcie > 30 m), co 10 min na postoju, po 1600 wysyłkach w dobie Google co 60 s. 5 osób przez 24 h, każda oglądana przez 4: najwyżej 8 000 zapisów (40%) i 32 000 odczytów (64%) dziennego limitu.
+- **N3 Plemiona:** zakładanie (nazwa, znak ze zdjęcia z kadrem jak w Moich miejscach, widoczność na liście), role administrator i członek, do 50 członków, jedno plemię na osobę; dołączanie przez zaproszenie (e-mail albo znajomy), prośbę z publicznej listy plemion (administrator przyjmuje); nadawanie i odbieranie roli, usuwanie członków, opuszczanie i usuwanie plemienia.
+- **N4 Czat** znajomych i plemienia: 50 ostatnich wiadomości na żywo, zdjęcia (zmniejszane do ok. 120 KB), przechowywanie 30 dni, usuwanie (autor, administrator plemienia w czacie plemienia, administrator aplikacji), „Zgłoś” do administratora, licznik nowych wiadomości i zaproszeń na panelu.
+- **Administrator:** pole „Tester” przy koncie (znajomi, lokalizacja, plemiona i czat tylko dla testerów; administrator zawsze), stan dziennego limitu bazy z liczników urządzeń z ostrzeżeniem od 80%, „Zgłoszenia z czatu”, sprzątanie wiadomości starszych niż 30 dni i wygasłych kodów.
+- Testy `narzedzia/testy/test113.js` (dwa telefony na wspólnej bazie w pamięci).
+
+### Zmieniono
+- Zasady Firestore: nowe zbiory `friends`, `locs`, `invites`, `codes`, `tribes` (z `req`), `fchats`, `tchats`, `abuse`; pola `tester` (tylko administrator) i `nick` (użytkownik).
+- Dzienny licznik bazy na urządzeniu liczony w dobie Google (limity Spark odnawiają się ok. 9:00), urządzenie zapisuje go w swoich licznikach.
+- Kadrowanie zdjęcia działa dla Moich miejsc i znaku plemienia.
+- Service worker: pamięć `taxi-radar-v1.13.0`.
+
+### Poprawiono
+- `README.md`: adres GitHub Pages wielkimi literami (zamiast pull requestu #3).
+
+---
+
 ## [1.12.0] - 2026-12-01
 
 Zmiany zlecone przez właściciela 01.12.2026 (12:57, 13:45, 14:42, 15:18, 15:30, 15:46), zebrane w jednej wersji przed wgraniem. Zasady Firestore opublikowane 01.12.2026 (ostatnio ok. 15:55, zgodne wstecz z 1.11.0); Places API (New) włączone i dopisane do klucza Map; klucz przeglądarkowy Firebase ograniczony do adresów aplikacji. **Do wgrania na Netlify** (folder `strona`).

@@ -89,7 +89,7 @@ async function login(E,email,pw){ E.d.getElementById('acctBtn').click(); await s
   ok(E.d.getElementById('go').disabled&&/Zaloguj/.test(E.d.getElementById('go').textContent),'niezalogowany: przycisk „Sprawdź” wyłączony');
   await E.w.eval('check("test")'); await sleep(100);
   ok(E.calls.routes.length===0,'niezalogowany: zero zapytań o trasy (także auto)');
-  ok(E.d.getElementById('ver').textContent==='Taxi Radar · wersja 1.12.0','stopka: Taxi Radar · wersja 1.12.0');
+  ok(E.d.getElementById('ver').textContent==='Taxi Radar · wersja 1.13.0','stopka: Taxi Radar · wersja 1.12.0');
   gate.querySelector('#gateLogin').click(); await sleep(20);
   ok(!E.d.getElementById('acctSheet').hidden,'przycisk w komunikacie otwiera logowanie');
   // nowe konto bez zatwierdzania
