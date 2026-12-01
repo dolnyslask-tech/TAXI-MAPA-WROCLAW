@@ -1,4 +1,6 @@
-# Róża kierunków: historia zmian
+# Taxi Radar: historia zmian
+
+Nazwa od 1.12.0: **Taxi Radar** (wcześniej „Róża kierunków”; starsze wpisy zostawiają dawną nazwę).
 
 Każda aktualizacja ma tu swój wpis. Najnowsze na górze.
 Numer wersji: `GŁÓWNA.FUNKCJE.POPRAWKI` (zasady w `DOKUMENTACJA.md`, sekcja 14).
@@ -12,6 +14,174 @@ Szablon wpisu:
 ### Poprawiono
 ### Usunięto
 ```
+
+---
+
+## [1.12.0] - 2026-12-01
+
+Zmiany zlecone przez właściciela 01.12.2026 (12:57, 13:45, 14:42, 15:18, 15:30, 15:46), zebrane w jednej wersji przed wgraniem. Zasady Firestore opublikowane 01.12.2026 (ostatnio ok. 15:55, zgodne wstecz z 1.11.0); Places API (New) włączone i dopisane do klucza Map; klucz przeglądarkowy Firebase ograniczony do adresów aplikacji. **Do wgrania na Netlify** (folder `strona`).
+
+### Dodano
+- **Dostęp tylko po zalogowaniu:** bez konta komunikat „Zaloguj się” i zero zapytań (także odświeżanie automatyczne i mapa ostatniego wyniku); konta bez zatwierdzania; „Pokaż demo” działa bez konta.
+- **Stan konta i limity:** administrator zawiesza (klucz zostaje) albo blokuje konto (przydzielony klucz odebrany i usuwany z telefonu), z powodem widocznym dla użytkownika; limity na osobę w miesiącu (domyślnie 2000 tras, 150 sprawdzeń korków, 3000 adresów) i 300 tras dziennie na urządzenie; profil odświeżany co 15 min.
+- **Przypomnienie administratora po blokadzie:** „🔔 Usuń klucz „kierowca-N”” z linkiem do Danych logowania w Google Cloud i „Zrobione”.
+- **Koszt na przycisku przed kliknięciem:** liczba zapytań jednego naciśnięcia i szacowany koszt (0 zł w darmowej puli albo cena w zł i USD).
+- **Tryb wyszukiwania** („Co sprawdzać” pod przyciskiem): różne kierunki na dystansie (suwak) albo **miejsca z Google Maps w różnych kierunkach** (słowo kluczowe, ocena od, promień, tylko otwarte teraz): 1 zapytanie Places API (New) Text Search Pro (5000 gratis w miesiącu), najbliższe miejsce w każdym z 8 kierunków na kafelku kierunku, do 8 tras.
+- **Ostatnie trasy:** „💾 Zapisz pomiar”, nazwa, „▶ Odtwórz i porównaj z teraz” (te same punkty, karta wtedy/teraz z różnicą minut), usuwanie; zapis w telefonie i w koncie (1 dokument, bez przebiegu tras; zapis i odczyt w darmowym limicie bazy). Poprzedni pomiar zapisuje się sam przy nowym miejscu pomiaru i przed wyszukaniem miejsc.
+- **Moje miejsca:** do 30 punktów odniesienia w kategoriach (nazwa, adres albo miejsce pomiaru, opis, zdjęcie z **kadrem ikony** palcem i suwakiem); zaznaczanie pojedyncze i całych kategorii, które miejsca dostają minuty dojazdu (1 trasa na miejsce przy pomiarze, zapamiętane w koncie, ostrzeżenie w panelu); ikony na orbicie, na mapie i karta miejsca.
+- **Orbita** wokół siatki: kółka w kierunku od miejsca pomiaru dla kafelków od 9 (minuty w kolorze kafelka) i Moich miejsc (minuty w kolorze filtra).
+- **Zgłoszenia z drogi** (rogatki zamknięte 15 min, wypadek albo korek 30 min, blokada albo roboty 2 h; GPS; warstwa mapy) i **potwierdzanie prognozy rogatek** z dymka przejazdu („Zamknięty / Otwarty teraz”, zgodność w narzędziach administratora).
+- **Popyt od kierowców:** komplet danych osiedli (poziom 1–4) wgrywany przez administratora (wklejenie albo CSV, sprawdzenie nazw); lista osiedli i warstwa mapy. Bez AI.
+- **Ogłoszenia** (kafelki administratora ze zdjęciem i tekstem) i **Zużycie użytkownika** (zużycie, limity, zestawienia miesięczne od administratora; monitorowanie, nie rachunek).
+- **Panel administratora jako tabela** (⏸ zawieś, ▶ odwieś, ✎ edycja pod wierszem) i „Narzędzia administratora” (zapis zużycia w kontach, CSV, zgodność prognozy rogatek, usuwanie wygasłych zgłoszeń).
+- **Trasy na mapie:** przełącznik wszystkich tras i oko na każdym kafelku.
+- **Tory, po których jeżdżą pociągi:** `tory-pociagi.json` (145 km linii z przebiegów pociągów osobowych Transitous, dokładność kilku metrów); tory z OpenStreetMap jako cienkie tło.
+- Pozycja „Wyszukiwanie miejsc” w kosztach; każda operacja na bazie liczona z przyczyną (odczyty, zapisy, usunięcia, e-maile z konta).
+- Błędy aplikacji widoczne na ekranie („Błąd aplikacji: …”).
+
+### Zmieniono
+- **Nazwa Taxi Radar** w aplikacji (stopka, nazwa przy instalacji, teksty) i w dokumentacji.
+- **Wygląd:** nagłówek w karcie bez godziny pomiaru; zielony przycisk „Sprawdź najszybszą trasę” (wcześniej „Sprawdź teraz”); „Wpisz punkt docelowy” z zielonym „Dodaj”, bez licznika i opisu; po dodaniu adresu jego kafelek otwiera się sam; środkowy kafelek otwiera okienko „Skąd mierzyć?” na siatce zamiast panelu na dole; panel Konto jako karta z etykietami; usunięte napisy „pasek po prawej…”, „Powered by Google” (atrybucja jest na mapie), „wszystkie warstwy są w cenie mapy”, opis stref, legenda przejazdów i „Biała kropka…”.
+- **Domyślnie włączone warstwy:** trasy, nazwy osiedli, nazwy ulic, tory i przejazdy, zamknięte rogatki (nowe), zgłoszenia, Moje miejsca; wybór zapamiętuje konto.
+- **Logowanie Google na iPhonie, iPadzie i w aplikacji z ekranu głównego:** od razu przekierowanie zamiast okna.
+- Zasady Firestore (`firestore.rules`): nowe zbiory (`users/{uid}/data`, `users/{uid}/places`, `reports`, `live`, `xfeedback`, `announcements`, `adminTodo`), pola tylko dla administratora, konto zawieszone i zablokowane nie zapisuje i nie czyta danych wspólnych.
+- Service worker: pamięć `taxi-radar-v1.12.0`, adresy logowania `/__/` nigdy z pamięci.
+- Projekt traktowany jako projekt stowarzyszenia (decyzja właściciela; uchwała Zarządu i §27 do załatwienia).
+
+### Poprawiono
+- Przycisk logowania na iPhonie nie reagował (zgłoszenie 14:50).
+- Na mapie mogły zostać dwa zestawy tras po szybkiej zmianie miejsca pomiaru; rysuje się tylko najnowszy wynik.
+- Ikony Moich miejsc na mapie były prawie niewidoczne (zdjęcie bez przycięcia w znaczniku 22 px).
+
+### Bezpieczeństwo
+- Klucz przeglądarkowy Firebase działa tylko z adresów aplikacji (Netlify, GitHub Pages, `roza-konta.firebaseapp.com`).
+
+---
+
+## [1.11.0] - 2026-12-01
+
+Zmiany zlecone przez właściciela 01.12.2026 ok. 2:45–3:25, po wgraniu 1.10.0. Wgrana na Netlify 01.12.2026 ok. 3:34. Projekt Firebase `roza-konta` założony 01.12.2026 ok. 10:40 (konto dolnyslask.tech, plan Spark), dodany `strona/firebase-config.json`. Pełna wersja z kontami wgrana ok. 12:15; logowanie Google działa, administrator: konto administratora w domenie dolnyslask.tech (od 12:22).
+
+### Dodano
+- Katalog utrudnień w karcie wybranej trasy (szczegóły kafelka, warianty, własne adresy), w kolejności jazdy z odległością od miejsca pomiaru: przejazdy kolejowe na trasie ze stanem przy dojeździe (otwarty: brak pociągów osobowych w prognozie, możliwe zamknięcie, prawdopodobnie zamknięty z czasem czekania i pociągiem, poza zakresem prognozy) z dopiskiem, że prognoza dotyczy tylko zarejestrowanych pociągów osobowych; korki na odcinkach z Google (Korek / Wolniej, ulica, długość), pogrubione na mapie.
+- Korki na odcinkach tylko na przycisk „Sprawdź korki na odcinkach” w karcie trasy (decyzja właściciela 01.12.2026, bo to osobna, ograniczona pula): 1 zapytanie Routes API z ruchem na trasie (`TRAFFIC_ON_POLYLINE`, taryfa Compute Routes Enterprise, 1000 gratis w miesiącu), zapamiętane do następnego „Sprawdź teraz”; na przycisku stan puli („zostało X z 1000”, po wyczerpaniu cena); nowa pozycja 4 w zestawieniu kosztów (przyczyna, procent puli, ostrzeżenie od 80%), liczona też w koncie i w panelu administratora.
+- Konta użytkowników (Firebase, decyzje D1 i F1-A): przycisk 👤 u góry i panel Konto; logowanie kontem Google i e-mailem z hasłem, zakładanie konta z potwierdzeniem e-maila, reset hasła; profil z rolą (użytkownik / administrator); klucz API przydzielany przez administratora i używany automatycznie po zalogowaniu (własny klucz ma pierwszeństwo, wylogowanie usuwa klucz z konta); ustawienia zapisywane w koncie i przywracane na innych telefonach; liczniki zużycia każdego urządzenia w koncie i ich suma w „Koszty i zużycie”; panel administratora: użytkownicy, zużycie w miesiącu, wartość wg cennika, udział w koszcie, zmiana roli, przydział klucza.
+- Konfiguracja Firebase z pliku `firebase-config.json` (do utworzenia przez administratora) albo wklejona w panelu Konto (tylko ten telefon, także jako fragment z konsoli); bez konfiguracji biblioteka Firebase się nie wczytuje.
+- `dokumentacja/firestore.rules` (zasady dostępu: rolę i klucz zmienia tylko administrator) i `firebase-config.przyklad.json`.
+- Warstwa „Nazwy ulic” (domyślnie włączona, do odznaczenia): nazwy ulic Google na ciemnej mapie.
+- Nazwy 8 przejazdów bez nazwy drogi w OpenStreetMap: „Przejazd przy ul. …” od najbliższej ulicy (pole `b` w `przejazdy.json`, lista `NAZWY_RECZNE` w `przejazdy2json.py`); w sekcji „Przejazdy” dwa sąsiednie przejazdy o tej samej nazwie i ten sam pociąg to jeden wiersz.
+- Logowanie Google na Netlify przez adres aplikacji: `strona/_redirects` (przekazanie `/__/auth/` do Firebase) i `authDomain` ustawiany na adres Netlify; w Google Cloud dopisany adres powrotny.
+- Koszty i zużycie: osobne pozycje „Konta: logowanie (Firebase Authentication)” i „Konta: zapis danych (Firestore)” z projektem, planem, limitami, licznikami tego urządzenia (dziś i w miesiącu, logowania) i linkami do konsoli dla administratora (16 pozycji).
+- Własny klucz API zsynchronizowany z kontem: „Zapisz klucz” w panelu 🔑 Klucze API po zalogowaniu zapisuje go także w koncie (`ownKey`), klucz z telefonu trafia do konta przy logowaniu, na innych urządzeniach pojawia się sam; własny ma pierwszeństwo przed przydzielonym; panel administratora pokazuje, kto ma własny klucz. Zasady Firestore: użytkownik może zmieniać `ownKey` (opublikowane w konsoli).
+- Otwarcie 👤 odświeża profil z konta (rola i klucz od administratora działają bez ponownego logowania).
+- `dokumentacja/nawigacja.md`: przewodnik dla użytkowników i administratora.
+- ✕ na tymczasowych kafelkach wariantów (np. 9 i 10): usuwa tylko ten kafelek, bez zapytań.
+- Przejazdy na narysowanych trasach: znak w kolorze stanu przy dojeździe (czerwony zamknięty, żółty może być zamknięty, zielony otwarty, szary brak prognozy) z godzinami rogatek; stuknięcie otwiera dymek.
+- Dymek po stuknięciu znaku przejazdu na mapie: stan teraz i szacowane zamknięcia rogatek w najbliższych 30 min (godziny, za ile minut, pociągi), z dopiskiem o pociągach osobowych.
+
+### Zmieniono
+- Przyciski Google Maps i Waze (na Androidzie też „Inna aplikacja”) są w karcie każdej trasy, a nie w osobnym bloku „Nawiguj”; stuknięcie przycisku nie zmienia wybranej trasy.
+- Zestawienie kosztów: 15 pozycji; „Zapis danych i konta” z licznikiem odczytów i zapisów Firebase tego urządzenia.
+- Wybrana trasa ma niebieską ramkę także wtedy, gdy jest najszybsza.
+- Panel rogatek pod mapą zastąpiony rozwijaną sekcją „🚧 Przejazdy”: jedno zdanie w nagłówku (np. „16:44 zamknięcie Awicenny (+2 w 30 min)”), po rozwinięciu jedna linia na zamknięcie: godziny rogatek, przejazd, „trasa N”, za ile minut, pociąg; krótkie wyjaśnienie i źródła. Widoczna zawsze, gdy pobierane są pociągi.
+- Katalog utrudnień: przejazdy krótszym językiem, zawsze z godzinami rogatek i dojazdu.
+- Wyszukiwanie adresu (własny adres i miejsce pomiaru) domyślnie we Wrocławiu (podpowiedź obszaru dla Google, tylko Polska); inne miasto trzeba dopisać.
+- Napis u góry aplikacji i tytuł karty: „Taxi Radar” zamiast „Róża kierunków”.
+- Własne adresy docelowe: limit 15 zamiast 3 (15 kolorów tras); pole własnego adresu tylko pod kafelkami.
+- `sw.js`: pamięć `roza-v1.11.0`.
+
+### Usunięto
+- Dyktowanie adresu (🎤) i pole własnego adresu w szczegółach kafelka (powtarzało pole spod kafelków).
+- Opisy drobnym drukiem w bloku „Nawiguj”, nad przyciskiem „Szczegółowe trasy” i pod wariantami szczegółowych tras.
+
+### Dokumentacja
+- `DOKUMENTACJA.md`: konta i katalog utrudnień (sekcje 2–8, 10–13, 15–17), instrukcja założenia projektu Firebase (sekcja 5), test 1.11.0 i lista kontrolna; wyniki listy 1.10.0 od właściciela. `POMYSLY.md`: parkingi i aktualizacja popytu ze zdjęć odłożone (01.12.2026), konta wdrożone w kodzie, korki na trasach na żądanie.
+- Repozytorium: pull request #5 z wersją 1.10.0 (dokumentacja 1.8.0–1.10.0 bez danych prywatnych kont) czeka na scalenie.
+
+---
+
+## [1.10.0] - 2026-12-01
+
+Zmiany po teście wersji 1.9.0 na telefonie właściciela (01.12.2026, ok. 1:30–2:10; decyzje E1–E6 w arkuszu, zakładka „Decyzje i zmiany”).
+
+### Dodano
+- Warianty „Szczegółowych tras” jako tymczasowe kafelki pod różą (np. 9 i 10, przy własnych adresach dalej), w kolorze kafelka głównego, do następnego „Sprawdź teraz”; stuknięcie pokazuje szczegóły i pogrubia wariant na mapie (decyzja E1, 0 zapytań więcej).
+- Stuknięcie trasy na mapie otwiera jej kafelek (szeroka, niewidoczna linia do stukania).
+- Kolory znaków przejazdów według stanu (decyzja E2): zielony = w ciągu 30 min brak pociągów pasażerskich, żółty = pociąg w ciągu 30 min, czerwony = zamknięcie trwa albo zacznie się w ciągu 5 min, szary = brak danych; legenda pod warstwami. Warstwa „Tory i przejazdy” sama pobiera pociągi z Transitous (0 zł, dane komórkowe jak przy rogatkach).
+- Osobna warstwa „Pociągi na żywo” (dodana po wgraniu 1.9.0); „Zamknięte rogatki” pokazują zamknięcia, panel i plakietki. Komunikat w panelu, gdy w nocy nie jeżdżą pociągi.
+- Komunikat bez internetu: „Brak internetu… Na ekranie ostatni wynik z …” zamiast „sprawdź internet”; po powrocie internetu podpowiedź.
+
+### Zmieniono
+- Najszybszy kafelek w złotej ramce (jak gwiazdka), żeby nie mylił się z białym podświetleniem kompasu.
+- Nazwy osiedli na mapie według wielkości osiedla: z daleka najwyżej 8 (przybliżenie 11), 16 (12), 30 (13), dalej wszystkie; napisy nie nachodzą na siebie (decyzja E3).
+- Dyktowanie: na iPhonie jeden końcowy wynik zamiast wyników pośrednich, koniec po 9 s bez odpowiedzi, komunikat z przyczyną i otwarcie klawiatury z jej mikrofonem, gdy się nie uda (decyzja E4: próba naprawy).
+- Nazwa pod ikoną dla nowych instalacji: „Taxi” (manifest i iPhone, decyzja E5).
+- `sw.js`: pamięć `roza-v1.10.0`.
+
+### Dokumentacja
+- Wyniki testu 1.9.0 na telefonie, test 1.10.0 i lista kontrolna 1.10.0 w `DOKUMENTACJA.md`, sekcja 17.
+
+---
+
+## [1.9.0] - 2026-12-01
+
+Wgrana na Netlify 01.12.2026 ok. 1:15 (pliki i wersja sprawdzone; GitHub Pages do aktualizacji). Zmiany po przeglądzie listy kontrolnej 1.8.0 z właścicielem (30.11–01.12.2026; decyzje D1–D16 w arkuszu „Róża kierunków 1.8.0: lista kontrolna”).
+
+### Dodano
+- Ostatni wynik zapamiętany w telefonie: po ponownym otwarciu aplikacji kafelki, mapa i szczegółowe trasy wracają z godziną pomiaru („sprzed 12 min”), bez nowych zapytań o trasy (do 12 h).
+- Własne adresy docelowe: pole pod kafelkami i w szczegółach kierunku, do 3 adresów. Każdy dostaje kafelek 9–11 z trasą, kolorami, popytem, plakietkami, szczegółowymi trasami i „Nawiguj”; ✕ usuwa adres. Przyciski Google Maps i Waze otwierają wpisany adres od razu, bez kosztów.
+- Dyktowanie adresu przyciskiem 🎤 (rozpoznawanie mowy przeglądarki; gdzie niedostępne, przycisk się chowa).
+- Nazwy osiedli na kafelkach i w szczegółach z naszych granic 48 osiedli (nowy plik `osiedla-granice.json`, liczone w telefonie, 0 zł) zamiast ogólnych nazw z Google; poza Wrocławiem nazwa z Google.
+- Plakietka korka u góry kafelka od +3 min (od +8 min ciemnoczerwona), w tym samym miejscu co plakietka rogatek.
+- Szczegółowe trasy: stuknięcie wiersza pogrubia jego trasę na mapie.
+- Wskazanie punktu na mapie z potwierdzeniem: podpowiedź „przesuń mapę i stuknij”, pinezka z animacją, adres i przyciski Zapisz / Anuluj.
+- Kompas: przycisk 🧭 w środku róży; strzałka pokazuje, w którą stronę patrzy telefon, a kafelek w tym kierunku się podświetla.
+- Warstwa „Nazwy osiedli” (włącz / wyłącz).
+- Wybór koloru stref popytu w Ustawieniach: fiolet (domyślny), turkus, błękit, bursztyn.
+- Warstwa „Tory i przejazdy” (domyślnie włączona): tory i 63 przejazdy kolejowe na drogach dla aut we Wrocławiu (białe znaki z czerwonym ✕, nazwa ulicy przy przybliżeniu 15+). Stałe miejsca w nowym pliku `przejazdy.json` (ok. 15 KB, z OpenStreetMap, bez bocznic, dróg polnych, przejazdów tramwajowych, prywatnych i wojskowych).
+- Zamknięte rogatki dla całego Wrocławia: zamknięcia liczone na żywo z pociągów Transitous dla wszystkich przejazdów z pliku; ✕ z godzinami przy przewidywanym zamknięciu. Sprawdzone na prawdziwym rozkładzie: tory pociągów mijają punkty przejazdów o 0–6 m.
+- Skrypt `przejazdy2json.py` (dokumentacja) do odświeżania `przejazdy.json` raz na kilka miesięcy.
+- Pociągi na mapie: strzałka kierunku jazdy i skrót przewoźnika (KD, IC, PR), bez logo firm.
+- Pozycje „Osiedla na kafelkach, kompas i dyktowanie” oraz „Tory i przejazdy (OpenStreetMap, plik aplikacji)” w zestawieniu kosztów (14 pozycji).
+- Skrypt `osiedla2json.py` tworzy też `osiedla-granice.json`; pliki testowe popytu w `dokumentacja\testy`.
+
+### Zmieniono
+- Numer wersji na samym dole strony zamiast w Ustawieniach.
+- Kafelek: czas z dopiskiem „min”; najpierw osiedle, pod nim ulica, pełne nazwy w dwóch liniach (mniejsza czcionka przy długich nazwach); wszystkie napisy białe z cieniem (numery tras bez zmian).
+- Gwiazdka ★ zawsze przy kierunku z najwyższą średnią prędkością (także z korkiem), większa i złota. Białe ramki bez zmian (zasada 85%).
+- Warianty szczegółowych tras numerowane kolejnymi wolnymi numerami (np. 9 i 10, przy własnych adresach dalej) zamiast 2L i 2P; numery także w „Nawiguj”.
+- Wiązka tras o stałej szerokości (ok. szerokości ulicy): im więcej tras razem, tym cieńsze linie.
+- Przy włączonych „Korkach na ulicach” trasy są cienkie i przygaszone, żeby było widać kolory ruchu.
+- Nazwy warstw: „Korki na ulicach” (bez „Google”), „Zamknięte rogatki”.
+- Opis popytu („popyt: wtorek, 17:00–18:00 · dane popytu z: …”) pod wszystkimi warstwami; data danych nie jest już w legendzie.
+- Panel rogatek pokazuje tylko przejazdy z pociągiem w ciągu 30 min i zbliżające się pociągi (ze skrótem przewoźnika); plakietki na kafelkach tylko przy przejazdach na trasie (najważniejsza, gdy jest ich kilka).
+- „Pobierz popyt.json” na iPhonie otwiera systemowe „Udostępnij” (np. „Zachowaj w Plikach”).
+- `sw.js`: pamięć `roza-v1.9.0`, z plikami `osiedla-granice.json` i `przejazdy.json`.
+
+### Uwaga
+- Pobieranie torów i przejazdów prosto z telefonu (Overpass API) odrzucone przed wdrożeniem: główny serwer od 2026 r. odrzuca takie zapytania (błąd 406), a zapasowy odpowiadał kilka minut. Dane są w pliku aplikacji.
+
+### Usunięto
+- Przycisk „↻ Odśwież popyt” (decyzja właściciela; dane i tak odświeżają się co godzinę).
+- Warstwa „Komunikacja miejska”: ciemny styl mapy ukrywał jej linie, więc nic nie pokazywała (decyzja D9).
+
+### Dokumentacja
+- `DOKUMENTACJA.md`: wszystkie sekcje uzupełnione o 1.9.0; poprawione rozbieżności znalezione w przeglądzie (wersja w sekcjach 17 i 18, kolor stref, skala 1–4 w rozwiązywaniu problemów, pomiary w terenie w tabeli pomysłów, liczba pozycji kosztów, duplikat `ikony.py`, GitHub Pages w instalacji i architekturze). Wyniki przeglądu 1.8.0 i lista kontrolna 1.9.0 w sekcji 17.
+- `POMYSLY.md`: tryb rower (odłożony, D10), historia pomiarów (pomysł).
+
+---
+
+## [1.8.0] - 2026-11-30
+
+### Dodano
+- Przycisk „↻ Odśwież popyt” obok warstwy „Strefy popytu”: pobiera harmonogram od nowa (bez czekania na godzinny odstęp) i przelicza paski na kafelkach oraz kolory stref dla bieżącego dnia i godziny w czasie polskim.
+- Opis bieżącego przedziału pod przyciskiem, np. „popyt: poniedziałek, 17:00–18:00 (czas polski)”, z datą danych; odświeżany co godzinę.
+
+### Zmieniono
+- `sw.js`: pamięć `roza-v1.8.0`.
+
+### Dokumentacja
+- `DOKUMENTACJA.md`: przycisk w sekcjach 2 i 6, testy 1.8.0 i lista kontrolna (sekcja 17).
 
 ---
 
@@ -32,6 +202,7 @@ Szablon wpisu:
 - Tryb „Pomiary w terenie” z 1.6.0 (przyciski, zapis pomiarów, eksport CSV): decyzja właściciela, zastąpiony szacunkiem z pozycji pociągu.
 
 ### Dokumentacja
+- Aplikacja w wersji 1.7.0 działa też na GitHub Pages: https://dolnyslask-tech.github.io/TAXI-MAPA-WROCLAW/ (wielkie litery jak nazwa repozytorium; małymi literami 404).
 - `DOKUMENTACJA.md`: panele (sekcja 2), wgrywanie danych popytu (sekcja 3), GitHub Pages (sekcje 4, 5, 14), szacunek zbliżającego się pociągu (sekcja 6), testy 1.7.0 i lista kontrolna (sekcja 17). `README.md`: adres GitHub Pages.
 
 ---
@@ -46,10 +217,12 @@ Szablon wpisu:
 - Pozycja „Prognoza popytu i strefy na mapie” w zestawieniu kosztów (0 zł, liczone w telefonie).
 - Blok „Nawiguj” w szczegółach kafelka: przyciski Google Maps (niebieski) i Waze (błękitny) z prostymi ikonami, także dla punktów L i P; na Androidzie „Inna aplikacja” (`geo:`); pozycja „Nawigacja z kafelka” w zestawieniu kosztów (0 zł).
 - Warstwa „Pociągi i rogatki Awicenny (na żywo)”: pociągi na mapie z Transitous (bez klucza, co 2 min tylko przy włączonej warstwie), znak przejazdu i panel z prognozą zamknięć rogatek na ul. Ibn Siny Awicenny (pilotaż), plakietka „✕ rogatki +X′” na kafelkach, których trasa prowadzi przez przejazd i trafia na zamknięcie.
-- Tryb „Pomiary w terenie”: przyciski „Rogatki opadły / podniesione”, porównanie z prognozą (zgodność ±3 min) i eksport CSV.
+- Szacunek dla pociągu zbliżającego się do przejazdu: odległość po torze, godzina przejazdu i godziny rogatek w panelu; pociąg wyróżniony na mapie, godziny zamknięcia przy znaku przejazdu.
+- Panele pod mapą: osobno Ustawienia, Klucze API, Koszty i zużycie, Dane popytu; zwijane, jeden otwarty naraz, krótki stan w nagłówku.
+- Panel „Dane popytu”: wgrywanie tabeli CSV ze sprawdzeniem (strefy, 7 × 24 h, wartości 1–4), użycie na telefonie, pobranie nowego `popyt.json` dla wszystkich, miejsce na zdjęcia (odczyt przez AI w planie).
 - Pozycja „Pociągi na żywo i rogatki (Transitous)” w zestawieniu kosztów: 0 zł, licznik pobrań i megabajtów danych komórkowych.
 - Ikony z napisem TAXI, nazwa na telefonie „Róża Taxi”.
-- Skrypty w `narzedzia`: `popyt2json.py` (strefy i harmonogram), `ikony.py` (ikony z napisem TAXI).
+- Skrypty w `dokumentacja`: `popyt2json.py` (strefy i harmonogram), `ikony.py` (ikony).
 
 ### Zmieniono
 - Skala popytu z 1–3 na 1–4 (czerwony, pomarańczowy, żółty, zielony).
@@ -60,25 +233,7 @@ Szablon wpisu:
 ### Poprawiono
 - Błąd dodatkowej warstwy nie przerywa rysowania mapy i tras.
 
-### Dokumentacja
-- `DOKUMENTACJA.md`: struktura repozytorium z plikami popytu (sekcja 13), praca na branchach i pull requestach (sekcja 14); usunięte ponownie dane prywatnych kont; ostrzeżenie o dopisaniu nowego adresu hostingu do ograniczeń klucza (sekcja 5).
-
 ---
-
-## [Repozytorium] - 2026-11-30
-
-Bez zmian w aplikacji (wersja nadal 1.5.0).
-
-### Dodano
-- Repozytorium w organizacji `dolnyslask-tech` na GitHubie: `README.md`, `.gitignore`, `.gitattributes`, szablon pull requesta, zrzuty ekranu i baner w folderze `grafiki`.
-- `narzedzia/requirements.txt` z bibliotekami dla skryptów Pythona.
-
-### Zmieniono
-- Skrypty `ikony.py` i `osiedla2json.py` przeniesione z `dokumentacja` do `narzedzia`.
-- `DOKUMENTACJA.md`: struktura repozytorium (sekcja 13), praca na branchach i pull requestach (sekcja 14), decyzje o kontach (sekcja 16), kontynuacja pracy (sekcja 18).
-
-### Usunięto
-- Z dokumentacji: dane prywatnych kont (identyfikator projektu Google Cloud, adres i nazwa projektu Netlify, dane konta rozliczeniowego), ścieżki z komputera i prywatny link.
 
 ## [1.5.0] - 2026-11-30
 
@@ -215,7 +370,7 @@ Zbudowana i przetestowana w trybie demo, nie wdrażana osobno (weszła w skład 
 
 ## [1.0.0] - 2026-11-28
 
-Pierwsza pełna wersja aplikacji działającej na Netlify.
+Pierwsza pełna wersja aplikacji działającej pod adresem https://peppy-fox-ecfa2a.netlify.app.
 
 ### Dodano
 - Numer wersji w aplikacji (stała `APP_VERSION`, widoczny w Ustawieniach).
