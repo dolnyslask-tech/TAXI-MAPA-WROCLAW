@@ -17,6 +17,22 @@ Szablon wpisu:
 
 ---
 
+## [1.13.5] - 2026-12-01
+
+Prośba właściciela (01.12.2026 19:46): czas stania na przejeździe ma być wliczony w czas trasy.
+
+### Zmieniono
+- **Czekanie na rogatkach doliczane do czasu trasy** (kafelek, karta trasy, kolory, prędkość, ★ i ramka najlepszych): przejazdy liczone po kolei, czekanie na jednym przesuwa dojazd do następnych.
+  - „Zamknięty przy dojeździe”: doliczone do końca okna zamknięcia.
+  - „Może być zamknięty”: doliczone, gdy rogatki zamykają się najpóźniej 2 min po dojeździe (dokładność prognozy ±2–5 min); później: bez doliczania.
+  - Zgłoszenie kierowcy „Rogatki zamknięte” przy przejeździe (ważne 15 min): co najmniej 3 min.
+- Plakietka „✕ rogatki +N′” pokazuje sumę doliczonych minut; w karcie trasy „razem ok. +X min korka, +Y min rogatki” i przy przejeździe „doliczone ok. N min”.
+- **Zgłoszenia kierowców „wypadek/korek” i „blokada” na trasie:** plakietka „⚠ zgłoszenie” na kafelku i pozycja w utrudnieniach, bez doliczania minut (nie wiadomo, ile kosztują czasu). Korki i wypadki znane Google są już w czasie trasy z Google.
+- Koszt: 0 zł, bez nowych zapytań (pociągi i zgłoszenia są już pobierane).
+- Service worker: pamięć `taxi-radar-v1.13.5`.
+
+---
+
 ## [1.13.4] - 2026-12-01
 
 Uwagi właściciela z listy kontrolnej (01.12.2026 19:07).

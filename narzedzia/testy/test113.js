@@ -68,7 +68,7 @@ const click=async(el,ms=250)=>{ el.click(); await sleep(ms); };
 
   // 1. Konto bez testera: panel ukryty, kropka lokalizacji działa (N1)
   let B=await phone(C,'bartek@example.com','haslo123');
-  ok($(B,'ver').textContent==='Taxi Radar · wersja 1.13.4','stopka: wersja 1.13.4');
+  ok($(B,'ver').textContent==='Taxi Radar · wersja 1.13.5','stopka: wersja 1.13.5');
   ok(!$(B,'socPane').hidden&&/jest w testach/.test($(B,'socMain').textContent)&&$(B,'socRecheck')&&$(B,'lyrFriendsWrap').hidden,'bez flagi tester: panel „Ekipa” z wyjaśnieniem i „Sprawdź ponownie”, warstwa znajomych ukryta');
   ok(B.gps.length===1&&$(B,'lyrMe').checked,'N1: warstwa „Moja lokalizacja” domyślnie włączona, GPS nasłuchuje po zalogowaniu');
   await click($(B,'toMe'),20); ok(/Szukam|Mapa pojawi/.test($(B,'msg').textContent),'„Do mnie” bez pozycji: komunikat: '+$(B,'msg').textContent);
@@ -93,6 +93,20 @@ const click=async(el,ms=250)=>{ el.click(); await sleep(ms); };
   ok(/zużyto 5 · zostało 145 z 150/.test($(B,'jamBtn').textContent)&&new RegExp('zostało '+(2000-100-B.w.eval('usageState().mon.r'))+' z 2000 tras Twojego limitu').test($(B,'go').textContent),'liczniki na przyciskach z tego samego źródła: konto (wszystkie urządzenia) i limit osoby: '+$(B,'go').textContent);
   B.w.eval('acct.sum=null; updateGo();');
   dump(B,'detal'); B.w.eval('closeDetail()');
+  // 1.13.5: czekanie na rogatkach doliczane do czasu trasy
+  const RD=B.w.eval(`(()=>{ const x=CROSSINGS[0], now=Date.now(); const o=train.on, a=train.at, w=train.wins[x.id], sx=train.showX;
+    train.on=true; train.at=now; train.showX=true;
+    const v={t:600,free:600,km:5,path:[{lat:x.pos[0]-0.01,lng:x.pos[1]},{lat:x.pos[0],lng:x.pos[1]},{lat:x.pos[0]+0.01,lng:x.pos[1]}]};
+    train.wins[x.id]=[{a:now,b:now+12*60000,trains:[]}]; const d1=routeDelay(v).xMin;
+    train.wins[x.id]=[{a:now+6*60000,b:now+9*60000,trains:[]}]; const d2=routeDelay(v).xMin;
+    train.wins[x.id]=[{a:now+9*60000,b:now+11*60000,trains:[]}]; const d3=routeDelay(v).xMin;
+    train.wins[x.id]=[]; reports.list=[{type:"rail",xid:x.id,pos:x.pos,at:now,exp:now+15*60000}]; const d4=routeDelay(v).xMin; reports.list=[];
+    v.xMin=d1; const tile=Math.round(tTot(v)/60);
+    train.on=o; train.at=a; train.wins[x.id]=w; train.showX=sx; return {d1,d2,d3,d4,tile}; })()`);
+  ok(RD.d1===7&&RD.tile===17,'rogatki zamknięte przy dojeździe (5 min): doliczone 7 min do końca okna, kafelek 17 zamiast 10 min: '+JSON.stringify(RD));
+  ok(RD.d2===4,'rogatki zamykają się 1 min po dojeździe: doliczone jako możliwe czekanie (4 min)');
+  ok(RD.d3===0,'rogatki zamykają się 4 min po dojeździe: bez doliczania');
+  ok(RD.d4===3,'zgłoszenie kierowcy „Rogatki zamknięte”: doliczone 3 min');
   B.w.eval('manualOrigin={pos:[51.05,16.90],label:"Testowa 9"}'); const r0=B.calls.routes.length;
   ok(!$(B,'goGps').disabled,'przycisk „🔄 Odśwież z mojej lokalizacji” aktywny');
   $(B,'goGps').click(); await sleep(3500);

@@ -684,7 +684,7 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
 </div>
 
 <script>
-const APP_VERSION="1.13.4"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
+const APP_VERSION="1.13.5"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
 const DIRS=[ /* nr: 1 = północ, dalej zgodnie z ruchem wskazówek zegara; c: kolor trasy na mapie */
   {n:"Pn-Zach",b:315,nr:8,c:"#9fa8da"},{n:"Północ",b:0,nr:1,c:"#4fc3f7"},{n:"Pn-Wsch",b:45,nr:2,c:"#ce93d8"},
   {n:"Zachód",b:270,nr:7,c:"#4db6ac"},null,{n:"Wschód",b:90,nr:3,c:"#ff8a65"},
@@ -1147,7 +1147,7 @@ function drawDemoMap(results){
    Gdy żaden nie jest płynny, porównujemy wszystkie. Gwiazdka ★ (od 1.9.0): zawsze kierunek z najwyższą średnią prędkością,
    także gdy ma korek. Własne adresy (kafelki od 9) dostają kolor, ale nie biorą udziału w ramkach i gwiazdce. */
 function classify(r,mode){
-  r.v=r.t>0?r.km/(r.t/3600):0; r.q=r.t>0?r.free/r.t:1;
+  const T=r.t+((r.xMin||0)*60); r.v=T>0?r.km/(T/3600):0; r.q=T>0?r.free/T:1; // od 1.13.5: czas z rogatkami
   r.cls=mode==="speed"?(r.v>=V_GOOD?"good":r.v>=V_MID?"orange":"bad"):(r.q>=Q_GOOD?"good":r.q>=Q_MID?"mid":"bad");
   return r;
 }
@@ -1338,6 +1338,7 @@ function agoText(t){ const m=Math.round((Date.now()-t)/60000); return m<1?"przed
 function paint(){
   if(!last) return;
   const {results,addr,demo,src}=last;
+  results.forEach(r=>{ if(r&&!r.error){ const D=demo?{xMin:0,reps:[]}:routeDelay(r); r.xMin=D.xMin; r.reps=D.reps.length; } });
   rate(results);
   if($("grid2").children.length!==nExtra()+((last.temp||[]).length)) drawExtraTiles();
   results.forEach((r,i)=>{
@@ -1350,7 +1351,7 @@ function paint(){
     paintDemand(el,r); paintXing(el,r,alerts);
     const st=el.querySelector(".street"); st.className="street";
     if(!r||r.error){const pm=last.mode==="places"&&!r&&i<9; set(".min",r&&r.error?"!":pm?"–":"✕");st.innerHTML="";set(".sub",r&&r.limit?"limit dzienny":r&&r.error?"błąd Google, sprawdź ponownie":pm?"brak w tym kierunku":"brak drogi");set(".pct","");set(".kmh","");set(".star","");return;}
-    const mins=Math.round(r.t/60), delay=Math.round((r.t-r.free)/60);
+    const mins=Math.round(tTot(r)/60), delay=Math.round((r.t-r.free)/60);
     el.classList.add(r.cls); if(r.best) el.classList.add("best"); if(r.top) el.classList.add("top");
     set(".star",r.top?"★":"");
     el.querySelector(".min").innerHTML=`${mins}<small>min</small>`;
@@ -1494,10 +1495,10 @@ function updateDestCount(){ const n=destList().length; $("destAdd").disabled=n>=
 /* ---------- szczegółowe trasy (kafelek) ---------- */
 /* Wiersz trasy w szczegółach (od 1.11.0): przyciski nawigacji przy samej trasie, a w wybranej trasie katalog utrudnień. */
 function varRow(v,label,isTop,k,nr,color,sel){
-  const col=COLORS[v.cls], mins=Math.round(v.t/60), delay=Math.round((v.t-v.free)/60);
+  v.xMin=routeDelay(v).xMin; const col=COLORS[v.cls], mins=Math.round(tTot(v)/60), delay=Math.round((v.t-v.free)/60);
   const os=osShort(v.os||v.area||""), ul=v.st||"";
   return `<div class="var${isTop?" top":""}${sel?" on":""}" data-v="${k}" role="button" tabindex="0" aria-pressed="${!!sel}" aria-label="Wybierz trasę ${nr}"><span class="chip" style="background:${col}"></span>
-    <div><div class="st"><span class="nr" style="background:${color};margin-right:6px">${nr}</span>${esc(os||ul||"—")}${os&&ul?`<span class="t2"> · ${esc(ul)}</span>`:""}</div><div class="t2">${esc(label)} · ${v.km.toFixed(1)} km · ${Math.round(v.v)} km/h${delay>0?` · +${delay} min korka`:""} · ${Math.round((v.keep||1)*100)}%</div></div>
+    <div><div class="st"><span class="nr" style="background:${color};margin-right:6px">${nr}</span>${esc(os||ul||"—")}${os&&ul?`<span class="t2"> · ${esc(ul)}</span>`:""}</div><div class="t2">${esc(label)} · ${v.km.toFixed(1)} km · ${Math.round(v.v)} km/h${delay>0?` · +${delay} min korka`:""}${v.xMin>0?` · +${v.xMin} min rogatki`:""} · ${Math.round((v.keep||1)*100)}%</div></div>
     <div class="t1">${mins} min${isTop?" ★":""}</div>
     ${v.to?`<div class="vnav">${navBtns(navLinks(v.to),"trasa "+nr)}</div>`:""}
     ${sel?`<div class="obst" id="obst" data-key="${esc(jamKey(v))}">${obstInner(v,nr)}</div>`:""}</div>`;
@@ -1654,26 +1655,49 @@ function routeXings(v){
   if(!v||!v.path||v.path.length<2) return [];
   const line=v.path.map(p=>[p.lat,p.lng]);
   const bb=[Math.min(...line.map(p=>p[0]))-.0005,Math.min(...line.map(p=>p[1]))-.0005,Math.max(...line.map(p=>p[0]))+.0005,Math.max(...line.map(p=>p[1]))+.0005];
-  const out=[], now=Date.now();
+  const now=Date.now(), found=[];
   for(const x of CROSSINGS){
     if(x.pos[0]<bb[0]||x.pos[0]>bb[2]||x.pos[1]<bb[1]||x.pos[1]>bb[3]) continue;
     const n=nearOnLine(line,x.pos); if(n.d>XING_ROUTE_NEAR) continue;
-    const eta=now+n.at*v.t*1000, o={x,km:n.at*v.km,eta};
+    found.push({x,at:n.at});
+  }
+  /* Czekanie na rogatkach doliczane do czasu trasy (od 1.13.5, decyzja właściciela 01.12.2026 19:46): przejazdy po kolei,
+     każde czekanie przesuwa dojazd do następnych. „Zamknięty” = do końca okna; „może być zamknięty” liczymy jako zamknięty,
+     gdy okno zaczyna się najpóźniej 2 min po dojeździe (dokładność prognozy ±2–5 min), od dojazdu do końca okna.
+     Zgłoszenie kierowcy „Rogatki zamknięte” przy przejeździe (ważne 15 min) = zamknięty, czekanie co najmniej 3 min. 0 zł: dane już są w telefonie. */
+  const out=[]; let shift=0;
+  found.sort((a,b)=>a.at-b.at).forEach(({x,at})=>{
+    const eta=now+at*v.t*1000+shift, o={x,km:at*v.km,eta,wait:0};
+    const rep=(()=>{ try{ return activeReports().find(r=>r.type==="rail"&&(r.xid===x.id||mDist(r.pos,x.pos)<150)&&eta<r.exp); }catch(e){ return null; } })();
     if(!train.on) o.k="off";
     else if(train.err) o.k="none";
     else if(!train.at) o.k="wait";
     else if(eta>train.at+TRAIN_AHEAD_MIN*60000) o.k="far";
-    else { const st=crossingState(train.wins[x.id]||[],eta); o.k=st.k; o.w=st.w; o.wait=st.k==="closed"?Math.max(1,Math.round((st.w.b-eta)/60000)):0; }
-    out.push(o);
-  }
-  return out.sort((a,b)=>a.km-b.km);
+    else { const st=crossingState(train.wins[x.id]||[],eta); o.k=st.k; o.w=st.w;
+      if(st.k==="closed") o.wait=Math.max(1,Math.round((st.w.b-eta)/60000));
+      else if(st.k==="soon"&&st.w.a-eta<=XING_MAYBE_MS){ o.wait=Math.max(1,Math.round((st.w.b-eta)/60000)); o.maybe=true; } }
+    if(rep&&o.wait<3){ o.k="closed"; o.wait=3; o.rep=rep; }
+    shift+=o.wait*60000; out.push(o);
+  });
+  return out;
 }
 const xName=x=>String(x.name||"przejazd").replace(/^Przejazd\s+/,"");
+/* Opóźnienia na żywo doliczane do trasy (od 1.13.5): czekanie na rogatkach (prognoza z pociągów i zgłoszenia kierowców).
+   Korki i wypadki znane Google są już w czasie trasy z Google. Zgłoszenia kierowców „wypadek/korek” i „blokada” na trasie
+   pokazujemy jako ostrzeżenie, bez doliczania minut: nie wiadomo, ile kosztują czasu. */
+function routeDelay(v){
+  if(!v||v.error||!v.path) return {xMin:0,xs:[],reps:[]};
+  const xs=train.showX?routeXings(v):[], xMin=xs.reduce((t,o)=>t+(o.wait||0),0);
+  let reps=[]; try{ const line=v.path.map(p=>[p.lat,p.lng]); reps=activeReports().filter(r=>(r.type==="jam"||r.type==="block")&&nearOnLine(line,r.pos).d<60); }catch(e){}
+  return {xMin,xs,reps};
+}
+const tTot=v=>v.t+((v.xMin||0)*60); // czas trasy z rogatkami (s)
 function xingItem(o){
   const who=w=>w?" · "+w.trains.map(p=>(p.ag?p.ag+" ":"")+esc(p.name.split(" ")[0])+(p.late>0?` +${p.late}′`:"")).join(", "):"";
   const at=hhmm(o.eta);
-  const txt=o.k==="closed"?`<b>zamknięty</b> przy dojeździe (${at}): rogatki ${hhmm(o.w.a)}–${hhmm(o.w.b)}, czekanie ok. ${o.wait} min${who(o.w)}`
-    :o.k==="soon"?`<b>może być zamknięty</b>: rogatki ${hhmm(o.w.a)}–${hhmm(o.w.b)}, dojazd ${at}${who(o.w)}`
+  const txt=o.k==="closed"&&o.rep&&!o.w?`<b>zamknięty</b> według zgłoszenia kierowcy (${hhmm(o.rep.at)}): doliczone ok. ${o.wait} min`
+    :o.k==="closed"?`<b>zamknięty</b> przy dojeździe (${at}): rogatki ${hhmm(o.w.a)}–${hhmm(o.w.b)}, doliczone ok. ${o.wait} min${o.rep?" (potwierdza zgłoszenie kierowcy)":""}${who(o.w)}`
+    :o.k==="soon"?`<b>może być zamknięty</b>: rogatki ${hhmm(o.w.a)}–${hhmm(o.w.b)}, dojazd ${at}${o.maybe?`, doliczone ok. ${o.wait} min`:""}${who(o.w)}`
     :o.k==="free"?`otwarty przy dojeździe (${at}): brak pociągów osobowych`
     :o.k==="far"?`dojazd ${at}, poza prognozą (${TRAIN_AHEAD_MIN} min)`
     :o.k==="wait"?"pobieram pociągi…"
@@ -1686,15 +1710,18 @@ function jamItem(s){
 }
 function obstInner(v,nr){
   if(!last||last.demo) return `<h4>Utrudnienia na trasie ${nr}</h4><div class="os2">W trybie demo katalog utrudnień jest niedostępny.</div>`;
-  const items=[], xs=routeXings(v), J=jamData.get(jamKey(v));
+  const items=[], D=routeDelay(v), xs=train.showX?D.xs:routeXings(v), J=jamData.get(jamKey(v));
   xs.forEach(o=>items.push({km:o.km,h:xingItem(o)}));
+  try{ const line=v.path.map(p=>[p.lat,p.lng]); D.reps.forEach(r=>{ const n=nearOnLine(line,r.pos), T=REPORT_TYPES[r.type]||{};
+    items.push({km:n.at*v.km,h:`<div class="oi"><span class="od jam" aria-hidden="true">${T.e||"⚠"}</span><div><b>${esc(T.n||"Zgłoszenie")}</b>: zgłoszenie kierowcy ${esc(fmtWhen(r.at))}, bez doliczania minut</div><span class="km">${kmTxt(n.at*v.km)}</span></div>`}); }); }catch(e){}
   if(J&&J.segs) J.segs.forEach(s=>items.push({km:s.fromKm,h:jamItem(s)}));
   items.sort((a,b)=>a.km-b.km);
   const delay=Math.round((v.t-v.free)/60);
   const jamState=J&&J.err?"Korki na odcinkach: nie udało się pobrać ("+esc(J.err)+")."
     :J?(J.segs.length?"":"Korki na odcinkach: brak, płynnie na całej trasie.")
     :jamWait.has(jamKey(v))?"Korki na odcinkach: sprawdzam…":"";
-  return `<h4>Utrudnienia na trasie ${nr}${delay>0?` · razem ok. +${delay} min korka`:""}</h4>
+  const parts=[delay>0?`+${delay} min korka`:"",D.xMin>0?`+${D.xMin} min rogatki`:""].filter(Boolean);
+  return `<h4>Utrudnienia na trasie ${nr}${parts.length?` · razem ok. ${parts.join(", ")}`:""}</h4>
     ${items.map(x=>x.h).join("")}
     ${jamState?`<div class="os2">${jamState}</div>`:""}
     ${!J&&!jamWait.has(jamKey(v))?jamBtnHtml():J&&J.err?jamBtnHtml("Spróbuj ponownie"):""}
@@ -2059,6 +2086,7 @@ const TRAIN_ZOOM=8;                                        // poziom szczegół�
 const CROSSINGS_MANUAL=[{id:"awicenny",name:"Przejazd ul. Ibn Siny Awicenny (Wrocław Zachodni)",short:"Awicenny",
   pos:[51.090774,16.950911], road:[[51.0899,16.9518],[51.0921,16.9502]]}];
 let CROSSINGS=CROSSINGS_MANUAL.slice();
+const XING_MAYBE_MS=2*60000; // od 1.13.5: „może być zamknięty” doliczany, gdy rogatki zamykają się najpóźniej 2 min po dojeździe
 const XING_LEAD=150, XING_TRAIL=60, XING_MERGE=120;        // s: rogatki od 2 min przed pociągiem (+30 s zapasu) do 1 min po; okna bliżej niż 2 min łączymy
 const XING_ROUTE_NEAR=30;                                  // m: trasa kafelka przechodzi przez przejazd, gdy zbliża się do niego na 30 m
 const XING_TRACK_NEAR=40;                                  // m: tor kursu z Transitous przechodzi przez przejazd z OSM, gdy zbliża się do niego na 40 m
@@ -2393,11 +2421,12 @@ function routeXing(r){
 }
 function paintXing(el,r,alerts){
   if(!alerts) return;
+  if(r&&r.reps){ const rb=document.createElement("span"); rb.className="badge jam"; rb.textContent="⚠ zgłoszenie"; rb.title="Na trasie jest zgłoszenie kierowcy (wypadek, korek albo blokada); minuty nie są doliczane."; alerts.appendChild(rb); }
   const z=routeXing(r); if(!z) return;
-  const b=document.createElement("span"); b.className="badge "+z.k;
-  b.textContent=z.k==="closed"?`✕ rogatki +${z.wait}′`:z.k==="soon"?"✕ rogatki?":"✕ przejazd";
+  const b=document.createElement("span"); b.className="badge "+(r.xMin>0?"closed":z.k);
+  b.textContent=r.xMin>0?`✕ rogatki +${r.xMin}′`:z.k==="soon"?"✕ rogatki?":"✕ przejazd";
   const at=hhmm(z.eta);
-  b.title=`${z.x.name}: na trasie, dojazd ok. ${at}. `+(z.k==="closed"?`Prawdopodobnie zamknięty, możliwe czekanie ok. ${z.wait} min.`:z.k==="soon"?"Możliwe zamknięcie w czasie dojazdu.":z.k==="wait"?"Pobieram pociągi…":z.k==="far"?"Dojazd poza zakresem prognozy.":"Brak pociągów pasażerskich w prognozie przy dojeździe.")+" Szacunek, bez pociągów towarowych.";
+  b.title=(r.xMin>0?`Doliczone do czasu: ok. ${r.xMin} min czekania na rogatkach. `:"")+`${z.x.name}: na trasie, dojazd ok. ${at}. `+(z.k==="closed"?`Prawdopodobnie zamknięty, możliwe czekanie ok. ${z.wait} min.`:z.k==="soon"?"Możliwe zamknięcie w czasie dojazdu.":z.k==="wait"?"Pobieram pociągi…":z.k==="far"?"Dojazd poza zakresem prognozy.":"Brak pociągów pasażerskich w prognozie przy dojeździe.")+" Szacunek, bez pociągów towarowych.";
   b.setAttribute("role","img"); b.setAttribute("aria-label",b.title);
   alerts.appendChild(b);
 }
