@@ -399,7 +399,8 @@ label b{color:var(--text)}
 .hc.faster .hd{color:#3ddc84}.hc.slower .hd{color:#ff6b5a}.hc.same .hd{color:var(--muted);font-weight:500;font-size:11px}
 .hc.faster .b1{background:#3ddc84}.hc.slower .b1{background:#ff6b5a}
 .ann{display:flex;flex-direction:column;border-radius:14px;overflow:hidden;background:linear-gradient(160deg,#1d2a31,#121a1e);border:1px solid var(--line)}
-.ann img{width:100%;max-height:260px;object-fit:cover}
+.ann img{display:block;width:auto;max-width:calc(100% - 20px);max-height:150px;object-fit:cover;margin:10px 10px 0;border-radius:10px;border:2px solid var(--line)}
+.ann.fs-s p{font-size:13px}.ann.fs-l p{font-size:18px}.ann.fs-s h4{font-size:15px}.ann.fs-l h4{font-size:21px}
 .ann>div{display:flex;flex-direction:column;gap:6px;padding:12px}
 .ann h4{margin:0;font-size:16px}.ann p{margin:0;font-size:14px;line-height:1.45;white-space:pre-wrap;color:#d7e1e6}.ann small{color:var(--muted);font-size:12px}
 .ann button{align-self:flex-start;padding:6px 10px;min-height:32px;font-size:12px}
@@ -683,7 +684,7 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
 </div>
 
 <script>
-const APP_VERSION="1.13.3"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
+const APP_VERSION="1.13.4"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
 const DIRS=[ /* nr: 1 = północ, dalej zgodnie z ruchem wskazówek zegara; c: kolor trasy na mapie */
   {n:"Pn-Zach",b:315,nr:8,c:"#9fa8da"},{n:"Północ",b:0,nr:1,c:"#4fc3f7"},{n:"Pn-Wsch",b:45,nr:2,c:"#ce93d8"},
   {n:"Zachód",b:270,nr:7,c:"#4db6ac"},null,{n:"Wschód",b:90,nr:3,c:"#ff8a65"},
@@ -1286,7 +1287,8 @@ function renderUsage(st){
     if(o.k==="host") extra=`<div>to urządzenie: ${opens} otwarć aplikacji ≈ ${hostMB.toFixed(1).replace(".",",")} MB (na Netlify ≈ ${hostCr.toFixed(2).replace(".",",")} z 300 kredytów; na GitHub Pages bez znaczenia przy limicie 100 GB)</div>`;
     if(o.k==="fbauth") extra=`<div>${acct.state==="nocfg"?"konta niewłączone (brak konfiguracji)":acct.user?"zalogowano: "+esc(acct.user.email||"konto")+(acct.prof&&acct.prof.role==="admin"?" (administrator)":""):"bez logowania"} · logowania z tego urządzenia w tym miesiącu: ${st.mon.fbL||0} · e-maile z konta: ${st.mon.fbE||0}${o.url&&acct.prof&&acct.prof.role==="admin"?` · <a href="${o.url}" target="_blank" rel="noopener">użytkownicy w konsoli Firebase</a>`:""}</div>`;
     if(o.k==="fbstore"){ const fd=fbDay(), ph=(()=>{ try{ return places; }catch(e){ return []; } })().filter(p=>p.photo), kb=Math.round(ph.reduce((t,p)=>t+p.photo.length*0.75/1024,0));
-      extra=`<div>to urządzenie dziś: ${fd.r} odczytów (z 50 000 dla całego projektu), ${fd.w} zapisów (z 20 000) i ${fd.x||0} usunięć (z 20 000) · w tym miesiącu: ${st.mon.fbR||0} odczytów, ${st.mon.fbW||0} zapisów, ${st.mon.fbD||0} usunięć · zdjęcia w Moich miejscach: ${ph.length} (ok. ${kb} KB z 1 GiB)</div>${causes("fbR").replace("Na co:","Odczyty na co:")}${causes("fbW").replace("Na co:","Zapisy na co:")}${causes("fbD").replace("Na co:","Usunięcia na co:")}<div>${o.url&&acct.prof&&acct.prof.role==="admin"?` · <a href="${o.url}" target="_blank" rel="noopener">zużycie projektu w konsoli Firebase</a>`:""}</div>`; }
+      const loc=(()=>{ try{ const d=shareDay(); return `<div>udostępnianie lokalizacji dziś: ${d.n} z ${SOC.DAY_BUDGET} wysyłek co 15 s (potem co 60 s do ok. 9:00) · 0 zł</div>`; }catch(e){ return ""; } })();
+      extra=loc+`<div>to urządzenie dziś: ${fd.r} odczytów (z 50 000 dla całego projektu), ${fd.w} zapisów (z 20 000) i ${fd.x||0} usunięć (z 20 000) · w tym miesiącu: ${st.mon.fbR||0} odczytów, ${st.mon.fbW||0} zapisów, ${st.mon.fbD||0} usunięć · zdjęcia w Moich miejscach: ${ph.length} (ok. ${kb} KB z 1 GiB)</div>${causes("fbR").replace("Na co:","Odczyty na co:")}${causes("fbW").replace("Na co:","Zapisy na co:")}${causes("fbD").replace("Na co:","Usunięcia na co:")}<div>${o.url&&acct.prof&&acct.prof.role==="admin"?` · <a href="${o.url}" target="_blank" rel="noopener">zużycie projektu w konsoli Firebase</a>`:""}</div>`; }
     if(o.k==="font") extra=`<div>wybrana: ${esc(fontLabel())}</div>`;
     if(o.k==="trains") extra=`<div>to urządzenie: ${st.mon.trains||0} pobrań w tym miesiącu ≈ ${((st.mon.trainsKB||0)/1024).toFixed(1).replace(".",",")} MB danych komórkowych (przed kompresją)</div>`;
     const tag=o.status==="plan"?" · zaplanowane":o.status==="zewn"?" · mierzone u dostawcy":"";
@@ -2848,7 +2850,7 @@ function histCard(h){
   return `<div class="hcard">
     <div class="row"><input id="hName" type="text" maxlength="60" placeholder="Nazwa, np. Dom rano" value="${esc(h.name||"")}" aria-label="Nazwa pomiaru"><button type="button" id="hRen" style="flex:none">Zapisz nazwę</button></div>
     ${sum}<div class="hleg"><span><i class="b0"></i>wtedy</span>${c?'<span><i class="b1"></i>teraz</span>':""}</div>${rows}
-    <button type="button" class="btn-go" id="hCmp" ${histBusy?"disabled":""}>${histBusy?"Liczę…":"▶ Odtwórz i porównaj z teraz"}<br><small style="font-weight:600">${n} ${n===1?"trasa":n<5?"trasy":"tras"} · to samo miejsce i te same punkty · ${goCost({r:n}).usd>0?pln(goCost({r:n}).usd):"0 zł, w darmowej puli"}</small></button>
+    <button type="button" class="btn-go sbtn" id="hCmp" ${histBusy?"disabled":""}>${histBusy?"Liczę…":"▶ Odtwórz"}<small>${(()=>{ const q=quota("r"), c=goCost({r:n}).usd; return `zużyje ${n} ${n===1?"trasę":n<5?"trasy":"tras"}${c>0?" · "+pln(c):""} · zostało ${q.left} z ${q.of}`; })()}</small></button>
     <div class="row"><button type="button" id="hUse">Pokaż na mapie</button><button type="button" id="hDel">🗑 Usuń</button></div></div>`;
 }
 function renderHist(){
@@ -3208,19 +3210,20 @@ function renderAnn(){
   $("annSum").textContent=fresh?`${fresh} ${fresh===1?"nowe":"nowych"}`:ann.list.length?`${ann.list.length}`:"od administratora";
   $("annPane").classList.toggle("fresh",!!fresh);
   const admin=isAdminNow();
-  box.innerHTML=(ann.list.length?ann.list.map(a=>`<article class="ann">${a.img?`<img src="${a.img}" alt="">`:""}<div><h4>${esc(a.title||"")}</h4><p>${esc(a.text||"")}</p><small>${a.at?fmtWhen(a.at):""}</small>${admin?`<button type="button" data-adel="${esc(a.id)}">Usuń ogłoszenie</button>`:""}</div></article>`).join("")
+  box.innerHTML=(ann.list.length?ann.list.map(a=>`<article class="ann${a.fs==="s"||a.fs==="l"?" fs-"+a.fs:""}">${a.img?`<img src="${a.img}" alt="">`:""}<div><h4>${esc(a.title||"")}</h4><p>${esc(a.text||"")}</p><small>${a.at?fmtWhen(a.at):""}</small>${admin?`<button type="button" data-adel="${esc(a.id)}">Usuń ogłoszenie</button>`:""}</div></article>`).join("")
       :`<div class="hint">${ann.err?"Nie udało się pobrać ogłoszeń: "+esc(ann.err):!acct.user?"Ogłoszenia widać po zalogowaniu.":"Na razie brak ogłoszeń."}</div>`)
     +(admin?`<div class="pform"><b>Nowe ogłoszenie (administrator)</b>
       <label for="anTitle">Tytuł<input id="anTitle" type="text" maxlength="80" placeholder="np. Zamknięty most Grunwaldzki w sobotę"></label>
       <label for="anText">Treść<textarea id="anText" rows="3" maxlength="600"></textarea></label>
       <label for="anImg">Zdjęcie (opcjonalnie, zmniejszy się samo)<input id="anImg" type="file" accept="image/*"></label>
+      <label for="anFs">Wielkość tekstu<select id="anFs"><option value="s">mała</option><option value="m" selected>zwykła</option><option value="l">duża</option></select></label>
       <button type="button" id="anPub" class="btn-acc">Opublikuj dla wszystkich</button><div class="hint" id="anNote" role="status"></div></div>`:"");
   box.querySelectorAll("[data-adel]").forEach(b=>b.onclick=async()=>{ try{ await fsDel(fsRef("announcements",b.dataset.adel),"ogłoszenia: usunięcie"); ann.list=ann.list.filter(a=>a.id!==b.dataset.adel); renderAnn(); }catch(e){ b.textContent="Nie usunięto: "+fsErr(e); } });
   const pub=$("anPub"); if(pub) pub.onclick=async()=>{
     const title=$("anTitle").value.trim(), text=$("anText").value.trim(), f=$("anImg").files&&$("anImg").files[0];
     if(!title&&!text){ $("anNote").textContent="Wpisz tytuł albo treść."; return; }
     pub.disabled=true; pub.textContent="Publikuję…";
-    try{ const img=f?await shrinkPhoto(f,900,140):""; const ref=fb.F.doc(fb.F.collection(fb.db,"announcements")), data={title,text,img,at:Date.now(),by:acct.user.uid};
+    try{ const img=f?await shrinkPhoto(f,900,140):""; const ref=fb.F.doc(fb.F.collection(fb.db,"announcements")), data={title,text,img,fs:($("anFs")&&$("anFs").value)||"m",at:Date.now(),by:acct.user.uid};
       await fsSet(ref,data,"ogłoszenia: publikacja"); ann.list.unshift({id:ref.id||"a"+Date.now(),...data}); renderAnn(); }
     catch(e){ $("anNote").textContent="Nie opublikowano: "+fsErr(e); pub.disabled=false; pub.textContent="Opublikuj dla wszystkich"; }
   };
@@ -3282,7 +3285,7 @@ async function cleanupExpired(){
   try{ for(const c of ["reports"]){ const qs=await fsList(fb.F.query(fb.F.collection(fb.db,c),fb.F.where("exp","<",Date.now()-3600000)),"sprzątanie wygasłych: odczyt");
       const ids=[]; qs.forEach(d=>ids.push(d.id)); for(const id of ids){ await fsDel(fsRef(c,id),"sprzątanie wygasłych"); n++; } }
     n+=await cleanupSocial();
-    if(box) box.textContent=`Usunięto ${n} wygasłych wpisów.`; }catch(e){ if(box) box.textContent="Nie udało się: "+fsErr(e); } }
+    if(box) box.textContent=n?`Gotowe: usunięto ${n} wygasłych wpisów (zgłoszenia, wiadomości starsze niż 30 dni, kody).`:`Gotowe: nie ma nic do usunięcia (zgłoszenia, wiadomości i kody są aktualne).`; }catch(e){ if(box) box.textContent="Nie udało się: "+fsErr(e); } }
 
 /* ---- po zalogowaniu i odświeżanie danych na żywo ---- */
 function acctAfterLogin(){ loadTodo(); loadLive(true); histPull(); placesPull(); loadAnn(true); if(store.get("lyrReports","1")==="1") loadReports(true); acctLoadSum(); socInit(); }
@@ -3940,7 +3943,7 @@ async function abuseList(){
     out.sort((a,b)=>(b.at||0)-(a.at||0));
     box.innerHTML=out.length?out.map(a=>`<div class="frow"><div class="fmain"><b>${esc(a.authorName||"?")}</b><small>${a.kind==="t"?"czat plemienia":"czat znajomych"} · ${esc(fmtWhen(a.at))}${a.img?" · ze zdjęciem":""}</small><p class="pdesc">${esc(a.text||"(bez tekstu)")}</p></div>
       <div class="fact"><button type="button" data-abm="${esc(a.id)}">Usuń wiadomość</button><button type="button" data-abx="${esc(a.id)}">Zamknij</button></div></div>`).join("")
-      :"Brak zgłoszeń.";
+      :"Brak zgłoszeń z czatu: nikt nie zgłosił żadnej wiadomości.";
     box.querySelectorAll("[data-abm]").forEach(b=>b.onclick=async()=>{ const a=out.find(x=>x.id===b.dataset.abm);
       try{ await fsDel(fsRef(a.kind==="t"?"tchats":"fchats",a.chat,"msgs",a.msg),"zgłoszenia z czatu: usunięcie wiadomości"); await fsDel(fsRef("abuse",a.id),"zgłoszenia z czatu"); abuseList(); }catch(e){ b.textContent="Nie udało się: "+fsErr(e); } });
     box.querySelectorAll("[data-abx]").forEach(b=>b.onclick=async()=>{ try{ await fsDel(fsRef("abuse",b.dataset.abx),"zgłoszenia z czatu"); abuseList(); }catch(e){ b.textContent="Nie udało się: "+fsErr(e); } });
@@ -3948,8 +3951,9 @@ async function abuseList(){
 }
 async function cleanupSocial(){
   let n=0; const now=Date.now();
-  const qs=await fsList(fb.F.query(fb.F.collectionGroup(fb.db,"msgs"),fb.F.where("exp","<",now)),"sprzątanie czatu: odczyt");
-  const refs=[]; qs.forEach(d=>refs.push(d.ref)); for(const r of refs){ await fb.F.deleteDoc(r); fbCount("fbD",1,"sprzątanie czatu"); n++; }
+  // bez filtra: zapytanie grupy z filtrem wymagałoby osobnego indeksu w Firestore; wiadomości testerów jest mało, więc filtrujemy w telefonie
+  const qs=await fsList(fb.F.collectionGroup(fb.db,"msgs"),"sprzątanie czatu: odczyt");
+  const refs=[]; qs.forEach(d=>{ const v=d.data(); if((v.exp||0)<now) refs.push(d.ref); }); for(const r of refs){ await fb.F.deleteDoc(r); fbCount("fbD",1,"sprzątanie czatu"); n++; }
   const cs=await fsList(fb.F.query(fb.F.collection(fb.db,"codes"),fb.F.where("exp","<",now)),"sprzątanie kodów: odczyt");
   const ids=[]; cs.forEach(d=>ids.push(d.id)); for(const id of ids){ await fsDel(fsRef("codes",id),"sprzątanie kodów"); n++; }
   return n;

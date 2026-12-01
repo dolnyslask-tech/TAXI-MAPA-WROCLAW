@@ -68,7 +68,7 @@ const click=async(el,ms=250)=>{ el.click(); await sleep(ms); };
 
   // 1. Konto bez testera: panel ukryty, kropka lokalizacji działa (N1)
   let B=await phone(C,'bartek@example.com','haslo123');
-  ok($(B,'ver').textContent==='Taxi Radar · wersja 1.13.3','stopka: wersja 1.13.3');
+  ok($(B,'ver').textContent==='Taxi Radar · wersja 1.13.4','stopka: wersja 1.13.4');
   ok(!$(B,'socPane').hidden&&/jest w testach/.test($(B,'socMain').textContent)&&$(B,'socRecheck')&&$(B,'lyrFriendsWrap').hidden,'bez flagi tester: panel „Ekipa” z wyjaśnieniem i „Sprawdź ponownie”, warstwa znajomych ukryta');
   ok(B.gps.length===1&&$(B,'lyrMe').checked,'N1: warstwa „Moja lokalizacja” domyślnie włączona, GPS nasłuchuje po zalogowaniu');
   await click($(B,'toMe'),20); ok(/Szukam|Mapa pojawi/.test($(B,'msg').textContent),'„Do mnie” bez pozycji: komunikat: '+$(B,'msg').textContent);
@@ -147,6 +147,7 @@ const click=async(el,ms=250)=>{ el.click(); await sleep(ms); };
   ok(JSON.parse(A.w.localStorage.getItem('shareDay')).n===1600,'po 1600 wysyłkach: 20 s w jeździe to za wcześnie');
   A.setT(A.T()+41000); A.move(51.1300,17.0200); await sleep(100);
   ok(JSON.parse(A.w.localStorage.getItem('shareDay')).n===1601&&/co 60 s/.test($(A,'shareBar').textContent),'po 1600 wysyłkach: co 60 s, informacja na pasku');
+  A.w.eval('renderUsage()'); ok(/udostępnianie lokalizacji dziś: 1601 z 1600 wysyłek/.test($(A,'usage').textContent),'koszty: licznik wysyłek lokalizacji (ile z ilu)');
   // odbiór u Bartka
   await sleep(100);
   ok(B.w.eval('soc.locs.aa1&&soc.locs.aa1.pos[0]')===51.13,'znajomy dostaje pozycję na żywo');
@@ -229,10 +230,14 @@ const click=async(el,ms=250)=>{ el.click(); await sleep(ms); };
   await Z.w.eval('loadTribe(true)');
   Z.d.querySelector('.asec').open=true; await click($(Z,'acAbuse'),300);
   ok(/Cześć, jestem na Dworcu/.test($(Z,'acAbuseBox').textContent),'administrator: lista zgłoszeń z czatu');
+  Z.w.eval('(()=>{ const m=JSON.parse(localStorage.getItem("shareDay")||"null"); })()');
+  $(Z,'annPane').open=true; Z.w.eval('renderAnn()'); $(Z,'anTitle').value='Test'; $(Z,'anText').value='Treść'; $(Z,'anFs').value='l'; await click($(Z,'anPub'),300);
+  const ak=Object.keys(C.db).find(k=>k.startsWith('announcements/')); ok(ak&&C.db[ak].fs==='l'&&Z.d.querySelector('#annBox .ann.fs-l'),'ogłoszenie: wybór wielkości tekstu (duża)');
   await click(Z.d.querySelector('[data-abx]'),300); ok(!Object.keys(C.db).some(k=>k.startsWith('abuse/')),'zamknięcie zgłoszenia');
   const tm=Object.keys(C.db).find(k=>k.startsWith('tchats/')); C.db[tm].exp=Z.T()-1000;
   C.db['codes/OLD123']={code:'OLD123',uid:'aa1',exp:Z.T()-1};
   await click($(Z,'acCl'),500);
+  ok(/Gotowe: usunięto 2/.test($(Z,'acClean').textContent),'sprzątanie: wyraźny wynik: '+$(Z,'acClean').textContent);
   ok(!C.db[tm]&&!C.db['codes/OLD123']&&C.db['codes/'+code],'sprzątanie: wiadomości po 30 dniach i wygasłe kody usunięte, ważny kod zostaje: '+$(Z,'acClean').textContent);
   await A.w.eval('acctPushUsage()'); await click($(Z,'acUsers'),300);
   ok(/Baza dziś/.test($(Z,'acctBox').textContent)&&/z 50000/.test($(Z,'acctBox').textContent),'administrator: stan dziennego limitu bazy');

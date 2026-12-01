@@ -1,6 +1,6 @@
 # Taxi Radar: dokumentacja
 
-**Aktualna wersja: 1.13.3** · stan na 2026-12-01 (1.13.0 wgrana na Netlify ok. 17:51; 1.13.3 do wgrania)
+**Aktualna wersja: 1.13.4** · stan na 2026-12-01 (1.13.0 wgrana na Netlify ok. 17:51; 1.13.4 do wgrania)
 
 > Aplikacja: **https://peppy-fox-ecfa2a.netlify.app** (Netlify, ręczne wgrywanie folderu `strona`). Repozytorium `dolnyslask-tech/TAXI-MAPA-WROCLAW` (pull request #6 z wersją 1.12.0 czeka na scalenie; 1.13.0 na gałęzi `wersja/1.13.0`); GitHub Pages bez tras, bo klucz Map jest ograniczony do Netlify. Firebase: projekt `roza-konta` (konto dolnyslask.tech, plan Spark). Kopia w repozytorium: bez adresów e-mail i danych prywatnych kont.
 
@@ -341,8 +341,18 @@ Liczą się wyłącznie dane wgrane przez administratora: komplet „osiedle →
 
 ### Ogłoszenia i zużycie użytkownika (od 1.12.0)
 
-- **Ogłoszenia** (`announcements`): administrator publikuje kafelek z tytułem, treścią i zdjęciem (ok. 140 KB); pobierane po zalogowaniu i przy otwarciu panelu (najwyżej co 10 min); nowe oznacza kropka.
+- **Ogłoszenia** (`announcements`): administrator publikuje kafelek z tytułem, treścią i zdjęciem (ok. 140 KB); pobierane po zalogowaniu i przy otwarciu panelu (najwyżej co 10 min); nowe oznacza kropka. Od 1.13.4 zdjęcie w ramce, do 150 px wysokości, i wybór wielkości tekstu (mała, zwykła, duża; pole `fs`).
 - **Zużycie użytkownika:** zużycie konta w miesiącu, wartość wg cennika, limity i ile zostało, zestawienia zapisane przez administratora (`bills`). Monitorowanie zużycia, nie rachunek: aplikacja nie pobiera opłat (płatne usługi stowarzyszenia wymagałyby uchwały, statut §7 i §28).
+
+#### Jak liczy się zużycie i dlaczego to bezpieczne (od 1.13.4, prośba właściciela 01.12.2026)
+
+- **Skąd liczby:** każdy telefon liczy własne zapytania (trasy, korki na odcinkach, adresy, mapa, wyszukiwanie miejsc, odczyty i zapisy bazy) z przyczyną i zapisuje sumy miesiąca w `users/{uid}/devices/{urządzenie}` (1 zapis najwyżej co 20 s po zmianie). Zużycie konta = suma urządzeń tego konta; inne urządzenia odczytywane po zalogowaniu, przy otwarciu kosztów i co 10 min przy otwartej aplikacji.
+- **Jeden licznik na przyciskach (od 1.13.2):** „Sprawdź najszybszą trasę”, „Sprawdź korki” i „▶ Odtwórz” pokazują „zostało X z Y” z tego samego źródła: zużycie konta i osobisty limit miesięczny (domyślnie 2000 tras, 150 korków, 3000 adresów). Administrator nie ma limitu: widzi wspólną darmową pulę Google.
+- **Kto co może:** użytkownik zapisuje tylko liczniki swoich urządzeń i czyta tylko swoje konto. Limity, stan konta, klucz od administratora i zestawienia miesięczne (`bills`) zmienia wyłącznie administrator (zasady Firestore, pola tylko dla administratora). Użytkownik nie może podnieść sobie limitu ani zmienić rozliczenia.
+- **Bez pieniędzy w aplikacji:** liczby to szacunek według cennika Google, nie faktura. Prawdziwe koszty nalicza tylko Google Cloud na koncie z kluczami Map (alert budżetu i limity dzienne: 400 tras, 500 adresów, 300 wyszukań miejsc). Baza Firebase jest na planie Spark bez karty: po przekroczeniu dziennego limitu staje do ok. 9:00, rachunek nie powstaje.
+- **Hamulce:** osobisty limit miesięczny zatrzymuje pomiar przed wysłaniem zapytań; 300 tras dziennie na urządzenie chroni przed pomyłką (np. odświeżanie co chwilę); limity dzienne w Google Cloud są ostatnią granicą dla całego projektu.
+- **Lokalizacja (od 1.13.4 w „Koszty i zużycie”):** „udostępnianie lokalizacji dziś: X z 1600 wysyłek”; 0 zł, liczy się do dziennego limitu zapisów bazy.
+- **Ograniczenie:** licznik innych urządzeń może być spóźniony do 10 min, więc przy kilku telefonach naraz konto może przekroczyć limit o kilka zapytań. Telefon z wyczyszczonymi danymi przeglądarki zaczyna własny licznik od zera, ale suma konta zostaje w bazie.
 
 ### Moja lokalizacja, znajomi, plemiona i czat (od 1.13.0)
 
@@ -1156,6 +1166,20 @@ Najpierw: Firebase → Firestore → Rules → wklej `firestore.rules` → Publi
 - [ ] G6. Plemię: założenie ze znakiem, zaproszenie e-mailem, przyjęcie, rola administratora, prośba z listy plemion, czat plemienia.
 - [ ] G7. Administrator: „Zgłoszenia z czatu”, „Usuń wygasłe wpisy”, linia „Baza dziś”.
 - [ ] G8. Konsola Firebase → Firestore → Usage po dniu testów: odczyty i zapisy w limicie.
+
+### Wyniki listy kontrolnej (01.12.2026 ok. 19:07, telefon właściciela i konto testowe, wersja 1.13.0 na Netlify)
+
+| Punkt | Wynik | Uwagi i co zrobiono |
+| --- | --- | --- |
+| C2, C3 | OK | miejsca we wszystkich kierunkach; koszty 0,00 USD, 4/5000 |
+| D1 | OK | prośba: mały „▶ Odtwórz” z małym zużyciem i limitem → 1.13.4 |
+| D2, D6 | OK | D6: opis bezpieczeństwa liczenia zużycia → sekcja „Jak liczy się zużycie” |
+| E1, E2, E3, E5 | OK | E5: mniejsze zdjęcie w ramce i wielkość tekstu → 1.13.4 |
+| F2, G1 | OK | G1: licznik wysyłek lokalizacji w kosztach → 1.13.4 |
+| G3 | błąd zgłoszony | konto testowe bez flagi „Tester” nie widziało Ekipy → 1.13.3 (panel z wyjaśnieniem, „Sprawdź ponownie”); flagę ustawia administrator |
+| G5, G6 | OK / częściowo | wiadomość wysłana, plemię założone; dołączenie po nadaniu flagi „Tester” |
+| G7 | uwaga | „nic się nie dzieje”: sprzątanie pokazuje teraz wyraźny wynik, zapytanie wiadomości bez osobnego indeksu Firestore → 1.13.4 |
+| D3–D5, E4, E6, F1, F3, G2, G4, G8 | nie sprawdzone | do następnego przejścia |
 
 ### Lista kontrolna: założenie Firebase (01.12.2026)
 

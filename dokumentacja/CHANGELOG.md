@@ -17,6 +17,20 @@ Szablon wpisu:
 
 ---
 
+## [1.13.4] - 2026-12-01
+
+Uwagi właściciela z listy kontrolnej (01.12.2026 19:07).
+
+### Zmieniono
+- **Ostatnie trasy:** mały zielony przycisk „▶ Odtwórz”, pod spodem małym tekstem: ile tras zużyje, koszt (gdy ponad pulę) i ile zostało z limitu.
+- **Ogłoszenia:** zdjęcie mniejsze (do 150 px) w ramce; przy publikacji wybór wielkości tekstu (mała, zwykła, duża).
+- **Koszty i zużycie:** licznik „udostępnianie lokalizacji dziś: X z 1600 wysyłek”.
+- **Narzędzia administratora:** „Usuń wygasłe wpisy” pokazuje wyraźny wynik („Gotowe: …”), „Zgłoszenia z czatu” piszą, gdy nie ma zgłoszeń; sprzątanie wiadomości działa bez osobnego indeksu Firestore (zapytanie z filtrem na grupie wiadomości mogło się nie wykonać).
+- Dokumentacja: jak liczy się zużycie i dlaczego to bezpieczne; wyniki listy kontrolnej.
+- Service worker: pamięć `taxi-radar-v1.13.4`.
+
+---
+
 ## [1.13.3] - 2026-12-01
 
 Uwagi właściciela z testu na drugim koncie (01.12.2026 19:06).
