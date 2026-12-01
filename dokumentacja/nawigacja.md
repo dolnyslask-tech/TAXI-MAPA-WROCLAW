@@ -115,6 +115,7 @@ Panel Konto pokazuje e-mail i etykiety: rola, stan konta, klucz (końcówka i sk
 - **Lokalizacja:** zaznacz przy znajomym „Udostępniaj moją lokalizację”. U góry pojawi się pasek „📡 Udostępniasz lokalizację” z przyciskiem „Wyłącz”. Pozycja idzie tylko przy otwartej aplikacji (co 15 s w jeździe, co 10 min na postoju). Po 8 h aplikacja zapyta, czy dalej udostępniać. Znajomi, którzy udostępniają Tobie, są kółkami z inicjałami na mapie i na orbicie: każdy w swoim kolorze, tym ciemniejszym, im dłużej nie było nowej pozycji (do 30 min).
 - **Plemię:** „+ Załóż plemię” (nazwa, znak ze zdjęcia) albo „Lista plemion” → „Poproś o dołączenie”. Administrator plemienia przyjmuje prośby, zaprasza e-mailem albo spośród znajomych, nadaje rolę administratora i usuwa członków. Jedno plemię na osobę, do 50 członków.
 - **Czat:** 💬 przy znajomym albo „🏕 Czat plemienia”. Wiadomości znikają po 30 dniach. „Zgłoś” wysyła wiadomość do administratora.
+- **🔄 Odśwież z mojej lokalizacji** (pod zielonym przyciskiem): nowy pomiar z miejsca, w którym jesteś, według obecnych ustawień. Koszt jak „Sprawdź”.
 - **Moja lokalizacja:** niebieska kropka na mapie i „◎ Do mnie” nad warstwami (dla wszystkich).
 
 **Limity:** każde konto ma miesięczny limit (domyślnie 2000 tras, 150 sprawdzeń korków, 3000 adresów) i 300 tras dziennie na telefon. Po limicie aplikacja pokaże komunikat; większy limit ustala administrator.

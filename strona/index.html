@@ -256,6 +256,7 @@ label b{color:var(--text)}
 .mapcap{font-size:12px;color:var(--muted)}
 #mapcap,.layers .lhint,#demSlot,#railLegend,#liveLegend{display:none!important} /* opisy pod mapą usunięte (decyzja właściciela 01.12.2026) */
 .dest .hint:empty{display:none}
+.gogps{width:100%;min-height:44px;margin-top:6px;font-size:15px;font-weight:700;background:#123a2a;border:1px solid var(--good);color:#d9f7e6}.gogps:disabled{opacity:.55}
 .savemeas{width:100%;min-height:40px;font-size:14px;font-weight:700;background:transparent;border:1px dashed #4d6170;color:#cfdbe1}
 .savemeas.done{border-style:solid;border-color:var(--good);color:var(--good)}
 .mode{border:1px solid var(--line);border-radius:12px;background:var(--panel);padding:0}
@@ -500,6 +501,7 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
     <div id="placeCard" class="sheet pcard" hidden></div>
     <div class="grid2" id="grid2" aria-live="polite"></div>
     <button id="go">Sprawdź najszybszą trasę</button>
+    <button id="goGps" type="button" class="gogps">🔄 Odśwież z mojej lokalizacji</button>
     <button id="saveMeas" type="button" class="savemeas" disabled>💾 Zapisz pomiar w „Ostatnich trasach”</button>
     <details class="mode" id="modeBox">
       <summary><span>Co sprawdzać:</span> <b id="modeSum">różne kierunki · 5 km</b></summary>
@@ -2767,6 +2769,7 @@ function renderGate(){
   el.hidden=g.ok||!!g.wait;
   if(!g.ok&&!g.wait) el.innerHTML=`<b>${g.login?"🔒 Zaloguj się":"⛔ Dostęp wstrzymany"}</b><span>${esc(g.why)}</span>${g.login?'<button type="button" id="gateLogin" class="btn-acc">👤 Zaloguj się albo załóż konto</button>':""}`;
   // przycisk w komunikacie obsługuje jedno stałe nasłuchiwanie na #gate (treść komunikatu bywa przerysowywana w trakcie dotknięcia)
+  const gg=$("goGps"); if(gg&&!busy) gg.disabled=!g.ok;
   const go=$("go"); if(go&&!busy){ go.disabled=!g.ok&&!g.wait; if(g.ok||g.wait) go.innerHTML=goHtml(); else go.textContent=g.login?"Zaloguj się, żeby sprawdzić":"Dostęp wstrzymany"; }
 }
 /* Limity na osobę (wszystkie urządzenia konta, miesiąc kalendarzowy). Domyślne tak, żeby jedna osoba nie zużyła sama darmowej puli
@@ -4036,6 +4039,9 @@ bindDestForm($("destInput"),$("destAdd"),$("destNav"));
 $("pickSave").addEventListener("click",pickSave);
 $("pickCancel").addEventListener("click",pickCancel);
 $("useGps").addEventListener("click",()=>{ manualOrigin=null; endPick(); closeOrigin(); check("Sprawdź teraz"); });
+/* „🔄 Odśwież z mojej lokalizacji” (od 1.13.0, prośba właściciela 01.12.2026 17:41): nowy pomiar z bieżącej pozycji GPS według obecnych ustawień
+   (tryb, dystans, własne adresy, zaznaczone Moje miejsca). Wybrany wcześniej adres pomiaru zostaje zastąpiony GPS; poprzedni pomiar jest w „Ostatnich trasach”. */
+$("goGps").addEventListener("click",()=>{ if(busy) return; manualOrigin=null; endPick(); closeOrigin(); keepAwake(); check("Odśwież z mojej lokalizacji"); });
 $("addrSearch").addEventListener("click",searchAddress);
 $("addrInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); searchAddress(); } });
 $("pickOnMap").addEventListener("click",pickOnMap);

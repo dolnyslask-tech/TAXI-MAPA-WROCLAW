@@ -80,6 +80,11 @@ const click=async(el,ms=250)=>{ el.click(); await sleep(ms); };
   B.w.eval('gmap.panTo=p=>{ window.__pan=p; }; gmap.setZoom=()=>{};'); await click($(B,'toMe'),20);
   ok(B.w.__pan&&Math.abs(B.w.__pan.lat-51.1)<1e-9,'„Do mnie” przesuwa mapę do kropki');
   ok(!Object.keys(C.db).some(k=>k.startsWith('locs/')),'N1: pozycja nie trafia do bazy');
+  B.w.eval('manualOrigin={pos:[51.05,16.90],label:"Testowa 9"}'); const r0=B.calls.routes.length;
+  ok(!$(B,'goGps').disabled,'przycisk „🔄 Odśwież z mojej lokalizacji” aktywny');
+  $(B,'goGps').click(); await sleep(3500);
+  ok(B.w.eval('manualOrigin')===null&&B.calls.routes.length-r0===8&&Math.abs(B.calls.routes[r0].origin.lat-51.085)<1e-6,'„Odśwież”: pomiar z GPS według ustawień (8 tras), wybrany adres zastąpiony');
+  ok(JSON.parse(B.w.localStorage.getItem('usageMonth')).by.r['Odśwież z mojej lokalizacji']===8,'koszty: przyczyna „Odśwież z mojej lokalizacji”');
 
   // 2. Administrator nadaje flagę tester
   let Z=await phone(C,'szef@example.com','admin123');

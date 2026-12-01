@@ -348,6 +348,7 @@ Liczą się wyłącznie dane wgrane przez administratora: komplet „osiedle →
 
 Decyzje właściciela 01.12.2026 (N1–N4). Bez serwera i bez AI, w tej samej bazie Firestore (plan Spark: 0 zł, po przekroczeniu dziennego limitu baza staje do ok. 9:00).
 
+- **„🔄 Odśwież z mojej lokalizacji” (wszyscy zalogowani):** przycisk pod „Sprawdź najszybszą trasę”: pomiar z bieżącego GPS według obecnych ustawień; jeśli wybrany był adres albo punkt na mapie, miejscem pomiaru staje się GPS. Zapytania jak przy „Sprawdź” (przyczyna w kosztach: „Odśwież z mojej lokalizacji”).
 - **Moja lokalizacja (wszyscy zalogowani):** niebieska pulsująca kropka z GPS telefonu, tylko przy otwartej aplikacji; nie trafia do bazy ani do Google. Warstwa „Moja lokalizacja” (domyślnie włączona), przycisk „◎ Do mnie” nad warstwami.
 - **Kto ma dostęp:** panel „👥 Ekipa”, warstwa „Znajomi” i udostępnianie tylko dla kont z polem `tester` (ustawia administrator w tabeli użytkowników) i dla administratora. Decyzja: do czasu regulaminu i polityki prywatności tylko testerzy.
 - **Znajomi:** dokument `friends/{uidA_uidB}` (osoby, status, kto zaprosił, nazwy, kto komu udostępnia, ostatnia wiadomość). Dodanie: e-mail (`invites/f_{uid}_{e-mail}`; aplikacja nie wysyła e-maili, adresat widzi zaproszenie po zalogowaniu), kod lub link (`codes/{KOD}`, 7 dni; kto użyje kodu, od razu jest znajomym właściciela), „+ Znajomy” przy członku plemienia (czeka na akceptację).
@@ -1147,7 +1148,7 @@ Symulowana przeglądarka (jsdom), dwa telefony na wspólnej bazie Firestore w pa
 ### Lista kontrolna po wdrożeniu wersji 1.13.0
 
 Najpierw: Firebase → Firestore → Rules → wklej `firestore.rules` → Publish. Potem wgranie folderu `strona` (`nawigacja.md`, rozdział 11).
-- [ ] G1. Stopka „wersja 1.13.0”; kropka lokalizacji po pomiarze, „◎ Do mnie”.
+- [ ] G1. Stopka „wersja 1.13.0”; kropka lokalizacji po pomiarze, „◎ Do mnie”; „🔄 Odśwież z mojej lokalizacji” po wybraniu innego adresu mierzy z GPS.
 - [ ] G2. Administrator: ✎ przy koncie testera → „Tester” → Zapisz; tester po otwarciu 👤 widzi „👥 Ekipa”.
 - [ ] G3. Kod: „Mój kod i link” → „Wyślij link” na drugi telefon → otwarcie linku dodaje znajomego.
 - [ ] G4. Udostępnianie: zaznacz „Udostępniaj moją lokalizację” → pasek 📡 na górze; na drugim telefonie kółko w kolorze znajomego na mapie i orbicie, wiek pozycji (kółko ciemnieje, gdy pozycja się starzeje); „Wyłącz” → kółko znika.
