@@ -89,7 +89,7 @@ async function login(E,email,pw){ E.d.getElementById('acctBtn').click(); await s
   ok(E.d.getElementById('go').disabled&&/Zaloguj/.test(E.d.getElementById('go').textContent),'niezalogowany: przycisk „Sprawdź” wyłączony');
   await E.w.eval('check("test")'); await sleep(100);
   ok(E.calls.routes.length===0,'niezalogowany: zero zapytań o trasy (także auto)');
-  ok(E.d.getElementById('ver').textContent==='Taxi Radar · wersja 1.13.1','stopka: Taxi Radar · wersja 1.12.0');
+  ok(E.d.getElementById('ver').textContent==='Taxi Radar · wersja 1.13.2','stopka: Taxi Radar · wersja 1.12.0');
   gate.querySelector('#gateLogin').click(); await sleep(20);
   ok(!E.d.getElementById('acctSheet').hidden,'przycisk w komunikacie otwiera logowanie');
   // nowe konto bez zatwierdzania
@@ -127,7 +127,7 @@ async function login(E,email,pw){ E.d.getElementById('acctBtn').click(); await s
   ok(by.r['porównanie z ostatnią trasą']===8,'koszty: porównanie liczone osobno ('+JSON.stringify(by.r)+')');
   ok(by.fbW&&by.fbW['ostatnie trasy']>=1&&by.fbR['logowanie: profil']>=1,'koszty: zapisy i odczyty bazy z przyczyną');
   // wygląd i tryby
-  ok(E.d.getElementById('go').textContent.startsWith('Sprawdź najszybszą trasę')&&/8 tras · 0 zł, w darmowej puli/.test(E.d.getElementById('go').textContent),'przycisk: „Sprawdź najszybszą trasę” z kosztem: '+E.d.getElementById('go').textContent);
+  ok(E.d.getElementById('go').textContent.startsWith('Sprawdź najszybszą trasę')&&/8 tras · 0 zł · zostało \d+ z 2000 tras Twojego limitu/.test(E.d.getElementById('go').textContent),'przycisk: „Sprawdź najszybszą trasę” z kosztem: '+E.d.getElementById('go').textContent);
   ok(E.d.getElementById('modeBox')&&/różne kierunki · 5 km/.test(E.d.getElementById('modeSum').textContent),'lista trybów pod przyciskiem: domyślnie różne kierunki z dystansem');
   ok(!/Powered by Google/.test(E.d.body.textContent)&&!/pasek po prawej/.test(E.d.querySelector('.legend').textContent.replace(/display:none/,'')) ,'bez napisów „Powered by Google” i „pasek po prawej”');
   ok(/Wpisz punkt docelowy/.test(E.d.getElementById('destBox').textContent)&&!/Do 15 adresów/.test(E.d.getElementById('destBox').textContent),'„Wpisz punkt docelowy”, bez opisu limitu');

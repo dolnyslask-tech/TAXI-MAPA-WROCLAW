@@ -118,7 +118,7 @@ Panel Konto pokazuje e-mail i etykiety: rola, stan konta, klucz (końcówka i sk
 - **🔄 Odśwież z mojej lokalizacji** (pod zielonym przyciskiem): nowy pomiar z miejsca, w którym jesteś, według obecnych ustawień. Koszt jak „Sprawdź”.
 - **Moja lokalizacja:** niebieska kropka na mapie i „◎ Do mnie” nad warstwami (dla wszystkich).
 
-**Limity:** każde konto ma miesięczny limit (domyślnie 2000 tras, 150 sprawdzeń korków, 3000 adresów) i 300 tras dziennie na telefon. Po limicie aplikacja pokaże komunikat; większy limit ustala administrator.
+**Limity:** każde konto ma miesięczny limit (domyślnie 2000 tras, 150 sprawdzeń korków, 3000 adresów) i 300 tras dziennie na telefon. Po limicie aplikacja pokaże komunikat; większy limit ustala administrator. Na przyciskach „Sprawdź najszybszą trasę” i „Sprawdź korki” widać, ile zostało z Twojego limitu w tym miesiącu (liczone dla całego konta, ze wszystkich telefonów).
 
 ---
 

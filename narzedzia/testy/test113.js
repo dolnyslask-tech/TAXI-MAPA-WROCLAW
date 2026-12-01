@@ -68,7 +68,7 @@ const click=async(el,ms=250)=>{ el.click(); await sleep(ms); };
 
   // 1. Konto bez testera: panel ukryty, kropka lokalizacji działa (N1)
   let B=await phone(C,'bartek@example.com','haslo123');
-  ok($(B,'ver').textContent==='Taxi Radar · wersja 1.13.1','stopka: wersja 1.13.1');
+  ok($(B,'ver').textContent==='Taxi Radar · wersja 1.13.2','stopka: wersja 1.13.2');
   ok($(B,'socPane').hidden&&$(B,'lyrFriendsWrap').hidden,'bez flagi tester: panel „Znajomi” i warstwa znajomych ukryte');
   ok(B.gps.length===1&&$(B,'lyrMe').checked,'N1: warstwa „Moja lokalizacja” domyślnie włączona, GPS nasłuchuje po zalogowaniu');
   await click($(B,'toMe'),20); ok(/Szukam|Mapa pojawi/.test($(B,'msg').textContent),'„Do mnie” bez pozycji: komunikat: '+$(B,'msg').textContent);
@@ -88,7 +88,10 @@ const click=async(el,ms=250)=>{ el.click(); await sleep(ms); };
   $(B,'lyrRail').checked=true; $(B,'lyrRail').dispatchEvent(new B.w.Event('change')); await sleep(20);
   B.w.eval('openDetail(1)'); await sleep(50);
   const fb=$(B,'dFan'); ok(fb&&fb.classList.contains('btn-go')&&fb.classList.contains('sbtn'),'„Szczegółowe trasy”: zielony, mniejszy przycisk');
-  const jb=$(B,'jamBtn'); ok(jb&&jb.classList.contains('btn-go')&&/^Sprawdź korki/.test(jb.textContent)&&/zużyto 0 · zostało 1000 z 1000/.test(jb.querySelector('small').textContent),'„Sprawdź korki”: zielony, małe liczby zużyto / zostało: '+(jb&&jb.textContent));
+  const jb=$(B,'jamBtn'); ok(jb&&jb.classList.contains('btn-go')&&/^Sprawdź korki/.test(jb.textContent)&&/zużyto 0 · zostało 150 z 150/.test(jb.querySelector('small').textContent),'„Sprawdź korki”: zielony, małe liczby z osobistego limitu konta: '+(jb&&jb.textContent));
+  B.w.eval('acct.sum={other:{r:100,re:5,g:0,map:0,pl:0}}; closeDetail(); openDetail(1); updateGo();'); await sleep(30);
+  ok(/zużyto 5 · zostało 145 z 150/.test($(B,'jamBtn').textContent)&&new RegExp('zostało '+(2000-100-B.w.eval('usageState().mon.r'))+' z 2000 tras Twojego limitu').test($(B,'go').textContent),'liczniki na przyciskach z tego samego źródła: konto (wszystkie urządzenia) i limit osoby: '+$(B,'go').textContent);
+  B.w.eval('acct.sum=null; updateGo();');
   dump(B,'detal'); B.w.eval('closeDetail()');
   B.w.eval('manualOrigin={pos:[51.05,16.90],label:"Testowa 9"}'); const r0=B.calls.routes.length;
   ok(!$(B,'goGps').disabled,'przycisk „🔄 Odśwież z mojej lokalizacji” aktywny');

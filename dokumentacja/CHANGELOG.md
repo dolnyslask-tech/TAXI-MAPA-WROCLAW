@@ -17,6 +17,18 @@ Szablon wpisu:
 
 ---
 
+## [1.13.2] - 2026-12-01
+
+Uwaga właściciela po teście na drugim koncie (01.12.2026 18:52): liczniki na przyciskach pokazywały różne liczby.
+
+### Poprawiono
+- **Jeden licznik dla wszystkich przycisków:** „Sprawdź najszybszą trasę” i „Sprawdź korki” liczą z tego samego źródła: zużycie konta (wszystkie urządzenia) i **osobisty limit miesięczny** (domyślnie 2000 tras, 150 sprawdzeń korków; ustala administrator). Wcześniej główny przycisk pokazywał wspólną darmową pulę Google (5000 tras), a „Sprawdź korki” zużycie samego telefonu z pulą 1000.
+- Napis na przycisku: „zostało X z Y tras Twojego limitu”; u administratora i bez kont „zostało X z Y” z darmowej puli Google (bez osobistego limitu). Po wyczerpaniu limitu „limit wyczerpany”.
+- Zużycie innych urządzeń konta odświeża się co 10 min przy otwartej aplikacji (wcześniej tylko po zalogowaniu i przy otwarciu kosztów).
+- Service worker: pamięć `taxi-radar-v1.13.2`.
+
+---
+
 ## [1.13.1] - 2026-12-01
 
 Uwagi właściciela po wgraniu 1.13.0 (01.12.2026 18:35).

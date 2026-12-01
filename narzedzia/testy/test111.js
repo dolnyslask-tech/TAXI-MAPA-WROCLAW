@@ -69,7 +69,7 @@ function makeFb(db={}){
 (async()=>{
   // 1. bez klucza: demo, wersja, konto bez konfiguracji
   let E=makeEnv(); await sleep(300);
-  ok(E.d.getElementById('ver').textContent.includes('1.13.1'),'stopka: wersja 1.13.1');
+  ok(E.d.getElementById('ver').textContent.includes('1.13.2'),'stopka: wersja 1.13.2');
   ok(E.d.querySelector('h1').textContent==='Taxi Radar'&&E.d.title==='Taxi Radar','nagłówek i tytuł: Taxi Radar');
   ok(!E.d.getElementById('destMic'),'brak przycisku mikrofonu');
   ok(E.d.getElementById('lyrStreets')&&E.d.getElementById('lyrStreets').checked,'warstwa „Nazwy ulic” domyślnie włączona');

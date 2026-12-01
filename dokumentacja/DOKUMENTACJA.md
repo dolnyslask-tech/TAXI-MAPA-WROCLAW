@@ -1,6 +1,6 @@
 # Taxi Radar: dokumentacja
 
-**Aktualna wersja: 1.13.1** · stan na 2026-12-01 (1.13.0 wgrana na Netlify ok. 17:51; 1.13.1 do wgrania)
+**Aktualna wersja: 1.13.2** · stan na 2026-12-01 (1.13.0 wgrana na Netlify ok. 17:51; 1.13.2 do wgrania)
 
 > Aplikacja: **https://peppy-fox-ecfa2a.netlify.app** (Netlify, ręczne wgrywanie folderu `strona`). Repozytorium `dolnyslask-tech/TAXI-MAPA-WROCLAW` (pull request #6 z wersją 1.12.0 czeka na scalenie; 1.13.0 na gałęzi `wersja/1.13.0`); GitHub Pages bez tras, bo klucz Map jest ograniczony do Netlify. Firebase: projekt `roza-konta` (konto dolnyslask.tech, plan Spark). Kopia w repozytorium: bez adresów e-mail i danych prywatnych kont.
 

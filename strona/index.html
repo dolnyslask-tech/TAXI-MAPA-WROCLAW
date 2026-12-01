@@ -683,7 +683,7 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
 </div>
 
 <script>
-const APP_VERSION="1.13.1"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
+const APP_VERSION="1.13.2"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
 const DIRS=[ /* nr: 1 = północ, dalej zgodnie z ruchem wskazówek zegara; c: kolor trasy na mapie */
   {n:"Pn-Zach",b:315,nr:8,c:"#9fa8da"},{n:"Północ",b:0,nr:1,c:"#4fc3f7"},{n:"Pn-Wsch",b:45,nr:2,c:"#ce93d8"},
   {n:"Zachód",b:270,nr:7,c:"#4db6ac"},null,{n:"Wschód",b:90,nr:3,c:"#ff8a65"},
@@ -1700,9 +1700,9 @@ function obstInner(v,nr){
 }
 /* Przycisk korków na odcinkach (od 1.11.0 tylko na żądanie, decyzja właściciela 01.12.2026): na przycisku stan osobnej puli w miesiącu. */
 function jamBtnHtml(label){
-  const u=usageState().mon.re||0, s=SERVICES.find(x=>x.k==="re"), left=s.free-u;
+  const s=SERVICES.find(x=>x.k==="re"), q=quota("re"), u=q.used, left=q.left; // ten sam licznik co na głównym przycisku (konto i limit osoby)
   // od 1.13.0 (decyzja właściciela 01.12.2026 18:35): zielony, mniejszy, tylko „Sprawdź korki” i małe liczby: zużyto / zostało
-  return `<button id="jamBtn" type="button" class="btn-go sbtn">${label||"Sprawdź korki"}<small>${left>0?`zużyto ${u} · zostało ${left} z ${s.free}`:`pula wyczerpana · ok. ${(s.price/1000).toFixed(3).replace(".",",")} USD`}</small></button>`;
+  return `<button id="jamBtn" type="button" class="btn-go sbtn">${label||"Sprawdź korki"}<small>${left>0?`zużyto ${u} · zostało ${left} z ${q.of}`:q.pool?`pula wyczerpana · ok. ${(s.price/1000).toFixed(3).replace(".",",")} USD`:`limit wyczerpany (${u} z ${q.of})`}</small></button>`;
 }
 function refreshObst(){
   const e=$("obst"); if(!e||!obstNow||e.dataset.key!==jamKey(obstNow.v)) return;
@@ -3317,10 +3317,19 @@ function bestByDirection(pos,found){
     if(i>=0&&(!best[i]||dist<best[i].dist)) best[i]={...f,dist}; });
   return best;
 }
+/* Licznik na przyciskach (od 1.13.2, prośba właściciela 01.12.2026 18:52): jedno źródło dla wszystkich przycisków.
+   Zużycie = konto (wszystkie urządzenia: inne z ostatniego odczytu + to na bieżąco). Zostało = osobisty limit miesięczny konta (trasy, korki, adresy);
+   bez limitu (administrator, aplikacja bez kont, wyszukiwanie miejsc) = wspólna darmowa pula Google. */
+function quota(k){
+  const s=SERVICES.find(x=>x.k===k), used=acctUsed(k);
+  let lim=Infinity; try{ if(acct.state!=="nocfg"&&LIMIT_DEF[k]) lim=acctLimit(k); }catch(e){}
+  return lim===Infinity?{used,left:Math.max(0,s.free-used),of:s.free,pool:true}:{used,left:Math.max(0,lim-used),of:lim,pool:false};
+}
 function goHtml(){
-  const need=goNeed(), c=goCost(need), places=searchMode()==="places";
+  const need=goNeed(), c=goCost(need), places=searchMode()==="places", q=quota("r"), qp=places?quota("pl"):null;
   const what=(places?`1 wyszukanie miejsc + ${need.r} ${need.r===1?"trasa":need.r<5?"trasy":"tras"}`:`${need.r} ${need.r<5?"trasy":"tras"}`);
-  const price=c.usd>0?`koszt ${pln(c.usd)} (${c.usd.toFixed(3).replace(".",",")} USD)`:`0 zł, w darmowej puli (zostało ${places?c.left.pl+" wyszukań, ":""}${c.left.r} tras)`;
+  const left=`zostało ${qp?qp.left+" wyszukań, ":""}${q.left} z ${q.of} tras${q.pool?"":" Twojego limitu"}`;
+  const price=c.usd>0?`koszt ${pln(c.usd)} (${c.usd.toFixed(3).replace(".",",")} USD) · ${left}`:`0 zł · ${left}`;
   return `${places?"Szukaj: "+esc(store.get("plKw","")||"miejsca"):GO_LABEL}<small class="gocost${c.usd>0?" paid":""}">${what} · ${price}</small>`;
 }
 function updateGo(){ const go=$("go"); if(!go||busy) return; const g=gateState(); if(g.ok||g.wait) go.innerHTML=goHtml(); }
@@ -3904,6 +3913,7 @@ setInterval(()=>{ if(document.visibilityState!=="visible") return;
   shareTick(); paintShareBar();
   if(isTester()){ if($("socPane")&&$("socPane").open){ loadInvites(); loadTribe(); }
     if(Date.now()-socPushAt>15*60000){ socPushAt=Date.now(); acctPushUsage().catch(()=>{}); } } // liczniki bazy dla administratora
+  if(acct.user&&Date.now()-(acct.sumPullAt||0)>10*60000){ acct.sumPullAt=Date.now(); acctLoadSum().catch(()=>{}); } // zużycie innych urządzeń konta dla liczników na przyciskach
   if(friendsLayer) friendsLayer.draw(); },60000);
 (()=>{ try{ const c=new URLSearchParams(location.search).get("znajomy"); if(c){ sessionStorage.setItem("friendCode",c); history.replaceState(null,"",location.pathname); } }catch(e){} })();
 
