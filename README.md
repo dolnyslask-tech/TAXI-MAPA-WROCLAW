@@ -6,7 +6,7 @@ Aplikacja na telefon dla kierowców przewozu osób we Wrocławiu. Jedno naciśni
 
 Projekt w repozytorium Dolnośląskiego Laboratorium Nowych Technologii.
 
-**Wersja:** 1.6.0 · **Stan:** działający prototyp, testy w trasie · **Licencja:** do ustalenia
+**Wersja:** 1.10.0 · **Stan:** działający prototyp, testy w trasie · **Licencja:** do ustalenia
 
 | Kafelki kierunków | Ustawienia | Zestawienie kosztów |
 | :---: | :---: | :---: |
@@ -16,14 +16,15 @@ Projekt w repozytorium Dolnośląskiego Laboratorium Nowych Technologii.
 
 ## Co potrafi
 
-- **8 kafelków:** czas dojazdu w minutach, ulica i osiedle w punkcie docelowym, dystans, minuty korka i średnia prędkość. Biała ramka oznacza najlepszy kierunek, gwiazdka najszybszy.
+- **8 kafelków:** czas dojazdu w minutach, osiedle (z granic 48 osiedli Wrocławia) i ulica w punkcie docelowym, dystans, plakietka korka i średnia prędkość. Biała ramka oznacza najlepsze kierunki, gwiazdka i złota ramka najszybszy.
+- **Własne adresy docelowe** (do 3 kafelków), dyktowanie adresu, kompas w środku róży i ostatni wynik po ponownym otwarciu.
 - **Pomiar z GPS, adresu albo punktu na mapie**, więc aplikację może obsługiwać też dyspozytor.
-- **Mapa poglądowa** z trasami i przełączanymi warstwami: korki Google, komunikacja miejska, trasy rowerowe, widok satelitarny i strefy popytu.
-- **Szczegółowe trasy na żądanie:** dodatkowe punkty w połowie drogi do sąsiednich kierunków.
+- **Mapa poglądowa** z trasami i przełączanymi warstwami: korki Google, strefy popytu, nazwy osiedli, trasy rowerowe, widok satelitarny, tory i przejazdy kolejowe, pociągi na żywo i zamknięte rogatki.
+- **Szczegółowe trasy na żądanie:** dodatkowe punkty w połowie drogi do sąsiednich kierunków, jako tymczasowe kafelki.
 - **Zestawienie kosztów:** każda usługa z limitem darmowej puli, zużyciem i wyjaśnieniem, kto i za co płaci.
 - **Prognoza popytu** w 4 strefach Wrocławia: skala 1–4 dla każdej godziny i dnia tygodnia, pasek na kafelkach i kolor stref na mapie.
 - **Nawigacja z kafelka:** jedno dotknięcie otwiera trasę w Google Maps albo Waze.
-- **Pociągi i rogatki (pilotaż):** pociągi na żywo z Transitous i prognoza zamknięć przejazdu na ul. Ibn Siny Awicenny, z ostrzeżeniem na kafelkach i trybem pomiarów w terenie.
+- **Tory, przejazdy i rogatki:** 63 przejazdy kolejowe na drogach Wrocławia (OpenStreetMap) w kolorach stanu, pociągi na żywo z Transitous i prognoza zamknięć rogatek z ostrzeżeniem na kafelkach.
 - **Instalacja jak aplikacja (PWA)** na Androidzie i iPhonie, bez sklepu.
 - **Tryb demo** do pokazów i testów bez klucza.
 
@@ -34,9 +35,10 @@ telefon (strona/index.html)
   ├─ GPS / adres / punkt na mapie
   ├─ Google Routes API      → czasy przejazdu z korkami do 8 punktów
   ├─ Google Geocoding API   → nazwy ulic i adres pomiaru
-  ├─ Google Maps JavaScript → mapa i warstwy (korki, komunikacja, rowery, satelita)
+  ├─ Google Maps JavaScript → mapa i warstwy (korki, rowery, satelita)
   ├─ strefy.geojson, popyt.json → prognoza popytu liczona w telefonie
-  ├─ Transitous (bez klucza) → pociągi na żywo, tylko przy włączonej warstwie
+  ├─ osiedla-granice.json, przejazdy.json → osiedla i przejazdy liczone w telefonie
+  ├─ Transitous (bez klucza) → pociągi na żywo, tylko przy włączonych warstwach kolejowych
   └─ pamięć przeglądarki    → ustawienia, klucz API, liczniki zużycia
 ```
 

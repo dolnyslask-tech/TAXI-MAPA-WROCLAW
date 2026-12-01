@@ -11,7 +11,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-<meta name="apple-mobile-web-app-title" content="Róża Taxi">
+<meta name="apple-mobile-web-app-title" content="Taxi">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Oswald:wght@500;600&display=swap" rel="stylesheet">
@@ -21,6 +21,7 @@
   --bg:#0f1417; --panel:#182025; --line:#26323a; --text:#eef3f5; --muted:#8fa1ab;
   --good:#1f9d55; --mid:#d9a21b; --orange:#e2711d; --bad:#d64541; --none:#33414a; --accent:#4fb3d9;
   --label:#f3d9a4; /* kolor nazw osiedli na mapie */
+  --zone:142 124 255; /* kolor stref popytu (RGB), wybierany w Ustawieniach */
   --font:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
   --map-font:"Oswald",system-ui,sans-serif;
   color-scheme:dark;
@@ -45,20 +46,57 @@ h1{font-size:17px;margin:0;font-weight:700}
 .tile .star{font-size:13px}
 .nr{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;
   font-size:12px;font-weight:800;color:#0f1417;border:2px solid #0f1417;flex:none}
-.tile .min{font-size:clamp(28px,10vw,50px);font-weight:800;line-height:1}
-.tile .street{font-size:13px;font-weight:700;line-height:1.15;margin-top:3px;width:100%;
-  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.tile .min{font-size:clamp(28px,10vw,50px);font-weight:800;line-height:1;display:flex;align-items:baseline;gap:2px}
+.tile .min small{font-size:clamp(11px,3.4vw,15px);font-weight:700}
+/* Najpierw osiedle (z naszych granic 48 osiedli), pod nim ulica; pełne nazwy, zawijane, czcionka mniejsza przy długich nazwach. */
+.tile .street{width:100%;margin-top:3px;line-height:1.12;overflow-wrap:anywhere;hyphens:auto}
+.tile .street .os{display:block;font-size:13px;font-weight:800}
+.tile .street .ul{display:block;font-size:11px;font-weight:600;opacity:.92}
+.tile .street.long .os{font-size:11px} .tile .street.long .ul{font-size:10px}
 .tile .sub{font-size:11px;opacity:.9;margin-top:2px}
-.tile .foot{display:flex;justify-content:space-between;width:100%;padding:0 4px;margin-top:3px;font-size:10px;font-weight:700;opacity:.8;line-height:1;min-height:10px}
-.tile.good{background:var(--good)} .tile.mid{background:var(--mid);color:#1b1400} .tile.orange{background:var(--orange)} .tile.bad{background:var(--bad)}
+.tile .foot{display:flex;justify-content:space-between;width:100%;padding:0 4px;margin-top:3px;font-size:10px;font-weight:700;opacity:.9;line-height:1;min-height:10px}
+/* Wszystkie napisy na kafelkach białe, z cieniem dla czytelności na żółtym i zielonym tle (numery tras bez zmian). */
+.tile:not(.center){color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.65)}
+.tile .nr{text-shadow:none}
+.tile.good{background:var(--good)} .tile.mid{background:var(--mid)} .tile.orange{background:var(--orange)} .tile.bad{background:var(--bad)}
 .tile.best{border-color:#fff}
+.tile.top{border-color:#ffd54f;box-shadow:0 0 10px rgba(255,213,79,.45)} /* najszybszy kafelek: złota ramka jak gwiazdka (od 1.10.0) */
+.tile .star{font-size:18px;color:#ffe066;line-height:1;text-shadow:0 0 2px #000,0 1px 3px rgba(0,0,0,.8)}
+.tile.facing{box-shadow:0 0 0 3px #fff,0 0 16px 4px rgba(255,255,255,.55)}
+.tile.old{opacity:.82}
+.grid2{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-auto-rows:minmax(118px,auto);gap:6px}
+.grid2:empty{display:none}
+.tile .rm{position:absolute;right:3px;top:3px;z-index:2;width:26px;height:26px;padding:0;border-radius:50%;font-size:13px;line-height:1;background:rgba(15,20,23,.6);border:1px solid rgba(255,255,255,.4);color:#fff;text-shadow:none}
+.dest{display:flex;flex-direction:column;gap:6px;padding:10px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}
+.dest b{font-size:13px}
+.dest .row input{flex:3} .dest .row button{flex:none}
+.dest .hint{font-size:12px;color:var(--muted)}
+.mic{min-width:48px}
+.mic.rec{background:#c62828;border-color:#c62828;color:#fff}
+.mic[hidden]{display:none}
+.alerts{position:absolute;left:3px;right:3px;top:4px;display:flex;flex-wrap:wrap;justify-content:center;gap:3px;text-shadow:none}
+.alerts:empty{display:none}
+.compass{position:absolute;right:4px;top:4px;width:30px;height:30px;padding:0;border-radius:50%;font-size:15px;line-height:1;background:rgba(255,255,255,.06)}
+.compass.on{background:var(--accent);color:#06222e;border-color:var(--accent)}
+.center .needle{width:34px;height:34px;transition:transform .15s linear}
+.center .needle[hidden]{display:none}
+.pin.drop{animation:pindrop .45s cubic-bezier(.3,1.6,.5,1)}
+@keyframes pindrop{0%{transform:translate(-50%,-180%);opacity:0}60%{opacity:1}100%{transform:translate(-50%,-50%)}}
+.pin.pick{width:22px;height:22px;background:var(--accent);border:3px solid #fff}
+.pickbar{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--accent);border-radius:12px;background:var(--panel)}
+.pickbar[hidden]{display:none}
+.pickbar .pa{font-weight:700}
+.var{cursor:pointer}
+.var.on{outline:2px solid var(--accent)}
+.foot-ver{text-align:center;font-size:12px;color:var(--muted);padding:6px 0 2px}
+.layers .ldem{width:100%;font-size:12px;color:#b7c4cb}
 .tile.hasdem{padding-right:24px}
 .tile .dem{position:absolute;right:3px;top:50%;transform:translateY(-50%);display:flex;flex-direction:row;align-items:center;gap:2px;
   padding:3px 2px;border-radius:6px;background:rgba(11,16,19,.6)}
 .tile .dem[hidden]{display:none}
 .tile .dem .seg{display:flex;flex-direction:column-reverse;gap:2px}
 .tile .dem i{display:block;width:7px;height:9px;border-radius:2px;border:1px solid rgba(255,255,255,.6)}
-.tile .dem small{writing-mode:vertical-rl;transform:rotate(180deg);font-size:7px;line-height:1;font-weight:700;letter-spacing:.06em;color:#e6edf0;text-transform:uppercase}
+.tile .dem small{writing-mode:vertical-rl;transform:rotate(180deg);font-size:7px;line-height:1;font-weight:700;letter-spacing:.06em;color:#e6edf0;text-transform:uppercase;text-shadow:none}
 .tile.sel{box-shadow:0 0 0 3px var(--accent)}
 .center{background:var(--panel);border:1px solid var(--line);justify-content:center;gap:2px}
 .center .lbl{font-size:11px;color:var(--muted);font-weight:600;text-transform:uppercase;letter-spacing:.04em}
@@ -72,10 +110,18 @@ h1{font-size:17px;margin:0;font-weight:700}
 .pin.small{width:24px;height:24px;font-size:10px;border-width:2px}
 .pin.me{width:11px;height:11px;background:#fff;border:2.5px solid #4fb3d9;box-shadow:0 0 0 2px #0b1013}
 .tile.hasx{padding-top:22px}
-.tile .xing{position:absolute;left:50%;transform:translateX(-50%);top:4px;font-size:10px;font-weight:800;line-height:1;padding:3px 5px;border-radius:6px;background:rgba(15,20,23,.78);color:#fff;white-space:nowrap}
-.tile .xing.closed{background:#c62828;color:#fff} .tile .xing.soon{background:#ffb300;color:#1b1400}
-.train{position:absolute;transform:translate(-50%,-50%);padding:2px 5px;border-radius:6px;background:#f5f5f5;color:#111;font-size:10px;font-weight:800;
+.tile .badge{font-size:10px;font-weight:800;line-height:1;padding:3px 5px;border-radius:6px;background:rgba(15,20,23,.78);color:#fff;white-space:nowrap}
+.tile .badge.closed{background:#c62828;color:#fff} .tile .badge.soon{background:#ffb300;color:#1b1400}
+.tile .badge.jam{background:#e2711d;color:#fff} .tile .badge.jam2{background:#8e1b1b;color:#fff}
+.train{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:3px;padding:2px 5px;border-radius:6px;background:#f5f5f5;color:#111;font-size:10px;font-weight:800;
   border:1.5px solid #111;box-shadow:0 1px 3px rgba(0,0,0,.5);white-space:nowrap;pointer-events:auto}
+.train .ag{font-size:9px;padding:0 3px;border-radius:3px;background:#263238;color:#fff}
+.train .ar{display:inline-block;font-size:13px;line-height:1;color:#1565c0}
+/* Znak przejazdu kolejowego na mapie (warstwa „Tory i przejazdy”): mały biały znak z czerwonym krzyżem św. Andrzeja, jak przy drodze. */
+.xsign{position:absolute;transform:translate(-50%,-50%);width:16px;height:16px;border-radius:4px;background:#fff;border:1.5px solid #263238;box-shadow:0 1px 3px rgba(0,0,0,.55);pointer-events:auto;display:flex;align-items:center;justify-content:center}
+.xsign svg{width:12px;height:12px;display:block}
+.xsign{color:#78909c} .xsign.free{color:#2e7d32} .xsign.later{color:#f9a825} .xsign.near{color:#d32f2f;border-color:#b71c1c;box-shadow:0 0 0 2px rgba(211,47,47,.35),0 1px 3px rgba(0,0,0,.55)}
+.xsign .xn{position:absolute;left:19px;top:50%;transform:translateY(-50%);white-space:nowrap;font-size:10px;font-weight:700;color:#e6edf0;text-shadow:0 1px 2px #000,0 0 3px #000}
 .train.sched{background:#cfd8dc;border-style:dashed}
 .xmark{position:absolute;transform:translate(-50%,-50%);width:22px;height:22px;border-radius:5px;display:flex;align-items:center;justify-content:center;
   font-size:15px;font-weight:900;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.6);background:#546e7a;color:#fff}
@@ -102,12 +148,14 @@ h1{font-size:17px;margin:0;font-weight:700}
 .navbtn:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .navhint{font-size:11px;color:var(--muted);margin-top:4px}
 .zlabel{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:6px;white-space:nowrap;pointer-events:none;
-  padding:3px 8px;border-radius:999px;background:rgba(15,20,23,.72);border:1px solid rgba(142,124,255,.55);font-size:11px;font-weight:600;color:#e9e6ff;letter-spacing:.02em}
+  padding:3px 8px;border-radius:999px;background:rgba(15,20,23,.72);border:1px solid rgb(var(--zone) / .55);font-size:11px;font-weight:600;color:#e9e6ff;letter-spacing:.02em}
 .zlabel .zb{display:inline-flex;gap:2px;align-items:flex-end}
-.zlabel .zb i{display:block;width:4px;height:9px;border-radius:1px;background:rgba(142,124,255,.25)}
-.zlabel .zb i.on{background:#8E7CFF}
+.zlabel .zb i{display:block;width:4px;height:9px;border-radius:1px;background:rgb(var(--zone) / .25)}
+.zlabel .zb i.on{background:rgb(var(--zone))}
+.layers .lbtn{min-height:34px;padding:0 12px;border-radius:999px;font-size:13px;font-weight:700;background:rgb(var(--zone) / .18);border:1px solid rgb(var(--zone) / .6);color:#e9e6ff;width:auto}
+.layers .lslot{font-size:11px;color:var(--muted);align-self:center}
 .zscale{display:inline-flex;gap:3px;vertical-align:middle;margin-left:4px}
-.zscale i{display:inline-block;width:14px;height:10px;border-radius:2px;border:1px solid rgba(142,124,255,.6)}
+.zscale i{display:inline-block;width:14px;height:10px;border-radius:2px;border:1px solid rgb(var(--zone) / .6)}
 .oslabel{position:absolute;transform:translate(-50%,-50%);text-align:center;white-space:nowrap;pointer-events:none;
   font:500 11px/1.15 var(--map-font);letter-spacing:.16em;text-transform:uppercase;color:var(--label);opacity:.5}
 button,select,input{font:inherit;color:var(--text);background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:12px}
@@ -200,13 +248,24 @@ label b{color:var(--text)}
       <div class="status" id="status">Nie sprawdzono</div>
     </header>
     <div class="grid" id="grid" aria-live="polite"></div>
+    <div class="grid2" id="grid2" aria-live="polite"></div>
     <button id="go">Sprawdź teraz</button>
     <div class="msg" id="msg"></div>
     <div class="legend">
       <span id="legendColors"></span>
-      <span>biała ramka: najlepszy · ★ najszybszy</span>
-      <span id="demLegend" hidden>pasek po prawej: prognozowany popyt 1–4 (1 niski · 2 umiarkowany · 3 wysoki · 4 bardzo wysoki) · <span id="demDate"></span></span>
+      <span>biała ramka: najlepsze · ★ najwyższa prędkość</span>
+      <span id="demLegend" hidden>pasek po prawej: prognozowany popyt 1–4 (1 niski · 2 umiarkowany · 3 wysoki · 4 bardzo wysoki)</span>
       <span>Powered by Google</span>
+    </div>
+    <div class="dest" id="destBox">
+      <b>Własny adres docelowy <span id="destCount" style="font-weight:400;color:var(--muted)"></span></b>
+      <div class="row">
+        <input id="destInput" type="text" placeholder="np. Dworzec Główny, Wrocław" autocomplete="off" enterkeyhint="go">
+        <button id="destMic" class="mic" type="button" aria-label="Dyktuj adres" hidden>🎤</button>
+        <button id="destAdd" class="btn-acc" type="button">Dodaj</button>
+      </div>
+      <div class="navrow" id="destNav"></div>
+      <div class="hint" id="destHint">Do 3 adresów: każdy dostaje własny kafelek z trasą, szczegółami i „Nawiguj”. Każdy adres to 1 trasa więcej przy każdym „Sprawdź teraz”.</div>
     </div>
 
     <div id="detail" class="sheet" hidden></div>
@@ -227,14 +286,22 @@ label b{color:var(--text)}
   <div class="side">
     <div id="map" hidden></div>
     <div id="mapDemo"></div>
+    <div id="pickBar" class="pickbar" hidden role="dialog" aria-label="Potwierdź miejsce pomiaru">
+      <div class="pa" id="pickAddr">Szukam adresu…</div>
+      <div class="row"><button id="pickSave" class="btn-acc">Zapisz</button><button id="pickCancel">Anuluj</button></div>
+    </div>
     <div class="layers" id="layers"><b>Warstwy mapy:</b>
-      <label><input type="checkbox" id="lyrTraffic"> Korki na ulicach (Google)</label>
-      <label id="lyrDemandWrap" hidden><input type="checkbox" id="lyrDemand"> Strefy popytu <span class="zscale" aria-hidden="true"><i style="background:rgba(142,124,255,.06)"></i><i style="background:rgba(142,124,255,.15)"></i><i style="background:rgba(142,124,255,.26)"></i><i style="background:rgba(142,124,255,.40)"></i></span></label>
-      <label><input type="checkbox" id="lyrTransit"> Komunikacja miejska</label>
+      <label><input type="checkbox" id="lyrTraffic"> Korki na ulicach</label>
+      <label id="lyrDemandWrap" hidden><input type="checkbox" id="lyrDemand"> Strefy popytu <span class="zscale" aria-hidden="true"><i style="background:rgb(var(--zone) / .06)"></i><i style="background:rgb(var(--zone) / .15)"></i><i style="background:rgb(var(--zone) / .26)"></i><i style="background:rgb(var(--zone) / .40)"></i></span></label>
+      <label><input type="checkbox" id="lyrOs"> Nazwy osiedli</label>
       <label><input type="checkbox" id="lyrBike"> Trasy rowerowe</label>
       <label><input type="checkbox" id="lyrSat"> Widok satelitarny</label>
-      <label><input type="checkbox" id="lyrTrain"> Pociągi i rogatki Awicenny (na żywo)</label>
+      <label><input type="checkbox" id="lyrRail"> Tory i przejazdy</label>
+      <label><input type="checkbox" id="lyrTrains"> Pociągi na żywo</label>
+      <label><input type="checkbox" id="lyrTrain"> Zamknięte rogatki</label>
       <span class="lhint">wszystkie warstwy są w cenie mapy: włączanie i wyłączanie nic nie kosztuje</span>
+      <span id="demSlot" class="ldem" hidden role="status"></span>
+      <span id="railLegend" class="ldem" hidden>przejazdy: <b style="color:#66bb6a">✕</b> brak pociągów pasażerskich w 30 min · <b style="color:#fbc02d">✕</b> pociąg w 30 min · <b style="color:#ef5350">✕</b> zamknięte lub za ≤5 min · szary: brak danych (pociągi towarowe nie są znane)</span>
     </div>
     <div id="trainInfo" class="traininfo" hidden></div>
     <div class="mapcap" id="mapcap">Biała kropka: miejsce pomiaru. Numery tras odpowiadają numerom na kafelkach. Mapa jest poglądowa.</div>
@@ -256,15 +323,19 @@ label b{color:var(--text)}
         </label>
       </div>
       <label class="check" for="streets"><input id="streets" type="checkbox" checked> Pokazuj ulice, osiedla i adres pomiaru</label>
-      <label for="font">Czcionka aplikacji
-        <select id="font"></select>
-      </label>
+      <div class="row">
+        <label for="font">Czcionka aplikacji
+          <select id="font"></select>
+        </label>
+        <label for="zoneColor">Kolor stref popytu
+          <select id="zoneColor"></select>
+        </label>
+      </div>
       <div class="row">
         <button id="save">Zapisz</button>
         <button id="demo">Pokaż demo</button>
       </div>
       <div class="status" id="saveNote" role="status" style="text-align:left;color:var(--good);font-weight:700"></div>
-      <div class="status" id="ver" style="text-align:left"></div>
     </div>
   </details>
   <details id="keys" class="pane" name="pane">
@@ -305,11 +376,12 @@ label b{color:var(--text)}
       <button id="demUrlSave">Zapisz adres</button>
     </div>
   </details>
+  <div class="foot-ver" id="ver"></div>
   </nav>
 </div>
 
 <script>
-const APP_VERSION="1.7.0"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
+const APP_VERSION="1.10.0"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
 const DIRS=[ /* nr: 1 = północ, dalej zgodnie z ruchem wskazówek zegara; c: kolor trasy na mapie */
   {n:"Pn-Zach",b:315,nr:8,c:"#9fa8da"},{n:"Północ",b:0,nr:1,c:"#4fc3f7"},{n:"Pn-Wsch",b:45,nr:2,c:"#ce93d8"},
   {n:"Zachód",b:270,nr:7,c:"#4db6ac"},null,{n:"Wschód",b:90,nr:3,c:"#ff8a65"},
@@ -322,6 +394,11 @@ const Q_GOOD=0.85, Q_MID=0.65;          // kolor "korki": czas bez korków / cza
 const V_GOOD=45, V_MID=30;              // kolor "prędkość": km/h
 const BEST_SHARE=0.85;                  // najlepsze = co najmniej 85% prędkości najszybszego z płynnych
 const FAN_DEG=22.5;                     // szczegółowe trasy: dodatkowe punkty ±22,5°, czyli w połowie drogi do sąsiednich kierunków róży (co 45°)
+const JAM_MIN=3;                        // plakietka „korek” u góry kafelka od +3 min (od +8 min ciemnoczerwona)
+const DEST_MAX=3;                       // do 3 własnych adresów docelowych (dodatkowe kafelki 9–11)
+const DEST_COLORS=["#f5f5f5","#ffab40","#18ffff"]; // kolory tras własnych adresów (inne niż 8 kierunków)
+const ROUTE_MAXW=14;                    // px: szerokość wiązki tras na wspólnym odcinku (mniej więcej szerokość ulicy na mapie)
+const LAST_TTL=12*3600000;              // ostatni wynik wraca po ponownym otwarciu aplikacji, jeśli ma mniej niż 12 h
 const DEFAULT_CENTER=[51.1100,17.0300]; // Wrocław, gdy nie ma jeszcze pomiaru
 const COLORS={good:"#1f9d55",mid:"#d9a21b",orange:"#e2711d",bad:"#d64541"};
 /* Zasoby płatne: darmowa pula na miesiąc i cena ponad pulę (USD za 1000), wg cennika Google Maps Platform
@@ -356,10 +433,16 @@ const OTHER_ITEMS=[
   {k:"dem", item:"Prognoza popytu i strefy na mapie", sku:"pliki aplikacji (popyt.json, strefy.geojson) · bez opłat", status:"teraz",
    limits:"brak osobnych limitów: ok. 4,5 KB pobierane z hostingu najwyżej raz na godzinę (wliczone w pozycję Hosting).",
    ff:"Strefę punktu docelowego i kolor stref liczy sam telefon: 0 zapytań do Google. Strefy są rysowane na już wczytanej mapie, więc nie zwiększają liczby wczytań. Aktualizacja harmonogramu ze zdjęć przez AI jest w planie (bez opłat w darmowym poziomie)."},
-  {k:"trains", item:"Pociągi na żywo i rogatki (Transitous)", sku:"Transitous: otwarte API bez klucza · bez opłat", status:"teraz",
+  {k:"trains", item:"Pociągi na żywo i zamknięte rogatki (Transitous)", sku:"Transitous: otwarte API bez klucza · bez opłat", status:"teraz",
    limits:"bez opłat do użytku niekomercyjnego i „lekkiego”: pobieranie co 2 min tylko przy włączonej warstwie i otwartej aplikacji. Usługa społecznościowa, bez gwarancji dostępności. Uwaga na transfer: ok. 0,5 MB na pobranie, czyli do ok. 15 MB na godzinę z włączoną warstwą.",
-   ff:"Transitous łączy rozkłady i opóźnienia pociągów (dane PKP PLK ze zbioru Polish Trains). Telefon sam wylicza pozycje pociągów i okna zamknięcia rogatek. Bez klucza, bez Google, bez AI. Później może je zastąpić oficjalne API PKP PLK (klucz na wniosek, też bezpłatne)."},
-  {k:"nav", item:"Nawigacja z kafelka (Google Maps, Waze)", sku:"zwykłe linki do aplikacji nawigacji · bez opłat", status:"teraz",
+   ff:"Transitous łączy rozkłady i opóźnienia pociągów (dane PKP PLK ze zbioru Polish Trains). Telefon sam wylicza pozycje pociągów i okna zamknięcia rogatek na wszystkich przejazdach we Wrocławiu. Bez klucza, bez Google, bez AI. Później może je zastąpić oficjalne API PKP PLK (klucz na wniosek, też bezpłatne)."},
+  {k:"local", item:"Osiedla na kafelkach, kompas i dyktowanie", sku:"plik aplikacji osiedla-granice.json (ok. 50 KB) i czujniki telefonu · bez opłat", status:"teraz",
+   limits:"brak: osiedle punktu docelowego, kierunek kompasu i rozpoznawanie mowy liczy telefon.",
+   ff:"Nazwę osiedla telefon odczytuje z granic 48 osiedli Wrocławia (Geoportal Wrocławia), bez pytania Google. Kompas korzysta z czujnika telefonu. Dyktowanie adresu używa rozpoznawania mowy przeglądarki (Chrome na Androidzie; na iPhonie bywa niedostępne)."},
+  {k:"osm", item:"Tory i przejazdy (OpenStreetMap)", sku:"plik aplikacji przejazdy.json (ok. 16 KB) z danych OpenStreetMap · bez opłat", status:"teraz",
+   limits:"brak: plik jest częścią aplikacji (wliczony w hosting). Odświeża go administrator skryptem przejazdy2json.py raz na kilka miesięcy (bezpłatne Overpass API).",
+   ff:"OpenStreetMap to otwarta mapa tworzona przez społeczność. Z niej pochodzą stałe miejsca 78 przejazdów i tory we Wrocławiu. Zamknięcia rogatek liczą się na żywo z pociągów Transitous. Wymaga podania źródła (© autorzy OpenStreetMap, licencja ODbL)."},
+  {k:"nav", item:"Nawigacja z kafelka i do własnego adresu (Google Maps, Waze)", sku:"zwykłe linki do aplikacji nawigacji · bez opłat", status:"teraz",
    limits:"brak: link nie jest zapytaniem do Google Maps Platform.",
    ff:"Przycisk otwiera Google Maps albo Waze na Twoim telefonie z punktem docelowym kafelka. Trasę liczy już tamta aplikacja, na jej koszt, nie z klucza Róży."},
   {k:"font", item:"Czcionki", sku:"Google Fonts · bez opłat", status:"teraz",
@@ -382,7 +465,12 @@ const DEMAND_TTL=60*60000;  // harmonogram pobierany najwyżej raz na godzinę, 
 const DEMAND_MAX=4;          // skala popytu 1–4
 const DEMAND_COLORS={1:"#FF6B5A",2:"#FF9F43",3:"#F5C542",4:"#3DDC84"};
 const DEMAND_NAMES={1:"niski",2:"umiarkowany",3:"wysoki",4:"bardzo wysoki"};
-const DEMAND_ZONE_COLOR="#8E7CFF";                          // kolor stref na mapie: spokojny fiolet, nie myli się z korkami ani trasami
+/* Kolor stref na mapie do wyboru w Ustawieniach; żaden nie myli się z kolorami korków. Domyślnie spokojny fiolet. */
+const ZONE_COLORS={violet:{label:"fiolet",hex:"#8E7CFF"},teal:{label:"turkus",hex:"#2EC4B6"},blue:{label:"błękit",hex:"#5B8DEF"},amber:{label:"bursztyn",hex:"#FFB020"}};
+const zoneKey=()=>{ const k=store.get("zoneColor","violet"); return ZONE_COLORS[k]?k:"violet"; };
+let DEMAND_ZONE_COLOR=ZONE_COLORS.violet.hex;
+function applyZoneColor(k){ const c=(ZONE_COLORS[k]||ZONE_COLORS.violet).hex; DEMAND_ZONE_COLOR=c;
+  document.documentElement.style.setProperty("--zone",[1,3,5].map(i=>parseInt(c.slice(i,i+2),16)).join(" ")); }
 const DEMAND_ZONE_OPACITY={0:0,1:0.06,2:0.15,3:0.26,4:0.40}; // wypełnienie: im wyższy popyt, tym mniej przezroczysta strefa
 const DEMAND_ZONE_STROKE={0:0.25,1:0.30,2:0.40,3:0.55,4:0.75}; // obrys: przy wyższym popycie wyraźniejszy
 const DEMAND_STALE_DAYS=8;    // starsze dane popytu dostają ostrzeżenie
@@ -395,7 +483,15 @@ let timer=null, busy=false, wakeLock=null, mapsReady=null, authFailed=false;
 let gmap=null, overlays=[], routeLines=[], variantLines=[], lastRoutes=null, zoomTimer=null;
 let last=null;              // ostatni pomiar: {origin, results, addr, km, demo, src, fans}; fans[i] = zapamiętane szczegółowe trasy kafelka i
 let manualOrigin=null;      // wybrane miejsce pomiaru {pos:[lat,lng], label} albo null = GPS
-let picking=false, openTile=-1;
+let picking=false, openTile=-1, selVar=0; // selVar: wariant szczegółów wyróżniony na mapie (0 = główny)
+/* Kafelek nr i: 0–8 = siatka róży (DIRS, 4 = środek), 9–11 = własne adresy docelowe (last.extra).
+   Opis kafelka: {n: nazwa, b: azymut, nr: numer na kafelku i mapie, c: kolor trasy, custom?: true, pos?: punkt docelowy} */
+/* Od 1.10.0 po własnych adresach są tymczasowe kafelki wariantów ostatnich „Szczegółowych tras” (last.temp), do następnego „Sprawdź teraz”. */
+const nExtra=()=>((last&&last.extra)||[]).length;
+const SL=i=>i<9?DIRS[i]:i<9+nExtra()?last.extra[i-9]:((last&&last.temp)||[])[i-9-nExtra()]||null;
+const slotCount=()=>9+nExtra()+((last&&last.temp)||[]).length;
+function clearTemp(){ if(!last) return; last.results=last.results.slice(0,9+nExtra()); last.temp=null; }
+const nextNr=()=>8+((last&&last.extra)||[]).length; // najwyższy numer trasy w użyciu; szczegóły dostają kolejne wolne numery
 const geoCache=new Map();
 
 /* ---------- Google Maps ---------- */
@@ -475,6 +571,7 @@ async function reverse(Geocoder,pt,mode){
     }else{
       const street=pick("route");
       out.name=street&&area?`${street}, ${area}`:(street||area);
+      out.street=street;
     }
     out.area=area;
   }catch(e){}
@@ -508,23 +605,58 @@ const DARK=[
 ];
 /* Warstwa nazw osiedli: plik osiedla.json obok index.html (nazwy + punkty, z oficjalnych granic osiedli).
    Rysowana w najniższej warstwie mapy (mapPane), więc nigdy nie zasłania tras ani znaczników. */
-let osiedla=null, osLayer=null;
+let osiedla=null, osLayer=null, osBounds=null, osArea={}; // osArea: powierzchnia osiedla (do kolejności nazw na mapie)
 function loadOsiedla(){
   return fetch("osiedla.json").then(r=>r.ok?r.json():null).then(d=>{ osiedla=Array.isArray(d)&&d.length?d:null; }).catch(()=>{ osiedla=null; });
 }
+/* Granice 48 osiedli (osiedla-granice.json, od 1.9.0): telefon sam sprawdza, w którym osiedlu leży punkt docelowy kafelka.
+   Te same nazwy co na mapie, zamiast ogólnych nazw z Google (np. „Fabryczna”). Poza Wrocławiem zostaje nazwa z Google. 0 zł. */
+function loadOsBounds(){
+  return fetch("osiedla-granice.json").then(r=>r.ok?r.json():null).then(d=>{
+    osBounds=Array.isArray(d)&&d.length?d.map(o=>{ const all=o.r.flat(); return {n:o.n,r:o.r,
+      bb:[Math.min(...all.map(p=>p[0])),Math.min(...all.map(p=>p[1])),Math.max(...all.map(p=>p[0])),Math.max(...all.map(p=>p[1]))]}; }):null;
+    osArea={}; (osBounds||[]).forEach(o=>{ osArea[o.n]=o.r.reduce((s,ring)=>{ let a=0; for(let i=0,j=ring.length-1;i<ring.length;j=i++) a+=(ring[j][0]+ring[i][0])*(ring[j][1]-ring[i][1]); return s+Math.abs(a/2); },0); });
+    if(osLayer) osLayer.draw();
+  }).catch(()=>{ osBounds=null; });
+}
+function osiedleOf(pt){
+  if(!osBounds||!pt) return "";
+  const [lat,lng]=pt;
+  for(const o of osBounds){ if(lng<o.bb[0]||lng>o.bb[2]||lat<o.bb[1]||lat>o.bb[3]) continue;
+    if(o.r.some(ring=>inRing(lng,lat,ring))) return o.n; }
+  return "";
+}
+const osShort=n=>String(n||"").replace(/\s*-\s*/g," – ");
 function addOsiedlaLayer(){
-  if(!gmap||!osiedla||osLayer) return;
+  if(!gmap||!osiedla||osLayer||store.get("lyrOs","1")!=="1") return;
   class OsLayer extends google.maps.OverlayView{
     onAdd(){ this.box=document.createElement("div"); this.els=osiedla.map(o=>{const e=document.createElement("div"); e.className="oslabel";
       e.innerHTML=o.n.split(/\s*-\s*/).map(esc).join("<br>"); this.box.appendChild(e); return e;}); this.getPanes().mapPane.appendChild(this.box); }
-    draw(){ const pr=this.getProjection(), z=gmap.getZoom()||12, show=z>=11, fs=Math.max(9,Math.min(15,9+(z-11)*1.5));
-      this.els.forEach((e,i)=>{ if(!show){e.style.display="none";return;} const p=pr.fromLatLngToDivPixel(new google.maps.LatLng(osiedla[i].p[0],osiedla[i].p[1]));
-        e.style.display=""; e.style.left=p.x+"px"; e.style.top=p.y+"px"; e.style.fontSize=fs+"px"; }); }
+    /* Od 1.10.0 (decyzja E3): z daleka tylko największe osiedla, przy przybliżaniu dochodzą kolejne; napisy nie nachodzą na siebie.
+       Kolejność według powierzchni osiedla (z osiedla-granice.json). Limit nazw: przybliżenie 11 → 8, 12 → 16, 13 → 30, dalej wszystkie. */
+    draw(){ const pr=this.getProjection(), z=Math.round(gmap.getZoom()||12), show=z>=11, fs=Math.max(9,Math.min(15,9+(z-11)*1.5));
+      const lim=z<=11?8:z===12?16:z===13?30:999, placed=[]; let n=0;
+      const order=osiedla.map((o,i)=>i).sort((a,b)=>(osArea[osiedla[b].n]||0)-(osArea[osiedla[a].n]||0));
+      order.forEach(i=>{ const e=this.els[i]; if(!show||n>=lim){ e.style.display="none"; return; }
+        const p=pr.fromLatLngToDivPixel(new google.maps.LatLng(osiedla[i].p[0],osiedla[i].p[1]));
+        const lines=osiedla[i].n.split(/\s*-\s*/), w=Math.max(...lines.map(l=>l.length))*fs*0.78, h=lines.length*fs*1.2;
+        const r=[p.x-w/2-4,p.y-h/2-3,p.x+w/2+4,p.y+h/2+3];
+        if(placed.some(q=>r[0]<q[2]&&r[2]>q[0]&&r[1]<q[3]&&r[3]>q[1])){ e.style.display="none"; return; }
+        placed.push(r); n++; e.style.display=""; e.style.left=p.x+"px"; e.style.top=p.y+"px"; e.style.fontSize=fs+"px"; }); }
     onRemove(){ this.box.remove(); }
   }
   osLayer=new OsLayer(); osLayer.setMap(gmap);
-  gmap.setOptions({styles:DARK.concat([{featureType:"administrative.neighborhood",elementType:"labels",stylers:[{visibility:"off"}]}])}); // własne nazwy zamiast Google
+  if(!satOn) gmap.setOptions({styles:darkStyles()}); // własne nazwy zamiast Google
 }
+/* Warstwa „Nazwy osiedli” (od 1.9.0): włączana i wyłączana pod mapą. Wyłączona chowa też nazwy osiedli z Google. */
+const NEIGH_OFF=[{featureType:"administrative.neighborhood",elementType:"labels",stylers:[{visibility:"off"}]}];
+const darkStyles=()=>(osiedla||store.get("lyrOs","1")!=="1")?DARK.concat(NEIGH_OFF):DARK;
+function applyOsLayer(){ try{
+  const on=store.get("lyrOs","1")==="1"; $("lyrOs").checked=on;
+  if(!gmap) return;
+  if(on) addOsiedlaLayer(); else if(osLayer){ osLayer.setMap(null); osLayer=null; }
+  if(!satOn) gmap.setOptions({styles:darkStyles()});
+ }catch(e){ console.warn("Warstwa osiedli niedostępna:",e); } }
 let PinClass=null; /* znacznik HTML (kółko z numerem) rysowany na mapie */
 function makePinClass(){
   if(PinClass) return PinClass;
@@ -553,52 +685,89 @@ async function ensureMap(center){
   $("mapDemo").hidden=true; $("map").hidden=false;
   if(!gmap){
     gmap=new Map($("map"),{center:{lat:center[0],lng:center[1]},zoom:12,disableDefaultUI:true,zoomControl:true,
-                           gestureHandling:"greedy",clickableIcons:false,styles:DARK});
+                           gestureHandling:"greedy",clickableIcons:false,styles:darkStyles()});
     addUsage("map",1,"otwarcie mapy"); // Google liczy jedno wczytanie mapy na każde utworzenie mapy
-    gmap.addListener("zoom_changed",()=>{clearTimeout(zoomTimer); zoomTimer=setTimeout(renderRoutes,60);});
-    addOsiedlaLayer();
-    applyTrafficLayer(); applyMapLayers(); drawDemandZones(); drawTrains();
-    gmap.addListener("click",e=>{ if(!picking) return; picking=false; $("map").classList.remove("picking");
-      manualOrigin={pos:[e.latLng.lat(),e.latLng.lng()],label:null}; check("pomiar z punktu na mapie"); });
+    gmap.addListener("zoom_changed",()=>{clearTimeout(zoomTimer); zoomTimer=setTimeout(()=>{renderRoutes(); drawRail();},60);});
+    applyOsLayer();
+    applyTrafficLayer(); applyMapLayers(); drawDemandZones(); drawTrains(); drawRail();
+    gmap.addListener("click",e=>{ if(picking) pickAt([e.latLng.lat(),e.latLng.lng()]); });
   }
   return gmap;
 }
+/* Wskazanie punktu na mapie z potwierdzeniem (od 1.9.0): pinezka z animacją, adres i przyciski Zapisz / Anuluj.
+   Adres punktu to 1 zapytanie Geocoding (z pamięcią ok. 100 m). Trasy liczą się dopiero po „Zapisz”. */
+let pickPin=null, pickPos=null, pickLabel=null;
+async function pickAt(pos){
+  pickPos=pos; pickLabel=null;
+  if(pickPin) pickPin.setMap(null);
+  const Pin=makePinClass(); pickPin=new Pin({lat:pos[0],lng:pos[1]},"","pick drop",null,60); pickPin.setMap(gmap);
+  $("pickBar").hidden=false; $("pickAddr").textContent="Szukam adresu…";
+  $("pickBar").scrollIntoView({behavior:"smooth",block:"nearest"});
+  try{
+    const {Geocoder}=await google.maps.importLibrary("geocoding");
+    const a=await reverse(Geocoder,pos,"addr");
+    if(pickPos!==pos) return;
+    pickLabel=a.name||null;
+    $("pickAddr").textContent="Pomiar z: "+(a.name||`${pos[0].toFixed(5)}, ${pos[1].toFixed(5)}`);
+  }catch(e){ if(pickPos===pos) $("pickAddr").textContent=`Pomiar z: ${pos[0].toFixed(5)}, ${pos[1].toFixed(5)}`; }
+}
+function endPick(){ picking=false; $("map").classList.remove("picking"); $("pickBar").hidden=true; if(pickPin){ pickPin.setMap(null); pickPin=null; } }
 /* Trasy jako wiązka: na wspólnych odcinkach każda trasa biegnie cienką linią obok pozostałych.
-   Przesunięcie liczone w pikselach ekranu, więc przy każdej zmianie przybliżenia rysujemy je od nowa. */
+   Od 1.9.0 wiązka ma stałą szerokość (ROUTE_MAXW, mniej więcej szerokość ulicy): im więcej tras jedzie razem, tym cieńsze linie
+   i mniejsze odstępy, więc wiązka nie zasłania mapy. Przy włączonej warstwie „Korki na ulicach” trasy są cienkie i przygaszone,
+   żeby było widać kolory ruchu pod nimi. Przesunięcia liczone w pikselach ekranu, więc przy zmianie przybliżenia rysujemy od nowa. */
 function renderRoutes(){
   if(!gmap||!lastRoutes) return;
   routeLines.forEach(l=>l.setMap(null)); routeLines=[];
   const {origin,results}=lastRoutes, zoom=gmap.getZoom()||12;
   const lat0=origin[0]*Math.PI/180, kx=111320*Math.cos(lat0), ky=110540;
   const mpp=156543.03392*Math.cos(lat0)/Math.pow(2,zoom);      // metry na piksel przy tym przybliżeniu
-  const SP=5.5, STEP=15, CELL=22;                               // odstęp linii [px], zagęszczenie [m], siatka [m]
+  const SP=5.5, STEP=15, CELL=22;                               // największy odstęp linii [px], zagęszczenie [m], siatka [m]
+  const traffic=store.get("trafficLayer","0")==="1";
   const routes=[];
   results.forEach((r,i)=>{
-    if(!r||r.error||!r.path||r.path.length<2) return;
+    const d=SL(i);
+    if(!d||d.temp||!r||r.error||!r.path||r.path.length<2) return;
     const raw=r.path.map(p=>[(p.lng-origin[1])*kx,(p.lat-origin[0])*ky]), xy=[raw[0]];
     for(let j=1;j<raw.length;j++){ const [ax,ay]=raw[j-1],[bx,by]=raw[j], n=Math.max(1,Math.ceil(Math.hypot(bx-ax,by-ay)/STEP));
       for(let s2=1;s2<=n;s2++) xy.push([ax+(bx-ax)*s2/n, ay+(by-ay)*s2/n]); }
-    routes.push({r,d:DIRS[i],xy});
+    routes.push({r,d,i,xy});
   });
   routes.sort((a,b)=>a.d.nr-b.d.nr);
   const grid=new Map(), key=(x,y)=>Math.floor(x/CELL)+","+Math.floor(y/CELL);
   routes.forEach((R,ri)=>R.xy.forEach(([x,y])=>{const k=key(x,y); (grid.get(k)||grid.set(k,new Set()).get(k)).add(ri);}));
   const dim=openTile>=0; // przy otwartych szczegółach inne trasy są przygaszone
+  const smooth=a=>a.map((_,j)=>{let t=0,c=0; for(let q=j-4;q<=j+4;q++) if(q>=0&&q<a.length){t+=a[q];c++;} return t/c;});
   routes.forEach((R,ri)=>{
-    const xy=R.xy, off=xy.map(([x,y])=>{
+    const xy=R.xy, cnt=[], off=xy.map(([x,y])=>{
       const set=new Set(); const cx=Math.floor(x/CELL), cy=Math.floor(y/CELL);
       for(let dx=-1;dx<=1;dx++) for(let dy=-1;dy<=1;dy++){const g=grid.get((cx+dx)+","+(cy+dy)); if(g) g.forEach(v=>set.add(v));}
-      const arr=[...set].sort((a,b)=>a-b), rank=arr.indexOf(ri);
-      return (rank-(arr.length-1)/2)*SP*mpp;
+      const arr=[...set].sort((a,b)=>a-b), rank=arr.indexOf(ri), sp=Math.min(SP,ROUTE_MAXW/arr.length);
+      cnt.push(arr.length);
+      return (rank-(arr.length-1)/2)*sp*mpp;
     });
-    const sm=off.map((_,j)=>{let t=0,c=0; for(let q=j-4;q<=j+4;q++) if(q>=0&&q<off.length){t+=off[q];c++;} return t/c;}); // wygładzenie przejść
+    const sm=smooth(off), n=smooth(cnt);
     const path=xy.map(([x,y],j)=>{
       const a=xy[Math.max(0,j-1)], b=xy[Math.min(xy.length-1,j+1)]; let nx=-(b[1]-a[1]), ny=b[0]-a[0]; const L=Math.hypot(nx,ny)||1;
       nx/=L; ny/=L; return {lat:origin[0]+(y+ny*sm[j])/ky, lng:origin[1]+(x+nx*sm[j])/kx};
     });
-    const best=R.r.best, faded=dim&&DIRS[openTile]!==R.d;
-    routeLines.push(new google.maps.Polyline({map:gmap,path,strokeColor:"#0b1013",strokeOpacity:faded?.3:.85,strokeWeight:best?7:5.5,zIndex:10}));
-    routeLines.push(new google.maps.Polyline({map:gmap,path,strokeColor:R.d.c,strokeOpacity:faded?.25:1,strokeWeight:best?4:3,zIndex:best?30:20}));
+    const best=R.r.best, faded=dim&&openTile!==R.i, hi=dim&&openTile===R.i&&selVar===0; // hi = wariant główny wybrany w szczegółach
+    // grubość linii zależy od liczby tras jadących razem: odcinki o tej samej grubości łączymy w jedną linię
+    const wOf=k=>{ const base=Math.min(3,Math.max(1.2,ROUTE_MAXW/n[k]*0.7)); return Math.round(((traffic?Math.min(base,2):base*(best?1.25:1))+(hi?2:0))*2)/2; };
+    let start=0;
+    for(let j=1;j<=path.length;j++){
+      if(j<path.length&&wOf(j)===wOf(start)) continue;
+      const part=path.slice(Math.max(0,start-1),j), w=wOf(start);
+      if(part.length>1){
+        if(!traffic) routeLines.push(new google.maps.Polyline({map:gmap,path:part,strokeColor:"#0b1013",strokeOpacity:faded?.3:.75,strokeWeight:w+1.6,zIndex:10}));
+        routeLines.push(new google.maps.Polyline({map:gmap,path:part,strokeColor:R.d.c,strokeOpacity:faded?.25:traffic?.5:1,strokeWeight:w,zIndex:best?30:20}));
+        // szeroka, niewidoczna linia do stukania palcem: stuknięcie trasy otwiera jej kafelek (od 1.10.0)
+        const hit=new google.maps.Polyline({map:gmap,path:part,strokeColor:"#000",strokeOpacity:0.01,strokeWeight:18,zIndex:35});
+        if(hit.addListener) hit.addListener("click",()=>{ if(picking) return; if(openTile===R.i) closeDetail(); else openDetail(R.i); const t=$("t"+R.i); if(t) t.scrollIntoView({behavior:"smooth",block:"nearest"}); });
+        routeLines.push(hit);
+      }
+      start=j;
+    }
   });
 }
 async function drawMap(origin,results){
@@ -609,8 +778,8 @@ async function drawMap(origin,results){
   const bounds=new LatLngBounds(); bounds.extend({lat:origin[0],lng:origin[1]});
   const Pin=makePinClass();
   results.forEach((r,i)=>{
-    if(!r||r.error) return;
-    const d=DIRS[i];
+    const d=SL(i);
+    if(!d||d.temp||!r||r.error) return; // warianty szczegółów rysuje drawVariants (linia przerywana)
     if(r.path) r.path.forEach(p=>bounds.extend(p));
     const end=r.path&&r.path.length?r.path[r.path.length-1]:{lat:r.to[0],lng:r.to[1]};
     const pin=new Pin(end,String(d.nr),r.best?"best":"",d.c,r.best?40:30); pin.setMap(gmap); overlays.push(pin);
@@ -646,8 +815,9 @@ function drawDemoMap(results){
 
 /* ---------- ocena kierunków ---------- */
 /* Kolor: tryb "korki" = czas bez korków / czas z korkami; tryb "prędkość" = średnia km/h.
-   Najlepsze kierunki: spośród płynnych (q >= 0,85) te, których prędkość to co najmniej 85% najszybszego.
-   Gdy żaden nie jest płynny, porównujemy wszystkie. Najszybszy z nich dostaje gwiazdkę. */
+   Najlepsze kierunki (biała ramka): spośród płynnych (q >= 0,85) te, których prędkość to co najmniej 85% najszybszego.
+   Gdy żaden nie jest płynny, porównujemy wszystkie. Gwiazdka ★ (od 1.9.0): zawsze kierunek z najwyższą średnią prędkością,
+   także gdy ma korek. Własne adresy (kafelki 9–11) dostają kolor, ale nie biorą udziału w ramkach i gwiazdce. */
 function classify(r,mode){
   r.v=r.t>0?r.km/(r.t/3600):0; r.q=r.t>0?r.free/r.t:1;
   r.cls=mode==="speed"?(r.v>=V_GOOD?"good":r.v>=V_MID?"orange":"bad"):(r.q>=Q_GOOD?"good":r.q>=Q_MID?"mid":"bad");
@@ -655,11 +825,11 @@ function classify(r,mode){
 }
 function rate(results){
   const mode=store.get("colormode","traffic"), list=[];
-  results.forEach(r=>{ if(r&&!r.error){ classify(r,mode); r.best=false; r.top=false; list.push(r);} });
+  results.forEach((r,i)=>{ if(r&&!r.error){ classify(r,mode); r.best=false; r.top=false; if(i<9) list.push(r);} });
   let cand=list.filter(r=>r.q>=Q_GOOD); if(!cand.length) cand=list;
   const vmax=Math.max(0,...cand.map(r=>r.v));
   cand.forEach(r=>{ if(r.v>=BEST_SHARE*vmax) r.best=true; });
-  const top=cand.find(r=>r.v===vmax); if(top) top.top=true;
+  const vtop=Math.max(0,...list.map(r=>r.v)), top=list.find(r=>r.v===vtop&&r.v>0); if(top) top.top=true;
 }
 function legend(){
   const sp=store.get("colormode","traffic")==="speed";
@@ -668,10 +838,17 @@ function legend(){
 }
 
 /* ---------- logika ---------- */
+const tileHtml=(i,d)=>`<div class="tile" id="t${i}" data-i="${i}" role="button" tabindex="0" aria-label="${esc(d.n)}: szczegóły"><div class="dir"><span class="nr" style="background:${d.c}">${d.nr}</span><span class="lab">${esc(d.short||d.n)}</span><span class="star" aria-label="najwyższa prędkość"></span></div><div class="min">–</div><div class="street"></div><div class="sub">&nbsp;</div><div class="foot"><span class="pct"></span><span class="kmh"></span></div><div class="alerts"></div><div class="dem" role="img" hidden><div class="seg"><i></i><i></i><i></i><i></i></div><small>popyt</small></div>${d.custom?`<button class="rm" type="button" data-rm="${i-9}" aria-label="Usuń adres ${esc(d.n)}">✕</button>`:""}</div>`;
+const NEEDLE='<svg class="needle" id="needle" viewBox="0 0 40 40" aria-hidden="true" hidden><path d="M20 3 27 21H13z" fill="#ff5252"/><path d="M20 37 13 19h14z" fill="#cfd8dc"/><circle cx="20" cy="20" r="3" fill="#0f1417"/></svg>';
 function drawEmpty(){
-  $("grid").innerHTML=DIRS.map((d,i)=>d
-    ?`<div class="tile" id="t${i}" data-i="${i}" role="button" tabindex="0" aria-label="${d.n}: szczegóły"><div class="dir"><span class="nr" style="background:${d.c}">${d.nr}</span><span class="lab">${d.n}</span><span class="star"></span></div><div class="min">–</div><div class="street"></div><div class="sub">&nbsp;</div><div class="foot"><span class="pct"></span><span class="kmh"></span></div><div class="xing" role="img" hidden></div><div class="dem" role="img" hidden><div class="seg"><i></i><i></i><i></i><i></i></div><small>popyt</small></div></div>`
-    :`<div class="tile center" id="tc" role="button" tabindex="0" aria-label="Zmień miejsce pomiaru"><div class="lbl">Pomiar z</div><div class="src" id="csrc">GPS</div><div class="addr" id="caddr">–</div><div class="time" id="ctime"></div></div>`).join("");
+  $("grid").innerHTML=DIRS.map((d,i)=>d?tileHtml(i,d)
+    :`<div class="tile center" id="tc" role="button" tabindex="0" aria-label="Zmień miejsce pomiaru"><button class="compass" id="compassBtn" type="button" aria-label="Kompas: pokaż, w którą stronę patrzy telefon" aria-pressed="false">🧭</button>${NEEDLE}<div class="lbl">Pomiar z</div><div class="src" id="csrc">GPS</div><div class="addr" id="caddr">–</div><div class="time" id="ctime"></div></div>`).join("");
+  drawExtraTiles();
+}
+/* Kafelki własnych adresów (9–11) pod różą: z ostatniego pomiaru, a przed pomiarem z zapisanej listy. */
+function drawExtraTiles(){
+  const ex=(last&&last.extra)||destSlots(destList()), tmp=(last&&last.temp)||[];
+  $("grid2").innerHTML=ex.map((d,k)=>tileHtml(9+k,d)).join("")+tmp.map((d,k)=>tileHtml(9+ex.length+k,d)).join("");
 }
 function dest(lat,lon,bearing,km){
   const R=6371, d=km/R, br=bearing*Math.PI/180, la=lat*Math.PI/180, lo=lon*Math.PI/180;
@@ -798,31 +975,74 @@ function renderUsage(st){
     </details>`;
   const cs=$("costSum"); if(cs) cs.textContent=`${usd(cost)} · ${Math.round((st.mon.r||0)/SERVICES[0].free*100)}% puli tras`;
 }
+/* Własne adresy docelowe (od 1.9.0): do 3, zapisane w pamięci telefonu (customDest). Każdy to 1 trasa przy każdym „Sprawdź teraz”. */
+const destList=()=>{ const v=readJSON("customDest"); return Array.isArray(v)?v.filter(x=>x&&Array.isArray(x.pos)&&x.pos.length===2).slice(0,DEST_MAX):[]; };
+const shortLabel=t=>{ const p=String(t||"").split(",")[0].trim(); return p.length>22?p.slice(0,21)+"…":p; };
+function destSlots(list){ return list.map((x,k)=>({n:x.label,short:shortLabel(x.label),nr:9+k,c:DEST_COLORS[k],custom:true,pos:x.pos})); }
+function bearingTo(a,b){ const la1=a[0]*Math.PI/180, la2=b[0]*Math.PI/180, dl=(b[1]-a[1])*Math.PI/180;
+  return (Math.atan2(Math.sin(dl)*Math.cos(la2),Math.cos(la1)*Math.sin(la2)-Math.sin(la1)*Math.cos(la2)*Math.cos(dl))*180/Math.PI+360)%360; }
+function kmBetween(a,b){ return mDist(a,b)/1000; }
+/* Nazwa miejsca na kafelku: najpierw osiedle z naszych granic (poza Wrocławiem nazwa z Google), pod nim ulica. */
+function placeHtml(r){
+  const os=osShort(r.os||r.area||""), ul=r.st||"";
+  if(!os&&!ul) return {html:"",long:false};
+  return {html:(os?`<span class="os">${esc(os)}</span>`:"")+(ul&&ul!==os?`<span class="ul">${esc(ul)}</span>`:""), long:(os.length+ul.length)>30};
+}
+function agoText(t){ const m=Math.round((Date.now()-t)/60000); return m<1?"przed chwilą":m<60?`sprzed ${m} min`:`sprzed ${Math.floor(m/60)} h ${m%60} min`; }
 function paint(){
   if(!last) return;
   const {results,addr,demo,src}=last;
   rate(results);
+  if($("grid2").children.length!==nExtra()+((last.temp||[]).length)) drawExtraTiles();
   results.forEach((r,i)=>{
-    if(!DIRS[i]) return;
-    const el=$("t"+i); el.className="tile"+(openTile===i?" sel":"");
+    const d=SL(i); if(!d||d===null||i===4) return;
+    const el=$("t"+i); if(!el) return;
+    el.className="tile"+(openTile===i?" sel":"")+(last.restored&&Date.now()-last.at>10*60000?" old":"");
     const set=(c,v)=>el.querySelector(c).textContent=v;
-    paintDemand(el,r); paintXing(el,r);
-    if(!r||r.error){set(".min",r&&r.error?"!":"✕");set(".street","");set(".sub",r&&r.limit?"limit dzienny":r&&r.error?"błąd Google, sprawdź ponownie":"brak drogi");set(".pct","");set(".kmh","");set(".star","");return;}
+    const alerts=el.querySelector(".alerts"); alerts.innerHTML="";
+    paintDemand(el,r); paintXing(el,r,alerts);
+    const st=el.querySelector(".street"); st.className="street";
+    if(!r||r.error){set(".min",r&&r.error?"!":"✕");st.innerHTML="";set(".sub",r&&r.limit?"limit dzienny":r&&r.error?"błąd Google, sprawdź ponownie":"brak drogi");set(".pct","");set(".kmh","");set(".star","");return;}
     const mins=Math.round(r.t/60), delay=Math.round((r.t-r.free)/60);
-    el.classList.add(r.cls); if(r.best) el.classList.add("best");
+    el.classList.add(r.cls); if(r.best) el.classList.add("best"); if(r.top) el.classList.add("top");
     set(".star",r.top?"★":"");
-    set(".min",mins+"′");
-    set(".street",r.street||"");
-    set(".sub",r.km.toFixed(1)+" km"+(delay>0?` · +${delay} korek`:""));        // km = dystans przyciętej trasy, do punktu na mapie
+    el.querySelector(".min").innerHTML=`${mins}<small>min</small>`;
+    const pl=placeHtml(r); st.innerHTML=pl.html; if(pl.long) st.classList.add("long");
+    if(delay>=JAM_MIN) alerts.insertAdjacentHTML("afterbegin",`<span class="badge ${delay>=8?"jam2":"jam"}" title="Korek: około ${delay} min dłużej niż przy typowym ruchu">korek +${delay}′</span>`);
+    set(".sub",r.km.toFixed(1)+" km"+(delay>0&&delay<JAM_MIN?` · +${delay} korek`:""));   // km = dystans przyciętej trasy, do punktu na mapie
     set(".pct",Math.round((r.keep||1)*100)+"%");                                 // ile trasy zostało po przycięciu
     set(".kmh",Math.round(r.v)+" km/h");                                          // średnia prędkość = dystans / szacowany czas
+    el.classList.toggle("hasx",!!alerts.children.length);
   });
   const now=new Date(last.at).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"});
+  const ago=last.restored?" · "+agoText(last.at):"";
   $("csrc").textContent=src==="manual"?"wybrany punkt":"GPS";
   $("caddr").textContent=addr||"adres nieznany";
-  $("ctime").innerHTML=esc(now)+(demo?' · <span class="demo-flag">DEMO</span>':"");
-  $("status").innerHTML=demo?'<span class="demo-flag">Dane przykładowe</span>':`Ostatnio: ${esc(now)}`;
-  legend();
+  $("ctime").innerHTML=esc(now+ago)+(demo?' · <span class="demo-flag">DEMO</span>':"");
+  $("status").innerHTML=demo?'<span class="demo-flag">Dane przykładowe</span>':`Ostatnio: ${esc(now+ago)}`;
+  legend(); paintCompass();
+}
+/* Jedna trasa dla kafelka: zapytanie do Google, przycięcie (tylko kierunki róży), osiedle z naszych granic i ulica z Google. */
+async function routeSlot(Route,Geocoder,pos,d,km){
+  const to=d.custom?d.pos:dest(pos[0],pos[1],d.b,km);
+  let r=await routeTo(Route,pos,to); if(!r) return null;
+  if(!d.custom) r=trimToBearing(r,pos,d.b); else r.keep=1; // własny adres: trasa do samego adresu, bez przycinania
+  const end=r.path&&r.path.length?[r.path[r.path.length-1].lat,r.path[r.path.length-1].lng]:to;
+  const st=Geocoder?await reverse(Geocoder,end,"street"):{name:"",area:"",street:"",cached:true};
+  r.street=st.name; r.area=st.area; r.st=st.street||""; r.os=osiedleOf(end); r.to=end;
+  return r;
+}
+/* Ostatni wynik zapisany w pamięci telefonu (od 1.9.0): po ponownym otwarciu kafelki i mapa wracają z godziną pomiaru,
+   bez nowych zapytań o trasy. Szczegółowe trasy też. */
+function saveLast(){ if(!last||last.demo) return;
+  try{ localStorage.setItem("lastResult",JSON.stringify({...last,restored:false})); }
+  catch(e){ try{ localStorage.setItem("lastResult",JSON.stringify({...last,fans:null,restored:false,results:last.results.map(r=>r&&r.path?{...r,path:r.path.filter((_,k)=>k%3===0||k===r.path.length-1)}:r)})); }catch(e2){} } }
+function restoreLast(){
+  const v=readJSON("lastResult"); if(!v||!Array.isArray(v.results)||!v.at||Date.now()-v.at>LAST_TTL) return false;
+  last={...v,restored:true}; last.extra=last.extra||[];
+  drawExtraTiles(); paint();
+  if(store.get("key","")) ensureMaps().then(()=>drawMap(last.origin,last.results)).catch(()=>{});
+  return true;
 }
 async function check(cause){
   if(busy) return; busy=true; usageCause=cause||"Sprawdź teraz"; $("msg").textContent=""; $("go").textContent="Sprawdzam…";
@@ -834,43 +1054,82 @@ async function check(cause){
     const withStreets=store.get("streets","1")==="1";
     const Geocoder=withStreets?(await google.maps.importLibrary("geocoding")).Geocoder:null;
     const km=+store.get("radius","5");
-    const results=new Array(9).fill(null);
+    const extra=destSlots(destList());
+    const slots=DIRS.concat(extra);
+    const results=new Array(slots.length).fill(null);
     let errors=0, lastErr=null, addr=manualOrigin&&manualOrigin.label||"";
     const addrP=(Geocoder&&!addr)?reverse(Geocoder,pos,"addr").then(a=>{addr=a.name;}):Promise.resolve();
     let slot=0;
-    await Promise.all([addrP, ...DIRS.map(async(d,i)=>{
+    await Promise.all([addrP, ...slots.map(async(d,i)=>{
       if(!d) return;
-      const to=dest(pos[0],pos[1],d.b,km);
       await sleep(250*(slot++)); // zapytania co 250 ms zamiast wszystkich naraz
-      try{
-        let r=await routeTo(Route,pos,to);
-        if(r){
-          r=trimToBearing(r,pos,d.b);
-          const end=r.path&&r.path.length?[r.path[r.path.length-1].lat,r.path[r.path.length-1].lng]:to;
-          const st=Geocoder?await reverse(Geocoder,end,"street"):{name:"",area:"",cached:true};
-          r.street=st.name; r.area=st.area; r.to=end; results[i]=r;
-        }
-      }catch(e){ errors++; lastErr=e; results[i]={error:true,limit:isDailyLimit(e)}; }
+      try{ results[i]=await routeSlot(Route,Geocoder,pos,d,km); }
+      catch(e){ errors++; lastErr=e; results[i]={error:true,limit:isDailyLimit(e)}; }
     })]);
     const limitHit=results.some(r=>r&&r.limit);
-    if(errors===8) throw new Error(limitHit?LIMIT_MSG:"Google nie zwrócił tras ("+(lastErr&&lastErr.message||"błąd")+"). Sprawdź, czy włączone jest Routes API.");
-    last={origin:pos,results,addr:addr||`${pos[0].toFixed(5)}, ${pos[1].toFixed(5)}`,km,demo:false,src,at:Date.now()};
+    if(errors===slots.filter(Boolean).length) throw new Error(limitHit?LIMIT_MSG:"Google nie zwrócił tras ("+(lastErr&&lastErr.message||"błąd")+"). Sprawdź, czy włączone jest Routes API.");
+    last={origin:pos,results,extra,addr:addr||`${pos[0].toFixed(5)}, ${pos[1].toFixed(5)}`,km,demo:false,src,at:Date.now()};
     store.set("lastCheck",String(last.at)); // czas ostatniego pomiaru dla odświeżania automatycznego
-    paint();
+    drawExtraTiles(); paint(); saveLast();
     if(limitHit) $("msg").textContent=LIMIT_MSG+" Część kierunków nie została sprawdzona.";
     else $("msg").textContent=usageWarning(); // ostrzeżenie przy 80% i 100% darmowej puli
     try{ await drawMap(pos,results); }catch(e){ $("msg").textContent="Dane są aktualne, ale mapy nie udało się narysować ("+(e&&e.message||"błąd")+")."; }
   }catch(e){
-    $("msg").textContent=e.message||"Coś poszło nie tak. Sprawdź internet i spróbuj ponownie.";
+    $("msg").textContent=!navigator.onLine?offlineText():(e.message||"Coś poszło nie tak. Sprawdź internet i spróbuj ponownie.");
   }finally{ busy=false; $("go").textContent="Sprawdź teraz"; }
 }
-
+/* Bez internetu (od 1.10.0): jasny komunikat zamiast „sprawdź internet”, z godziną ostatniego wyniku, który zostaje na ekranie. */
+function offlineText(){ return "Brak internetu. Trasy, mapa i lokalizacja z Google wymagają internetu."+(last&&!last.demo?` Na ekranie ostatni wynik z ${new Date(last.at).toLocaleTimeString("pl-PL",{hour:"2-digit",minute:"2-digit"})} (${agoText(last.at)}).`:""); }
+window.addEventListener("offline",()=>{ $("msg").textContent=offlineText(); });
+window.addEventListener("online",()=>{ if($("msg").textContent.startsWith("Brak internetu")) $("msg").textContent="Internet wrócił. Naciśnij „Sprawdź teraz”, żeby pobrać świeże dane."; });
+/* Dodanie własnego adresu: wyszukanie (1 zapytanie Geocoding), zapis na liście i od razu trasa z ostatniego miejsca pomiaru (1 trasa). */
+async function addDest(text){
+  text=String(text||"").trim();
+  if(!text){ $("destHint").textContent="Wpisz albo podyktuj adres docelowy."; return; }
+  const list=destList();
+  if(list.length>=DEST_MAX){ $("destHint").textContent=`Masz już ${DEST_MAX} adresy. Usuń jeden (✕ na kafelku), żeby dodać nowy.`; return; }
+  const btn=$("destAdd"); btn.disabled=true; btn.textContent="Szukam…";
+  try{
+    await ensureMaps();
+    usageCause="własny adres docelowy";
+    const f=await forward(text);
+    if(!f){ $("destHint").textContent="Nie znalazłem tego adresu. Dopisz miasto, np. „Legnicka 50, Wrocław”."; return; }
+    list.push({label:f.label,pos:f.pos}); store.set("customDest",JSON.stringify(list));
+    $("destInput").value=""; $("destHint").textContent=`Dodano: ${f.label}.`;
+    if(last&&!last.demo){
+      clearTemp(); if(openTile>=9) closeDetail(true);
+      const extra=destSlots(list), k=extra.length-1, d=extra[k];
+      last.extra=extra; drawExtraTiles();
+      const {Route}=await google.maps.importLibrary("routes");
+      const Geocoder=store.get("streets","1")==="1"?(await google.maps.importLibrary("geocoding")).Geocoder:null;
+      try{ last.results[9+k]=await routeSlot(Route,Geocoder,last.origin,d,last.km); }
+      catch(e){ last.results[9+k]={error:true,limit:isDailyLimit(e)}; }
+      paint(); saveLast(); drawMap(last.origin,last.results).catch(()=>{});
+    } else drawExtraTiles();
+  }catch(e){ $("destHint").textContent=e.message||"Nie udało się dodać adresu."; }
+  finally{ btn.disabled=false; btn.textContent="Dodaj"; updateDestCount(); }
+}
+function removeDest(k){
+  const list=destList(); list.splice(k,1); store.set("customDest",JSON.stringify(list));
+  if(last&&!last.demo){
+    clearTemp();
+    const keep=(last.extra||[]).map((_,j)=>j).filter(j=>j!==k);
+    last.results=last.results.slice(0,9).concat(keep.map(j=>last.results[9+j]||null));
+    const fans={}; Object.entries(last.fans||{}).forEach(([i,v])=>{ i=+i; if(i<9) fans[i]=v; else { const j=keep.indexOf(i-9); if(j>=0) fans[9+j]=v; } }); last.fans=fans;
+    last.extra=destSlots(list);
+    if(openTile>=9) closeDetail(true);
+    drawExtraTiles(); paint(); saveLast(); if(gmap) drawMap(last.origin,last.results).catch(()=>{});
+  } else drawExtraTiles();
+  updateDestCount();
+}
+function updateDestCount(){ const n=destList().length; $("destCount").textContent=`(${n} z ${DEST_MAX})`; $("destAdd").disabled=n>=DEST_MAX; }
 /* ---------- szczegółowe trasy (kafelek) ---------- */
-function varRow(v,label,isTop){
+function varRow(v,label,isTop,k,nr,color){
   const col=COLORS[v.cls], mins=Math.round(v.t/60), delay=Math.round((v.t-v.free)/60);
-  return `<div class="var${isTop?" top":""}"><span class="chip" style="background:${col}"></span>
-    <div><div class="st">${esc(v.street||"—")}</div><div class="t2">${esc(label)} · ${v.km.toFixed(1)} km · ${Math.round(v.v)} km/h${delay>0?` · +${delay} korek`:""} · ${Math.round((v.keep||1)*100)}%</div></div>
-    <div class="t1">${mins}′${isTop?" ★":""}</div></div>`;
+  const os=osShort(v.os||v.area||""), ul=v.st||"";
+  return `<div class="var${isTop?" top":""}${selVar===k?" on":""}" data-v="${k}" role="button" tabindex="0" aria-pressed="${selVar===k}" aria-label="Wyróżnij na mapie trasę ${nr}"><span class="chip" style="background:${col}"></span>
+    <div><div class="st"><span class="nr" style="background:${color};margin-right:6px">${nr}</span>${esc(os||ul||"—")}${os&&ul?`<span class="t2"> · ${esc(ul)}</span>`:""}</div><div class="t2">${esc(label)} · ${v.km.toFixed(1)} km · ${Math.round(v.v)} km/h${delay>0?` · +${delay} min korka`:""} · ${Math.round((v.keep||1)*100)}%</div></div>
+    <div class="t1">${mins} min${isTop?" ★":""}</div></div>`;
 }
 /* Nawigacja: przyciski otwierają Google Maps albo Waze z punktem docelowym kafelka. To zwykłe linki: 0 zapytań, 0 zł.
    Na Androidzie dodatkowo „Inna aplikacja” (link geo:), który pozwala wybrać np. Yanosika, jeśli go obsługuje. */
@@ -888,6 +1147,12 @@ const NAV_ICONS={
   g:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M12 2a7 7 0 0 0-7 7c0 5.2 7 13 7 13s7-7.8 7-13a7 7 0 0 0-7-7z" fill="currentColor"/><circle cx="12" cy="9" r="2.6" fill="#fff"/></svg>',
   w:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M3 11.5 21 3l-8.5 18-2.2-7.3z" fill="currentColor"/></svg>',
   o:'<svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="currentColor"/></svg>'};
+function navLinksText(text){
+  const q=encodeURIComponent(text);
+  return [{k:"g",name:"Google Maps",href:`https://www.google.com/maps/dir/?api=1&destination=${q}&travelmode=driving`},
+          {k:"w",name:"Waze",href:`https://waze.com/ul?q=${q}&navigate=yes`}];
+}
+const navBtns=(links,label)=>links.map(l=>`<a class="navbtn nav-${l.k}" href="${l.href}" target="_blank" rel="noopener" aria-label="Nawiguj ${esc(label||"")} w ${l.name}">${NAV_ICONS[l.k]}<span>${l.name}</span></a>`).join("");
 function navBlock(points){
   const ok=points.filter(p=>p&&p.pt);
   if(!ok.length) return "";
@@ -895,29 +1160,46 @@ function navBlock(points){
     `<a class="navbtn nav-${l.k}" href="${l.href}" target="_blank" rel="noopener" aria-label="Nawiguj ${esc(p.label||"")} w ${l.name}">${NAV_ICONS[l.k]}<span>${l.name}</span></a>`).join("")}</div>`).join("");
   return `<div class="nav"><b>Nawiguj</b>${rows}<div class="navhint">otwiera aplikację nawigacji z punktem docelowym · bez kosztów · trasa w nawigacji może się różnić od tej w Róży</div></div>`;
 }
+/* Pole własnego adresu w szczegółach (to samo co pod kafelkami): dodaje kafelek albo od razu otwiera nawigację do wpisanego adresu. */
+function destFormHtml(){
+  return `<div class="dest"><b>Własny adres docelowy</b><div class="row"><input id="dDestInput" type="text" placeholder="np. Rynek 1, Wrocław" autocomplete="off" enterkeyhint="go"><button id="dDestMic" class="mic" type="button" aria-label="Dyktuj adres"${speechOK()?"":" hidden"}>🎤</button><button id="dDestAdd" class="btn-acc" type="button">Dodaj kafelek</button></div><div class="navrow" id="dDestNav"></div><div class="hint">„Dodaj kafelek” liczy trasę do adresu (1 trasa teraz i przy każdym „Sprawdź teraz”). Przyciski nawigacji otwierają adres od razu, bez kosztów.</div></div>`;
+}
+function bindDestForm(inp,mic,add,nav){
+  if(!inp) return;
+  const upd=()=>{ const t=inp.value.trim(); if(nav) nav.innerHTML=t?navBtns(navLinksText(t),t):""; };
+  inp.oninput=upd; upd();
+  inp.onkeydown=e=>{ if(e.key==="Enter"){ e.preventDefault(); add.click(); } };
+  add.onclick=()=>{ addDest(inp.value); };
+  if(mic) mic.onclick=()=>dictate(inp,mic,upd);
+}
+const fanNumbers=()=>[nextNr()+1,nextNr()+2]; // warianty szczegółów: kolejne wolne numery tras (np. 9 i 10)
+function detailHead(i,suffix){ const d=SL(i); return `<h2><span class="nr" style="background:${d.c}">${d.nr}</span>${esc(d.n)}${suffix||""}</h2>`; }
 function openDetail(i){
-  const d=DIRS[i]; if(!d||!last) return;
-  openTile=i; paint(); if(lastRoutes) renderRoutes();
+  const d=SL(i); if(!d||!last) return;
+  openTile=i; selVar=0; paint(); if(lastRoutes) renderRoutes();
   const r=last.results[i], box=$("detail");
-  if(!r||r.error){ box.innerHTML=`<h2><span class="nr" style="background:${d.c}">${d.nr}</span>${d.n}</h2><div class="hint">${r&&r.error?"Google nie odpowiedział dla tego kierunku. Naciśnij „Sprawdź teraz” ponownie.":"W tym kierunku nie znaleziono drogi."}</div><button id="dClose">Zamknij</button>`; }
-  else if(last.fans&&last.fans[i]){ renderFan(i); return; } // szczegóły już pobrane: pokazujemy bez nowych zapytań
-  else box.innerHTML=`<h2><span class="nr" style="background:${d.c}">${d.nr}</span>${d.n}</h2>
-    ${varRow(r,"główny punkt",false)}
-    ${navBlock([{label:"główny punkt",pt:r.to}])}
-    <div class="hint">Szczegółowe trasy sprawdzą 2 dodatkowe punkty w połowie drogi do sąsiednich kierunków (obrót o ${String(FAN_DEG).replace(".",",")}° w lewo i w prawo), ta sama odległość. Kosztuje to 2 zapytania o trasy. Wynik zostaje zapamiętany do następnego „Sprawdź teraz”.</div>
-    ${last.demo?'<div class="hint demo-flag">W trybie demo szczegóły są niedostępne.</div>':'<button id="dFan" class="btn-acc">Szczegółowe trasy</button>'}
+  if(!r||r.error){ box.innerHTML=`${detailHead(i)}<div class="hint">${r&&r.error?"Google nie odpowiedział dla tego kierunku. Naciśnij „Sprawdź teraz” ponownie.":"W tym kierunku nie znaleziono drogi."}</div><button id="dClose">Zamknij</button>`; }
+  else if(last.fans&&last.fans[i]){ if(!d.temp&&!(last.temp&&last.temp[0]&&last.temp[0].from===i)) makeTemp(i,last.fans[i]); renderFan(i); return; } // szczegóły już pobrane: bez nowych zapytań
+  else box.innerHTML=`${detailHead(i)}
+    ${varRow(r,"główny punkt",false,0,d.nr,d.c)}
+    ${navBlock([{label:"trasa "+d.nr,pt:r.to}])}
+    ${d.temp?"":`<div class="hint">Szczegółowe trasy sprawdzą 2 dodatkowe punkty po obu stronach (obrót o ${String(FAN_DEG).replace(".",",")}° w lewo i w prawo, ta sama odległość); dostaną numery ${fanNumbers().join(" i ")}. Kosztuje to 2 zapytania o trasy. Wynik zostaje zapamiętany do następnego „Sprawdź teraz”.</div>`}
+    ${last.demo?'<div class="hint demo-flag">W trybie demo szczegóły są niedostępne.</div>':d.temp?`<div class="hint">To wariant ze szczegółów trasy ${SL(d.from)?SL(d.from).nr:""}; zniknie przy następnym „Sprawdź teraz”.</div>`:'<button id="dFan" class="btn-acc">Szczegółowe trasy</button>'}
+    ${last.demo?"":destFormHtml()}
     <button id="dClose">Zamknij</button>`;
   box.hidden=false;
   $("dClose").onclick=()=>closeDetail();
   const f=$("dFan"); if(f) f.onclick=()=>fanOut(i);
+  bindDestForm($("dDestInput"),$("dDestMic"),$("dDestAdd"),$("dDestNav"));
+  if(d.temp&&last.fans&&last.fans[d.from]){ selVar=last.temp.indexOf(d)+1; drawVariants(d.from,last.fans[d.from],true); } // wariant na mapie pogrubiony
   box.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
 function closeDetail(silent){
-  $("detail").hidden=true; clearVariants();
+  $("detail").hidden=true; clearVariants(); selVar=0;
   if(openTile>=0){ openTile=-1; if(!silent){ paint(); renderRoutes(); } }
 }
 async function fanOut(i){
-  const d=DIRS[i], box=$("detail"), btn=$("dFan");
+  const d=SL(i), box=$("detail"), btn=$("dFan");
   if(btn){ btn.disabled=true; btn.textContent="Sprawdzam…"; }
   usageCause="szczegółowe trasy";
   try{
@@ -926,58 +1208,76 @@ async function fanOut(i){
     const withStreets=store.get("streets","1")==="1";
     const Geocoder=withStreets?(await google.maps.importLibrary("geocoding")).Geocoder:null;
     const L=last, pos=L.origin;
-    const sides=[{b:d.b-FAN_DEG,label:"w lewo"},{b:d.b+FAN_DEG,label:"w prawo"}];
+    const b0=d.custom?bearingTo(pos,d.pos):d.b, dist=d.custom?kmBetween(pos,d.pos):L.km; // własny adres: obrót wokół kierunku do adresu
+    const sides=[{b:b0-FAN_DEG,label:"w lewo"},{b:b0+FAN_DEG,label:"w prawo"}];
     const vars=await Promise.all(sides.map(async(s,k)=>{
       await sleep(250*k);
       try{
-        let r=await routeTo(Route,pos,dest(pos[0],pos[1],s.b,L.km)); if(!r) return null;
+        let r=await routeTo(Route,pos,dest(pos[0],pos[1],s.b,dist)); if(!r) return null;
         r=trimToBearing(r,pos,s.b);
         const end=[r.path[r.path.length-1].lat,r.path[r.path.length-1].lng];
-        const st=Geocoder?await reverse(Geocoder,end,"street"):{name:"",area:"",cached:true};
-        return {...r,street:st.name,area:st.area,label:s.label};
+        const st=Geocoder?await reverse(Geocoder,end,"street"):{name:"",area:"",street:"",cached:true};
+        return {...r,street:st.name,area:st.area,st:st.street||"",os:osiedleOf(end),to:end,label:s.label};
       }catch(e){ if(isDailyLimit(e)) $("msg").textContent=LIMIT_MSG; return null; }
     }));
     if(!$("msg").textContent) $("msg").textContent=usageWarning();
     if(last!==L) return; // w międzyczasie zrobiono nowy pomiar: stare szczegóły nie pasują
-    if(vars.some(Boolean)){ L.fans=L.fans||{}; L.fans[i]=vars; } // zapamiętujemy do następnego pomiaru
+    if(vars.some(Boolean)){ L.fans=L.fans||{}; L.fans[i]=vars; makeTemp(i,vars); saveLast(); } // zapamiętujemy do następnego pomiaru
     if(openTile===i) renderFan(i,vars);
   }catch(e){
     $("msg").textContent=e.message||"Nie udało się pobrać szczegółowych tras.";
     if(btn){ btn.disabled=false; btn.textContent="Szczegółowe trasy"; }
   }
 }
-function renderFan(i,vars){
+/* Warianty szczegółów jako tymczasowe kafelki (od 1.10.0, decyzja E1): numery jak na mapie (np. 9 i 10), kolor kafelka głównego.
+   Zostają do następnego „Sprawdź teraz” albo do szczegółów innego kafelka. 0 zapytań więcej. */
+function makeTemp(i,vars){
+  if(!last||i>=9+nExtra()) return;
+  const d=SL(i), nums=fanNumbers(); clearTemp();
+  last.temp=[]; vars.forEach((v,k)=>{ if(!v) return;
+    last.temp.push({n:`${d.short||d.n} ${k===0?"w lewo":"w prawo"}`,short:`${d.short||d.n} ${k===0?"◄":"►"}`,nr:nums[k],c:d.c,temp:true,from:i});
+    last.results.push({...v}); });
+  drawExtraTiles(); paint();
+}
+function renderFan(i,vars,keepView){
   vars=vars||last.fans[i];
-  const d=DIRS[i], box=$("detail"), mode=store.get("colormode","traffic");
+  const d=SL(i), box=$("detail"), mode=store.get("colormode","traffic"), nums=fanNumbers();
   const main=classify({...last.results[i],label:"główny punkt"},mode);
-  const all=[main,...vars.filter(Boolean).map(v=>classify(v,mode))];
-  const vmax=Math.max(...all.map(v=>v.v));
-  box.innerHTML=`<h2><span class="nr" style="background:${d.c}">${d.nr}</span>${d.n}: szczegółowe trasy</h2>
-    ${all.map(v=>varRow(v,v.label,v.v===vmax)).join("")}
-    ${navBlock([{label:"główny",pt:last.results[i].to},...vars.map((v,k)=>v&&v.path&&v.path.length?{label:d.nr+(k===0?"L":"P"),pt:[v.path[v.path.length-1].lat,v.path[v.path.length-1].lng]}:null)])}
-    <div class="hint">Na mapie: linia ciągła = główny punkt, przerywane = punkty w połowie drogi do sąsiednich kierunków: w lewo (${d.nr}L) i w prawo (${d.nr}P). ★ = najszybsza jazda. Wynik jest zapamiętany do następnego „Sprawdź teraz”.</div>
+  const all=[main,...vars.map(v=>v?classify(v,mode):null)];
+  const vmax=Math.max(...all.filter(Boolean).map(v=>v.v));
+  const nrOf=k=>k===0?d.nr:nums[k-1];
+  box.innerHTML=`${detailHead(i,": szczegółowe trasy")}
+    ${all.map((v,k)=>v?varRow(v,v.label,v.v===vmax,k,nrOf(k),d.c):"").join("")}
+    ${navBlock(all.map((v,k)=>v&&v.to?{label:"trasa "+nrOf(k),pt:v.to}:null))}
+    <div class="hint">Stuknij wiersz, żeby pogrubić jego trasę na mapie. Linia ciągła = trasa ${d.nr}, przerywane = trasy ${nums[0]} (w lewo) i ${nums[1]} (w prawo). ★ = najszybsza jazda. Wynik jest zapamiętany do następnego „Sprawdź teraz”.</div>
+    ${destFormHtml()}
     <button id="dClose">Zamknij</button>`;
   box.hidden=false;
   $("dClose").onclick=()=>closeDetail();
-  drawVariants(i,vars);
-  box.scrollIntoView({behavior:"smooth",block:"nearest"});
+  box.querySelectorAll(".var").forEach(el=>{ const pick=()=>{ selVar=+el.dataset.v; renderFan(i,vars,true); renderRoutes(); };
+    el.onclick=pick; el.onkeydown=e=>{ if(e.key==="Enter"||e.key===" "){ e.preventDefault(); pick(); } }; });
+  bindDestForm($("dDestInput"),$("dDestMic"),$("dDestAdd"),$("dDestNav"));
+  drawVariants(i,vars,keepView);
+  if(!keepView) box.scrollIntoView({behavior:"smooth",block:"nearest"});
 }
-async function drawVariants(i,vars){
+async function drawVariants(i,vars,keepView){
   if(!gmap) return;
   const {LatLngBounds}=await google.maps.importLibrary("core");
   clearVariants();
-  const d=DIRS[i], Pin=makePinClass(), bounds=new LatLngBounds();
+  const d=SL(i), Pin=makePinClass(), bounds=new LatLngBounds(), nums=fanNumbers();
   bounds.extend({lat:last.origin[0],lng:last.origin[1]});
   const main=last.results[i]; if(main&&main.path) main.path.forEach(p=>bounds.extend(p));
   vars.forEach((v,k)=>{
     if(!v||!v.path) return;
-    const dash={path:"M 0,-1 0,1",strokeOpacity:1,strokeColor:d.c,strokeWeight:3,scale:3};
-    variantLines.push(new google.maps.Polyline({map:gmap,path:v.path,strokeOpacity:0,zIndex:40,icons:[{icon:dash,offset:"0",repeat:"11px"}]}));
+    const on=selVar===k+1;
+    const dash={path:"M 0,-1 0,1",strokeOpacity:1,strokeColor:d.c,strokeWeight:on?6:3,scale:on?4:3};
+    if(on) variantLines.push(new google.maps.Polyline({map:gmap,path:v.path,strokeColor:"#0b1013",strokeOpacity:.7,strokeWeight:9,zIndex:44}));
+    variantLines.push(new google.maps.Polyline({map:gmap,path:v.path,strokeOpacity:0,zIndex:on?46:40,icons:[{icon:dash,offset:"0",repeat:on?"14px":"11px"}]}));
     const end=v.path[v.path.length-1];
-    const p=new Pin(end,d.nr+(k===0?"L":"P"),"small",d.c,45); p.setMap(gmap); variantLines.push(p);
+    const p=new Pin(end,String(nums[k]),on?"":"small",d.c,on?48:45); p.setMap(gmap); variantLines.push(p);
     v.path.forEach(q=>bounds.extend(q));
   });
-  gmap.fitBounds(bounds,36);
+  if(!keepView) gmap.fitBounds(bounds,36);
 }
 
 /* ---------- miejsce pomiaru (środkowy kafelek) ---------- */
@@ -1001,17 +1301,87 @@ async function pickOnMap(){
     await ensureMaps();
     await ensureMap(last&&!last.demo?last.origin:DEFAULT_CENTER);
     picking=true; $("map").classList.add("picking"); closeOrigin();
-    $("msg").textContent="Stuknij na mapie miejsce, z którego mam liczyć trasy.";
+    $("msg").textContent="Przesuń mapę tam, skąd chcesz mierzyć, i stuknij ten punkt. Potem potwierdź adres przyciskiem „Zapisz”.";
     $("map").scrollIntoView({behavior:"smooth",block:"center"});
   }catch(e){ $("msg").textContent=e.message||"Nie udało się otworzyć mapy."; }
 }
+function pickSave(){ if(!pickPos) return; manualOrigin={pos:pickPos,label:pickLabel}; endPick(); $("msg").textContent=""; check("pomiar z punktu na mapie"); }
+function pickCancel(){ pickPos=null; if(pickPin){ pickPin.setMap(null); pickPin=null; } $("pickBar").hidden=true;
+  $("msg").textContent="Wybierz inny punkt: przesuń mapę i stuknij miejsce pomiaru."; } // tryb wskazywania zostaje włączony
+
+/* ---------- dyktowanie adresu (od 1.9.0) ----------
+   Rozpoznawanie mowy przeglądarki (Chrome na Androidzie; na iPhonie bywa niedostępne). Gdzie nie działa, przycisk się nie pokazuje:
+   zostaje mikrofon na klawiaturze telefonu. Bez kosztów dla aplikacji. */
+const SpeechRec=window.SpeechRecognition||window.webkitSpeechRecognition;
+const speechOK=()=>!!SpeechRec;
+let recog=null;
+/* Od 1.10.0 (decyzja E4): poprawki pod iPhone'a. Safari na iPhonie gubi wyniki pośrednie i w trybie ciągłym, więc pytamy
+   o jeden, końcowy wynik. Gdy nic nie przyjdzie albo telefon odmówi, aplikacja mówi dlaczego i otwiera klawiaturę
+   (mikrofon na klawiaturze działa zawsze). Kod błędu jest w komunikacie, żeby można było go zgłosić. */
+const IS_IOS=/iPhone|iPad|iPod/.test(navigator.userAgent)||(/Macintosh/.test(navigator.userAgent)&&"ontouchend" in document);
+const SPEECH_ERR={"not-allowed":"brak zgody na mikrofon lub rozpoznawanie mowy","service-not-allowed":"telefon nie pozwala tej aplikacji na rozpoznawanie mowy (na iPhonie często w aplikacji z ekranu głównego; sprawdź też Ustawienia → Siri i Ustawienia → Ogólne → Klawiatura → Dyktowanie)","no-speech":"nie usłyszałem mowy","audio-capture":"brak dostępu do mikrofonu","network":"brak internetu do rozpoznawania mowy","aborted":"przerwano"};
+function dictate(inp,btn,after){
+  if(!SpeechRec) return;
+  if(recog){ try{ recog.stop(); }catch(e){} return; }
+  let got=false, err="";
+  const reset=()=>{ recog=null; btn.classList.remove("rec"); btn.textContent="🎤"; };
+  try{
+    recog=new SpeechRec(); recog.lang="pl-PL"; recog.continuous=false; recog.interimResults=!IS_IOS; recog.maxAlternatives=1;
+    btn.classList.add("rec"); btn.textContent="■";
+    recog.onresult=e=>{ const t=[...e.results].map(r=>r[0].transcript).join(" ").trim(); if(t){ got=true; inp.value=t; if(after) after(); } };
+    recog.onspeechend=()=>{ try{ recog&&recog.stop(); }catch(e){} };
+    recog.onerror=e=>{ err=e.error||"błąd"; };
+    recog.onend=()=>{ reset();
+      if(got){ $("msg").textContent=""; return; }
+      $("msg").textContent=`Dyktowanie nie zadziałało (${SPEECH_ERR[err]||err||"brak wyniku"}). Użyj mikrofonu na klawiaturze telefonu: otwieram klawiaturę.`;
+      try{ inp.focus(); }catch(e){} };
+    recog.start();
+    setTimeout(()=>{ if(recog&&!got){ try{ recog.stop(); }catch(e){} } },9000); // bez odpowiedzi po 9 s kończymy
+  }catch(e){ reset(); $("msg").textContent="Dyktowanie niedostępne w tej przeglądarce. Użyj mikrofonu na klawiaturze telefonu."; try{ inp.focus(); }catch(e2){} }
+}
+
+/* ---------- kompas (od 1.9.0) ----------
+   Strzałka w środku róży pokazuje, w którą stronę jest skierowana góra telefonu, a kafelek w tym kierunku się podświetla.
+   Czujnik telefonu, bez internetu i bez kosztów. iPhone pyta o zgodę na czujniki ruchu. W aucie kompas bywa niedokładny (metal, uchwyt). */
+let compass={on:false,heading:null};
+function onOrient(e){
+  let h=null;
+  if(typeof e.webkitCompassHeading==="number") h=e.webkitCompassHeading;            // iPhone: kierunek względem północy
+  else if(e.absolute&&typeof e.alpha==="number") h=(360-e.alpha)%360;                // Android: orientacja bezwzględna
+  if(h===null) return;
+  const so=(screen.orientation&&screen.orientation.angle)||window.orientation||0;     // poprawka na obrócony ekran
+  compass.heading=(h+so+360)%360; paintCompass();
+}
+async function toggleCompass(){
+  if(compass.on){ compass.on=false; window.removeEventListener("deviceorientationabsolute",onOrient); window.removeEventListener("deviceorientation",onOrient); compass.heading=null; paintCompass(); return; }
+  try{
+    if(typeof DeviceOrientationEvent!=="undefined"&&typeof DeviceOrientationEvent.requestPermission==="function"){
+      const p=await DeviceOrientationEvent.requestPermission(); if(p!=="granted"){ $("msg").textContent="Bez zgody na czujniki ruchu kompas nie zadziała (Ustawienia iPhone’a → Safari → Ruch i orientacja)."; return; }
+    }
+  }catch(e){ $("msg").textContent="Ten telefon nie udostępnił kompasu."; return; }
+  compass.on=true;
+  if("ondeviceorientationabsolute" in window) window.addEventListener("deviceorientationabsolute",onOrient); else window.addEventListener("deviceorientation",onOrient);
+  paintCompass();
+  setTimeout(()=>{ if(compass.on&&compass.heading===null) $("msg").textContent="Kompas nie odpowiada. Ten telefon albo przeglądarka może nie mieć czujnika kierunku."; },3000);
+}
+function paintCompass(){
+  const btn=$("compassBtn"), nd=$("needle"); if(!btn||!nd) return;
+  btn.classList.toggle("on",compass.on); btn.setAttribute("aria-pressed",String(compass.on));
+  const has=compass.on&&compass.heading!==null;
+  nd.hidden=!has;
+  document.querySelectorAll("#grid .tile").forEach(t=>t.classList.remove("facing"));
+  if(!has) return;
+  nd.style.transform=`rotate(${compass.heading}deg)`;
+  let best=-1, bd=999; DIRS.forEach((d,i)=>{ if(!d) return; const diff=Math.abs(((compass.heading-d.b+540)%360)-180); if(diff<bd){bd=diff;best=i;} });
+  if(best>=0&&$("t"+best)) $("t"+best).classList.add("facing");
+}
 
 function demo(){
-  const names=[["Kosmonautów","Leśnica"],["Żmigrodzka","Psie Pole"],["Kromera","Karłowice"],["Legnicka","Fabryczna"],null,["Krakowska","Krzyki"],["Hallera","Grabiszyn"],["Ślężna","Krzyki"],["Armii Krajowej","Krzyki"]];
+  const names=[["Kosmonautów","Leśnica"],["Żmigrodzka","Pawłowice"],["Kromera","Karłowice - Różanka"],["Legnicka","Muchobór Wielki"],null,["Krakowska","Przedmieście Oławskie"],["Hallera","Grabiszyn - Grabiszynek"],["Ślężna","Borek"],["Armii Krajowej","Brochów"]];
   const r=DIRS.map((d,i)=>{ if(!d) return null; const free=360+Math.random()*180, f=0.45+Math.random()*0.55, keep=Math.random()<.5?1:0.7+Math.random()*0.3;
-    return {free,t:free/f,km:4.5+Math.random()*2,keep,street:names[i].join(", "),area:names[i][1]}; });
+    return {free,t:free/f,km:4.5+Math.random()*2,keep,street:names[i].join(", "),area:names[i][1],os:names[i][1],st:names[i][0]}; });
   closeDetail(true);
-  last={origin:DEFAULT_CENTER,results:r,addr:"Powstańców Śląskich 95, Wrocław",km:5,demo:true,src:"gps",at:Date.now()};
+  last={origin:DEFAULT_CENTER,results:r,extra:[],addr:"Powstańców Śląskich 95, Wrocław",km:5,demo:true,src:"gps",at:Date.now()};
   paint(); drawDemoMap(r);
 }
 /* Odświeżanie automatyczne: co minutę sprawdzamy, czy minął wybrany odstęp od ostatniego pomiaru.
@@ -1106,6 +1476,10 @@ function warsawNow(){
   const wd=p.find(x=>x.type==="weekday").value, h=+p.find(x=>x.type==="hour").value;
   return {day:{Mon:1,Tue:2,Wed:3,Thu:4,Fri:5,Sat:6,Sun:7}[wd], hour:h%24};
 }
+const DAY_NAMES={1:"poniedziałek",2:"wtorek",3:"środa",4:"czwartek",5:"piątek",6:"sobota",7:"niedziela"};
+function demandSlotText(){ const n=warsawNow(); return `popyt: ${DAY_NAMES[n.day]}, ${String(n.hour).padStart(2,"0")}:00–${String((n.hour+1)%24).padStart(2,"0")}:00 (czas polski)`; }
+/* Opis popytu pod warstwami mapy (od 1.9.0 zamiast przycisku „Odśwież popyt”): bieżący przedział godzin i data danych. */
+function demandInfoText(){ return demandSlotText()+" · "+demandDateText(); }
 function zoneLevel(z){ const n=warsawNow(), row=demand.table&&(demand.table[z.id]||demand.table[z.name]||{})[n.day]; return row?row[n.hour]||0:0; }
 function demandLevel(pt){
   const z=zoneOf(pt); if(!z||!demand.table) return null;
@@ -1154,7 +1528,7 @@ function demandDateText(){
 function paintDemand(el,r){
   const box=el.querySelector(".dem"); if(!box) return;
   const active=!!(demand.zones&&demand.table);
-  $("demLegend").hidden=!active; if(active) $("demDate").textContent=demandDateText();
+  $("demLegend").hidden=!active;
   if(!active||!r||r.error||!r.to){ box.hidden=true; el.classList.remove("hasdem"); return; }
   const d=demandLevel(r.to), lv=d?d.level:0;
   box.hidden=false; el.classList.add("hasdem");
@@ -1188,6 +1562,8 @@ function drawDemandZones(){ try{
   if(demandLabels){ demandLabels.setMap(null); demandLabels=null; }
   const on=store.get("lyrDemand","1")==="1";
   $("lyrDemandWrap").hidden=!(demand.zones&&demand.table);
+  $("demSlot").hidden=!(demand.zones&&demand.table);
+  $("demSlot").textContent=demandInfoText();
   $("lyrDemand").checked=on;
   if(!gmap||!on||!demand.zones||!demand.table) return;
   const labels=[];
@@ -1203,7 +1579,7 @@ function drawDemandZones(){ try{
   try{ drawDemandLabels(labels); }catch(e){ console.warn("Etykiety stref niedostępne:",e); }
   const n=warsawNow(); demandHourKey=n.day+"-"+n.hour;
  }catch(e){ console.warn("Strefy popytu niedostępne:",e); } }
-setInterval(()=>{ const n=warsawNow(), k=n.day+"-"+n.hour; if(k!==demandHourKey&&demand.table){ demandHourKey=k; paint(); drawDemandZones(); } },60000);
+setInterval(()=>{ const n=warsawNow(), k=n.day+"-"+n.hour; if(k!==demandHourKey&&demand.table){ demandHourKey=k; paint(); drawDemandZones(); } if(last&&last.restored) paint(); },60000); // co minutę: zmiana godziny popytu i napis „sprzed X min”
 
 /* ---------- pociągi na żywo i przejazd kolejowy (Transitous, bez klucza) ---------- */
 const TRAIN_API="https://api.transitous.org/api/v1/map/trips";
@@ -1212,12 +1588,15 @@ const TRAIN_MODES=/RAIL|LONG_DISTANCE|NIGHT_RAIL/;          // tylko pociągi (b
 const TRAIN_AHEAD_MIN=30;                                  // prognoza zamknięć na 30 minut naprzód
 const TRAIN_REFRESH=120000;                                // pobieranie co 2 min, tylko gdy warstwa włączona i aplikacja widoczna (między pobraniami pozycje wylicza telefon)
 const TRAIN_ZOOM=8;                                        // poziom szczegółów Transitous: 8 = tylko pociągi i autokary, bez tramwajów i autobusów (ok. 0,5 MB zamiast 10 MB)
-/* Przejazdy kolejowe (pilotaż: jeden). pos = punkt przecięcia ulicy z torami, road = odcinek ulicy przez przejazd.
-   Geometria z OpenStreetMap (© autorzy OpenStreetMap, ODbL). Kolejne przejazdy dopisuje się tutaj. */
-const CROSSINGS=[{id:"awicenny",name:"Przejazd ul. Ibn Siny Awicenny (Wrocław Zachodni)",short:"Awicenny",
+/* Przejazdy kolejowe. Od 1.9.0: przejazdy drogowe na głównych torach we Wrocławiu z OpenStreetMap (plik przejazdy.json, niżej),
+   plus ręcznie opisany przejazd na ul. Ibn Siny Awicenny (dokładniejszy: z odcinkiem ulicy przez przejazd).
+   pos = punkt przecięcia ulicy z torami, road = odcinek ulicy (tylko przejazdy opisane ręcznie). © autorzy OpenStreetMap, ODbL. */
+const CROSSINGS_MANUAL=[{id:"awicenny",name:"Przejazd ul. Ibn Siny Awicenny (Wrocław Zachodni)",short:"Awicenny",
   pos:[51.090774,16.950911], road:[[51.0899,16.9518],[51.0921,16.9502]]}];
+let CROSSINGS=CROSSINGS_MANUAL.slice();
 const XING_LEAD=150, XING_TRAIL=60, XING_MERGE=120;        // s: rogatki od 2 min przed pociągiem (+30 s zapasu) do 1 min po; okna bliżej niż 2 min łączymy
 const XING_ROUTE_NEAR=30;                                  // m: trasa kafelka przechodzi przez przejazd, gdy zbliża się do niego na 30 m
+const XING_TRACK_NEAR=40;                                  // m: tor kursu z Transitous przechodzi przez przejazd z OSM, gdy zbliża się do niego na 40 m
 function polyDecode(str){ let i=0,lat=0,lng=0; const out=[];
   while(i<str.length){ let b,sh=0,res=0; do{b=str.charCodeAt(i++)-63;res|=(b&31)<<sh;sh+=5;}while(b>=32); lat+=(res&1)?~(res>>1):(res>>1);
     sh=0;res=0; do{b=str.charCodeAt(i++)-63;res|=(b&31)<<sh;sh+=5;}while(b>=32); lng+=(res&1)?~(res>>1):(res>>1); out.push([lat/1e5,lng/1e5]); }
@@ -1249,24 +1628,45 @@ function crossAt(line,road){
     acc+=seg[i-1]; }
   return -1;
 }
+/* Przewoźnik: z danych Transitous, jeśli są; inaczej z numeru linii (D… = Koleje Dolnośląskie, IC/TLK/EIP = PKP Intercity, R/REG = POLREGIO).
+   Na mapie tylko skrót w neutralnej plakietce (bez logo firm). */
+function carrierOf(t,s){
+  const txt=[t.agencyName,t.agencyId,s.agencyName,t.tripId,t.routeId].filter(Boolean).join(" ");
+  if(/koleje.?dolno|\bkd\b|[_:-]kd[_:-]/i.test(txt)) return "KD";
+  if(/intercity|pkp.?ic|[_:-]ic[_:-]/i.test(txt)) return "IC";
+  if(/polregio|przewozy.?regionalne|[_:-]pr[_:-]/i.test(txt)) return "PR";
+  const n=String(t.routeShortName||t.displayName||"").trim();
+  if(/^D\d/i.test(n)||/^KD\b/i.test(n)) return "KD";
+  if(/^(IC|TLK|EIC|EIP|EN|EC)\b/i.test(n)) return "IC";
+  if(/^(R|REG|RE|PR|OS)\b/i.test(n)) return "PR";
+  return "";
+}
 function trainSegments(json){
   return (json||[]).filter(s=>TRAIN_MODES.test(s.mode||"")&&s.polyline).map(s=>{
-    const t=(s.trips&&s.trips[0])||{};
-    return {line:polyDecode(s.polyline), dep:Date.parse(s.departure), arr:Date.parse(s.arrival),
+    const t=(s.trips&&s.trips[0])||{}, line=polyDecode(s.polyline);
+    return {line, dep:Date.parse(s.departure), arr:Date.parse(s.arrival),
       sdep:Date.parse(s.scheduledDeparture), sarr:Date.parse(s.scheduledArrival), rt:!!s.realTime,
       trip:t.tripId||"", name:String(t.routeShortName||"").split(" ").slice(0,2).join(" ")||"pociąg", head:t.headsign||(s.to&&s.to.name)||"",
-      from:(s.from&&s.from.name)||"", to:(s.to&&s.to.name)||"", id:(t.tripId||"")+"@"+s.departure};
+      from:(s.from&&s.from.name)||"", to:(s.to&&s.to.name)||"", id:(t.tripId||"")+"@"+s.departure, ag:carrierOf(t,s),
+      bb:[Math.min(...line.map(p=>p[0])),Math.min(...line.map(p=>p[1])),Math.max(...line.map(p=>p[0])),Math.max(...line.map(p=>p[1]))]};
   }).filter(s=>s.line.length>1&&s.arr>=s.dep);
 }
 function trainPos(s,t){ const f=s.arr>s.dep?Math.min(1,Math.max(0,(t-s.dep)/(s.arr-s.dep))):0;
   let tot=0; const seg=[]; for(let i=1;i<s.line.length;i++){ const l=mDist(s.line[i-1],s.line[i]); seg.push(l); tot+=l; }
   let goal=f*tot, i=0; while(i<seg.length-1&&goal>seg[i]){ goal-=seg[i]; i++; }
   const u=seg[i]?goal/seg[i]:0, a=s.line[i], b=s.line[i+1]; return [a[0]+(b[0]-a[0])*u,a[1]+(b[1]-a[1])*u]; }
+/* gdzie tor kursu przechodzi przez przejazd: część długości 0–1 albo -1
+   (przejazd ręczny: przecięcie z odcinkiem ulicy; przejazd z OSM: tor bliżej niż 40 m od punktu przejazdu) */
+function passAt(s,x){
+  if(x.road) return crossAt(s.line,x.road);
+  const m=0.0006; if(x.pos[0]<s.bb[0]-m||x.pos[0]>s.bb[2]+m||x.pos[1]<s.bb[1]-m||x.pos[1]>s.bb[3]+m) return -1;
+  const n=nearOnLine(s.line,x.pos); return n.d<=XING_TRACK_NEAR?n.at:-1;
+}
 /* przejazdy pociągów przez przejazd i okna zamknięcia (szacunek) */
 function crossingWindows(segs,x){
   const passes=[];
-  segs.forEach(s=>{ const at=crossAt(s.line,x.road); if(at<0) return;   // tor kursu przecina ulicę w miejscu przejazdu
-    passes.push({seg:s, at, t:s.dep+(s.arr-s.dep)*at, name:s.name, head:s.head, rt:s.rt, trip:s.trip||s.id, from:s.from, to:s.to, late:Math.round((s.dep-s.sdep)/60000)||0}); });
+  segs.forEach(s=>{ const at=passAt(s,x); if(at<0) return;
+    passes.push({seg:s, at, t:s.dep+(s.arr-s.dep)*at, name:s.name, ag:s.ag, head:s.head, rt:s.rt, trip:s.trip||s.id, from:s.from, to:s.to, late:Math.round((s.dep-s.sdep)/60000)||0}); });
   passes.sort((a,b)=>a.t-b.t);
   // ten sam kurs na dwóch odcinkach (przyjazd na stację i odjazd) = jedno przejechanie, z postojem w środku
   const wins=[];
@@ -1295,6 +1695,64 @@ function crossingState(wins,t){
   return {k:"free",w:nx||null};
 }
 
+/* ---------- tory i przejazdy z OpenStreetMap (od 1.9.0) ----------
+   Stałe miejsca przejazdów i torów są w pliku aplikacji przejazdy.json (ok. 16 KB): 78 przejazdów drogowych na głównych torach
+   we Wrocławiu i okolicy (bez bocznic i przejazdów tramwajowych) oraz uproszczone tory. Plik tworzy raz na kilka miesięcy skrypt
+   przejazdy2json.py (dokumentacja). Zamknięcia rogatek liczą się na żywo z pociągów Transitous, co 2 min. © autorzy OpenStreetMap, ODbL. */
+let rail={tracks:[],at:0,busy:false,err:"",lines:[],osmDate:""};
+function useRail(d){
+  rail.tracks=(d.tory||[]).map(pts=>({main:true,pts}));
+  CROSSINGS=CROSSINGS_MANUAL.concat((d.przejazdy||[]).filter(x=>!CROSSINGS_MANUAL.some(m=>mDist(m.pos,x.p)<80))
+    .map(x=>({id:"osm"+x.i,pos:x.p,short:x.u||"przejazd",name:x.u?`Przejazd ul. ${x.u}`:"Przejazd kolejowy"})));
+  rail.osmDate=d.dane_osm_z||"";
+}
+async function loadRail(){
+  if(rail.busy) return; if(rail.at){ drawRail(); return; }
+  rail.busy=true; rail.err="";
+  try{
+    const r=await fetch("przejazdy.json"); if(!r.ok) throw new Error("HTTP "+r.status);
+    useRail(await r.json()); rail.at=Date.now();
+    if(train.segs.length){ train.wins={}; CROSSINGS.forEach(x=>{ train.wins[x.id]=crossingWindows(train.segs,x); }); }
+  }catch(e){ rail.err="Brak pliku przejazdy.json ("+(e.message||"błąd")+"). Działa przejazd Awicenny."; }
+  rail.busy=false; drawRail(); drawTrains(); renderTrainInfo(); if(last) paint();
+}
+/* Warstwa „Tory i przejazdy” (od 1.9.0): tory jako cienkie szaroniebieskie linie z podkładami i znaki przejazdów (biały znak z czerwonym ✕)
+   na drogach dla aut; nazwa ulicy przy przybliżeniu 15+. Stałe dane z pliku przejazdy.json, 0 zł, bez internetu (poza samym plikiem).
+   Tory widać też przy włączonych „Zamkniętych rogatkach”. Kolory zamknięć (czerwony / żółty ✕ z godzinami) dodaje warstwa rogatek. */
+const XSIGN='<svg viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.5 10.5 10.5M10.5 1.5 1.5 10.5" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg>';
+/* Kolor znaku przejazdu (od 1.10.0, decyzja E2): zielony = w ciągu 30 min brak pociągów pasażerskich, żółty = pociąg w ciągu 30 min,
+   czerwony = zamknięcie trwa albo zacznie się w ciągu 5 min, szary = brak danych o pociągach. Zielony nie gwarantuje otwartych rogatek (towarowe). */
+const SIGN_TEXT={free:"brak pociągów pasażerskich w ciągu 30 min",later:"pociąg w ciągu 30 min",near:"zamknięte albo zamknie się w ciągu 5 min",none:"brak danych o pociągach"};
+function signState(x,now){
+  if(!train.at||train.err) return "none";
+  const wins=(train.wins[x.id]||[]).filter(w=>w.b>=now), st=crossingState(wins,now);
+  return st.k==="closed"||st.k==="soon"?"near":wins.length?"later":"free";
+}
+const railOn=()=>store.get("lyrRail","1")==="1";
+function applyRail(){ $("lyrRail").checked=railOn(); $("railLegend").hidden=!railOn(); applyTrains(); } // kolory przejazdów potrzebują pociągów: warstwa pobiera je sama
+function drawRail(){ try{
+  if(!gmap) return;
+  const wantTracks=(railOn()||train.on)&&rail.tracks.length;
+  if(!wantTracks){ rail.lines.forEach(l=>l.setMap(null)); rail.lines=[]; }
+  else if(!rail.lines.length) rail.tracks.forEach(t=>{
+    rail.lines.push(new google.maps.Polyline({map:gmap,path:t.pts.map(([lat,lng])=>({lat,lng})),strokeColor:"#9fb3bf",strokeOpacity:.6,strokeWeight:1.8,clickable:false,zIndex:5,
+      icons:[{icon:{path:"M -1,0 1,0",strokeColor:"#9fb3bf",strokeOpacity:.75,strokeWeight:1.4,scale:3},repeat:"12px"}]}));
+  });
+  const wantSigns=railOn()&&CROSSINGS.length;
+  if(!wantSigns){ if(rail.signs){ rail.signs.setMap(null); rail.signs=null; } return; }
+  if(rail.signs){ rail.signs.draw(); return; }
+  class RailSigns extends google.maps.OverlayView{
+    onAdd(){ this.box=document.createElement("div"); this.getPanes().overlayLayer.appendChild(this.box); }
+    draw(){ const pr=this.getProjection(); if(!pr) return; const z=gmap.getZoom()||12; let h="";
+      if(z>=12) CROSSINGS.forEach(x=>{ const q=pr.fromLatLngToDivPixel(new google.maps.LatLng(x.pos[0],x.pos[1]));
+        const k=signState(x,Date.now());
+        h+=`<div class="xsign ${k}" style="left:${q.x}px;top:${q.y}px" title="${esc(x.name+": "+SIGN_TEXT[k])}">${XSIGN}${z>=15&&x.short!=="przejazd"?`<span class="xn">${esc(x.short)}</span>`:""}</div>`; });
+      this.box.innerHTML=h; }
+    onRemove(){ this.box.remove(); }
+  }
+  rail.signs=new RailSigns(); rail.signs.setMap(gmap);
+ }catch(e){ console.warn("Tory niedostępne:",e); } }
+
 const XING_NAMES={closed:"prawdopodobnie zamknięty",soon:"możliwe zamknięcie",free:"brak pociągów pasażerskich w prognozie"};
 let train={on:false,segs:[],wins:{},at:0,busy:false,err:"",timer:null,anim:null,layer:null,xingLayer:null};
 async function fetchTrains(force){
@@ -1312,34 +1770,43 @@ async function fetchTrains(force){
     addUsage("trains",1,"pociągi na żywo"); addUsage("trainsKB",train.kb||0,"dane pociągów (KB)");
   }catch(e){ train.err="Transitous nie odpowiada ("+(e.message||"błąd")+"). Pozostałe funkcje działają."; }
   train.busy=false;
-  drawTrains(); renderTrainInfo(); if(last) paint();
+  drawTrains(); renderTrainInfo(); if(rail.signs) rail.signs.draw(); if(last) paint();
 }
+/* Dwie warstwy na tych samych danych Transitous (od 1.9.0): „Pociągi na żywo” (pociągi ze strzałką kierunku i przewoźnikiem)
+   i „Zamknięte rogatki” (prognoza zamknięć, panel, plakietki na kafelkach). Pobieranie działa, gdy włączona jest którakolwiek. */
 function applyTrains(){
-  train.on=store.get("lyrTrain","0")==="1"; $("lyrTrain").checked=train.on;
+  train.showT=store.get("lyrTrains","0")==="1"; train.showX=store.get("lyrTrain","0")==="1";
+  $("lyrTrains").checked=train.showT; $("lyrTrain").checked=train.showX;
+  train.on=train.showT||train.showX||railOn(); // pociągi pobieramy też dla kolorów znaków przejazdów
   clearInterval(train.timer); clearInterval(train.anim);
   if(train.on){
+    loadRail();
     fetchTrains(true);
     train.timer=setInterval(()=>fetchTrains(false),TRAIN_REFRESH);
-    train.anim=setInterval(()=>{ if(!document.hidden){ drawTrains(); renderTrainInfo(); } },5000);
+    train.anim=setInterval(()=>{ if(!document.hidden){ drawTrains(); renderTrainInfo(); if(rail.signs) rail.signs.draw(); } },5000);
   }else{ train.segs=[]; train.wins={}; train.err=""; }
-  drawTrains(); renderTrainInfo(); if(last) paint();
+  drawRail(); drawTrains(); renderTrainInfo(); if(last) paint();
 }
 document.addEventListener("visibilitychange",()=>{ if(!document.hidden&&train.on&&Date.now()-train.at>TRAIN_REFRESH) fetchTrains(true); });
-/* Pociągi i przejazdy na mapie: jedna nakładka HTML na tej samej mapie (bez nowych wczytań, 0 zł). */
+/* kierunek jazdy pociągu w stopniach (0 = północ): z pozycji teraz i za 20 s */
+function trainBearing(s,now){ const a=trainPos(s,now), b=trainPos(s,Math.min(s.arr,now+20000)); if(mDist(a,b)<3){ const c=trainPos(s,Math.max(s.dep,now-20000)); return bearingTo(c,a); } return bearingTo(a,b); }
+/* Pociągi i przejazdy na mapie: jedna nakładka HTML na tej samej mapie (bez nowych wczytań, 0 zł).
+   Pociągi ze skrótem przewoźnika i strzałką kierunku jazdy; przejazdy prawdopodobnie zamknięte lub zaraz zamknięte: duży ✕ z godzinami. */
 function drawTrains(){ try{
   if(!gmap) return;
-  if(!train.on){ if(train.layer){ train.layer.setMap(null); train.layer=null; } return; }
+  if(!train.showT&&!train.showX){ if(train.layer){ train.layer.setMap(null); train.layer=null; } return; }
   if(!train.layer){
     class TrainLayer extends google.maps.OverlayView{
       onAdd(){ this.box=document.createElement("div"); this.getPanes().overlayMouseTarget.appendChild(this.box); }
       draw(){
-        const pr=this.getProjection(); if(!pr) return; const now=Date.now(); let h="";
-        const appr=new Set(); CROSSINGS.forEach(x=>approaching(train.wins[x.id],now).forEach(a=>appr.add(a.p.seg)));
-        train.segs.filter(s=>s.dep<=now&&now<=s.arr).forEach(s=>{ const p=trainPos(s,now), q=pr.fromLatLngToDivPixel(new google.maps.LatLng(p[0],p[1]));
-          h+=`<div class="train${s.rt?"":" sched"}${appr.has(s)?" appr":""}" style="left:${q.x}px;top:${q.y}px" title="${esc(s.name+" → "+s.head)}">${esc(s.name.split(" ")[0])}</div>`; });
-        CROSSINGS.forEach(x=>{ const st=crossingState(train.wins[x.id]||[],now), q=pr.fromLatLngToDivPixel(new google.maps.LatLng(x.pos[0],x.pos[1]));
-          const tag=st.w&&st.k!=="free"?`<span class="xtime">${hhmm(st.w.a)}–${hhmm(st.w.b)}</span>`:"";
-          h+=`<div class="xmark ${st.k}" style="left:${q.x}px;top:${q.y}px" title="${esc(x.short+": "+XING_NAMES[st.k])}"><span aria-hidden="true">✕</span>${tag}</div>`; });
+        const pr=this.getProjection(); if(!pr) return; const now=Date.now(), z=gmap.getZoom()||12; let h="";
+        const appr=new Set(); if(train.showX) CROSSINGS.forEach(x=>approaching(train.wins[x.id],now).forEach(a=>appr.add(a.p.seg)));
+        if(train.showX) CROSSINGS.forEach(x=>{ const st=crossingState(train.wins[x.id]||[],now), q=pr.fromLatLngToDivPixel(new google.maps.LatLng(x.pos[0],x.pos[1]));
+          if(st.k==="free") return; // przejazdy bez pociągów pokazuje warstwa „Tory i przejazdy”
+          const tag=st.w?`<span class="xtime">${hhmm(st.w.a)}–${hhmm(st.w.b)}</span>`:"";
+          h+=`<div class="xmark ${st.k}" style="left:${q.x}px;top:${q.y}px" title="${esc(x.name+": "+XING_NAMES[st.k])}"><span aria-hidden="true">✕</span>${tag}</div>`; });
+        if(train.showT||appr.size) train.segs.filter(s=>s.dep<=now&&now<=s.arr&&(train.showT||appr.has(s))).forEach(s=>{ const p=trainPos(s,now), q=pr.fromLatLngToDivPixel(new google.maps.LatLng(p[0],p[1])), br=trainBearing(s,now);
+          h+=`<div class="train${s.rt?"":" sched"}${appr.has(s)?" appr":""}" style="left:${q.x}px;top:${q.y}px" title="${esc((s.ag?s.ag+" ":"")+s.name+" → "+s.head)}">${s.ag?`<span class="ag">${s.ag}</span>`:""}${esc(s.name.split(" ")[0])}<span class="ar" style="transform:rotate(${Math.round(br)}deg)" aria-hidden="true">▲</span></div>`; });
         this.box.innerHTML=h;
       }
       onRemove(){ this.box.remove(); }
@@ -1348,55 +1815,68 @@ function drawTrains(){ try{
   } else train.layer.draw();
  }catch(e){ console.warn("Pociągi niedostępne:",e); } }
 const hhmm=t=>new Date(t).toLocaleTimeString("pl-PL",{timeZone:"Europe/Warsaw",hour:"2-digit",minute:"2-digit"});
+/* Panel pod mapą: tylko przejazdy, przez które w najbliższych 30 min przejedzie pociąg pasażerski (bez listy wszystkich przejazdów). */
 function renderTrainInfo(){
   const box=$("trainInfo"); if(!box) return;
-  if(!train.on){ box.hidden=true; return; }
+  if(!train.showT&&!train.showX){ box.hidden=true; return; }
   box.hidden=false; const now=Date.now();
-  let h="";
-  CROSSINGS.forEach(x=>{
-    const wins=(train.wins[x.id]||[]).filter(w=>w.b>=now), st=crossingState(wins,now);
-    const who=w=>w.trains.map(p=>esc(p.name.split(" ")[0])+(p.late>0?` (+${p.late}′)`:"")).join(", ");
+  const nT=train.segs.filter(s=>s.dep<=now&&now<=s.arr).length, src=`Źródło: <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a> (rozkłady PKP Polskie Linie Kolejowe S.A. ze zbioru Polish Trains, CC BY 4.0)`;
+  const none=train.at&&!train.err&&!train.segs.length?`<div class="xapprh">Teraz brak pociągów pasażerskich w okolicy Wrocławia w ciągu ${TRAIN_AHEAD_MIN} min (w nocy to normalne: zwykle ok. 1:00–4:30). Pociągi i zamknięcia pojawią się same, gdy ruszą.</div>`:"";
+  if(!train.showX){ box.innerHTML=`${none}<div class="xmeta">${train.err?esc(train.err):train.at?`Pociągi na żywo: ${nT} na mapie · dane z ${hhmm(train.at)}, odświeżanie co ${TRAIN_REFRESH/60000} min · strzałka = kierunek jazdy · pozycje wyliczone z rozkładu i opóźnień, nie z GPS`:"pobieram pociągi…"}</div><div class="xmeta">${src}.</div>`; return; }
+  const who=w=>w.trains.map(p=>(p.ag?p.ag+" ":"")+esc(p.name.split(" ")[0])+(p.late>0?` (+${p.late}′)`:"")).join(", ");
+  const rows=CROSSINGS.map(x=>{ const wins=(train.wins[x.id]||[]).filter(w=>w.b>=now); return {x,wins,st:crossingState(wins,now)}; })
+    .filter(o=>o.wins.length).sort((a,b)=>a.wins[0].a-b.wins[0].a);
+  let h=none+`<div class="xapprh">Zamknięte rogatki: ${rows.length?`${rows.length} ${rows.length===1?"przejazd":"przejazdy"} z pociągiem w ciągu ${TRAIN_AHEAD_MIN} min`:`w ciągu ${TRAIN_AHEAD_MIN} min brak pociągów pasażerskich na przejazdach`}</div>`;
+  rows.slice(0,6).forEach(({x,wins,st})=>{
     const head=st.k==="closed"?`prawdopodobnie <b>zamknięty</b> do ok. ${hhmm(st.w.b)} (${who(st.w)})`
-      :st.k==="soon"?`możliwe zamknięcie od ok. ${hhmm(st.w.a)} do ${hhmm(st.w.b)} (${who(st.w)})`
-      :`w najbliższych ${TRAIN_AHEAD_MIN} min: ${wins.length?"zamknięcie od ok. "+hhmm(wins[0].a):"brak pociągów pasażerskich"}`;
-    const next=wins.filter(w=>w!==st.w).slice(0,4).map(w=>`${hhmm(w.a)}–${hhmm(w.b)}`).join(" · ");
-    const ap=approaching(wins,now).map(a=>`<div class="xappr">${esc(a.p.name.split(" ")[0])} → ${esc(a.p.head||a.p.to)}: ${a.km.toFixed(1).replace(".",",")} km od przejazdu, przejazd ok. ${hhmm(a.p.t)}${a.min<1?" (teraz)":` (za ${Math.round(a.min)} min)`}, rogatki ok. ${hhmm(a.w.a)}–${hhmm(a.w.b)}</div>`).join("");
-    h+=`<div class="xrow"><span class="xmark ${st.k} inline" aria-hidden="true"><span>✕</span></span><div><b>${esc(x.short)}:</b> ${head}${ap?`<div class="xapprh">Zbliża się:</div>${ap}`:""}${next?`<div class="xnext">dalej: ${next}</div>`:""}</div></div>`;
+      :st.k==="soon"?`możliwe zamknięcie ${hhmm(st.w.a)}–${hhmm(st.w.b)} (${who(st.w)})`
+      :`zamknięcie ok. ${hhmm(wins[0].a)}–${hhmm(wins[0].b)} (${who(wins[0])})`;
+    const next=wins.filter(w=>w!==st.w&&w!==wins[0]).slice(0,3).map(w=>`${hhmm(w.a)}–${hhmm(w.b)}`).join(" · ");
+    h+=`<div class="xrow"><span class="xmark ${st.k} inline" aria-hidden="true"><span>✕</span></span><div><b>${esc(x.short)}:</b> ${head}${next?`<div class="xnext">dalej: ${next}</div>`:""}</div></div>`;
   });
+  if(rows.length>6) h+=`<div class="xnext">i ${rows.length-6} więcej (na mapie)</div>`;
+  const ap=[]; CROSSINGS.forEach(x=>approaching(train.wins[x.id],now).forEach(a=>ap.push({x,a}))); ap.sort((p,q)=>p.a.p.t-q.a.p.t);
+  if(ap.length) h+=`<div class="xapprh">Zbliża się:</div>`+ap.slice(0,4).map(({x,a})=>`<div class="xappr">${a.p.ag?a.p.ag+" ":""}${esc(a.p.name.split(" ")[0])} → ${esc(a.p.head||a.p.to)}: ${a.km.toFixed(1).replace(".",",")} km do przejazdu ${esc(x.short)}, przejazd ok. ${hhmm(a.p.t)}${a.min<1?" (teraz)":` (za ${Math.round(a.min)} min)`}, rogatki ok. ${hhmm(a.w.a)}–${hhmm(a.w.b)}</div>`).join("");
   const n=train.segs.filter(s=>s.dep<=now&&now<=s.arr).length;
-  h+=`<div class="xmeta">${train.err?esc(train.err):train.at?`pociągi na mapie: ${n} · dane z ${hhmm(train.at)}, odświeżanie co ${TRAIN_REFRESH/60000} min · ok. ${train.kb||0} KB`:"pobieram pociągi…"}</div>
-  <div class="xmeta">Szacunek z rozkładu i opóźnień pociągów pasażerskich. Pozycje pociągów są wyliczone, nie z GPS. Nie obejmuje pociągów towarowych. Zawsze stosuj się do rogatek i sygnałów na miejscu.
-  Źródło: <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a> (rozkłady PKP Polskie Linie Kolejowe S.A. ze zbioru Polish Trains, CC BY 4.0) · przejazd: © autorzy OpenStreetMap.</div>
+  const infra=rail.err?esc(rail.err):rail.at?`przejazdów na mapie: ${CROSSINGS.length}${rail.osmDate?" · mapa przejazdów z "+new Date(rail.osmDate).toLocaleDateString("pl-PL"):""}`:"";
+  h+=`<div class="xmeta">${train.err?esc(train.err):train.at?`pociągi na mapie: ${n} · dane z ${hhmm(train.at)}, odświeżanie co ${TRAIN_REFRESH/60000} min · ok. ${train.kb||0} KB`:"pobieram pociągi…"}${infra?" · "+infra:""}</div>
+  <div class="xmeta">Szacunek z rozkładu i opóźnień pociągów pasażerskich. Pozycje pociągów są wyliczone, nie z GPS; strzałka = kierunek jazdy. Nie obejmuje pociągów towarowych. Zawsze stosuj się do rogatek i sygnałów na miejscu.
+  Źródło: <a href="https://transitous.org/sources/" target="_blank" rel="noopener">Transitous</a> (rozkłady PKP Polskie Linie Kolejowe S.A. ze zbioru Polish Trains, CC BY 4.0) · tory i przejazdy: © autorzy <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL).</div>
 `;
   box.innerHTML=h;
 }
-/* Kafelek: czy trasa przechodzi przez przejazd i co prawdopodobnie zastaniesz, wyjeżdżając teraz. Nie zmienia czasu ani kolejności kafelków. */
+/* Kafelek: czy trasa przechodzi przez przejazd i co prawdopodobnie zastaniesz, wyjeżdżając teraz.
+   Plakietka tylko, gdy trasa kafelka przechodzi przez przejazd; przy kilku przejazdach pokazujemy najważniejszy. Nie zmienia czasu ani kolejności kafelków. */
 function routeXing(r){
-  if(!train.on||!r||!r.path||r.path.length<2) return null;
+  if(!train.showX||!r||!r.path||r.path.length<2) return null;
   const line=r.path.map(p=>[p.lat,p.lng]);
+  const bb=[Math.min(...line.map(p=>p[0]))-.0005,Math.min(...line.map(p=>p[1]))-.0005,Math.max(...line.map(p=>p[0]))+.0005,Math.max(...line.map(p=>p[1]))+.0005];
+  const rank={closed:4,soon:3,free:2,far:1,wait:1}; let best=null;
   for(const x of CROSSINGS){
+    if(x.pos[0]<bb[0]||x.pos[0]>bb[2]||x.pos[1]<bb[1]||x.pos[1]>bb[3]) continue;
     const n=nearOnLine(line,x.pos); if(n.d>XING_ROUTE_NEAR) continue;
     const eta=Date.now()+n.at*r.t*1000, wins=train.wins[x.id]||[];
-    if(!train.at) return {x,k:"wait",eta};
-    if(eta>train.at+TRAIN_AHEAD_MIN*60000) return {x,k:"far",eta};
-    const st=crossingState(wins,eta);
-    const wait=st.k==="closed"?Math.max(1,Math.round((st.w.b-eta)/60000)):0;
-    return {x,k:st.k,eta,wait,w:st.w};
+    let o;
+    if(!train.at) o={x,k:"wait",eta};
+    else if(eta>train.at+TRAIN_AHEAD_MIN*60000) o={x,k:"far",eta};
+    else { const st=crossingState(wins,eta); o={x,k:st.k,eta,wait:st.k==="closed"?Math.max(1,Math.round((st.w.b-eta)/60000)):0,w:st.w}; }
+    if(!best||rank[o.k]>rank[best.k]||(rank[o.k]===rank[best.k]&&o.eta<best.eta)) best=o;
   }
-  return null;
+  return best;
 }
-function paintXing(el,r){
-  const b=el.querySelector(".xing"); if(!b) return;
-  const z=routeXing(r); if(!z){ b.hidden=true; return; }
-  b.hidden=false; b.className="xing "+z.k; el.classList.add("hasx");
+function paintXing(el,r,alerts){
+  if(!alerts) return;
+  const z=routeXing(r); if(!z) return;
+  const b=document.createElement("span"); b.className="badge "+z.k;
   b.textContent=z.k==="closed"?`✕ rogatki +${z.wait}′`:z.k==="soon"?"✕ rogatki?":"✕ przejazd";
   const at=hhmm(z.eta);
-  b.title=`${z.x.short}: na trasie, dojazd ok. ${at}. `+(z.k==="closed"?`Prawdopodobnie zamknięty, możliwe czekanie ok. ${z.wait} min.`:z.k==="soon"?"Możliwe zamknięcie w czasie dojazdu.":z.k==="wait"?"Pobieram pociągi…":z.k==="far"?"Dojazd poza zakresem prognozy.":"Brak pociągów pasażerskich w prognozie przy dojeździe.")+" Szacunek, bez pociągów towarowych.";
-  b.setAttribute("aria-label",b.title);
+  b.title=`${z.x.name}: na trasie, dojazd ok. ${at}. `+(z.k==="closed"?`Prawdopodobnie zamknięty, możliwe czekanie ok. ${z.wait} min.`:z.k==="soon"?"Możliwe zamknięcie w czasie dojazdu.":z.k==="wait"?"Pobieram pociągi…":z.k==="far"?"Dojazd poza zakresem prognozy.":"Brak pociągów pasażerskich w prognozie przy dojeździe.")+" Szacunek, bez pociągów towarowych.";
+  b.setAttribute("role","img"); b.setAttribute("aria-label",b.title);
+  alerts.appendChild(b);
 }
 
 /* ---------- dodatkowe warstwy mapy (w cenie jednego wczytania mapy) ---------- */
-const EXTRA_LAYERS={lyrTransit:"TransitLayer",lyrBike:"BicyclingLayer"};
+const EXTRA_LAYERS={lyrBike:"BicyclingLayer"}; // komunikacja miejska usunięta w 1.9.0 (ciemny styl mapy ukrywał jej linie)
 const extraLayerObjs={};
 let satOn=false;
 async function applyMapLayers(){ try{
@@ -1407,7 +1887,7 @@ async function applyMapLayers(){ try{
     if(extraLayerObjs[id]) extraLayerObjs[id].setMap(on?gmap:null);
   }
   const sat=store.get("lyrSat","0")==="1"; $("lyrSat").checked=sat;
-  if(gmap&&sat!==satOn){ satOn=sat; gmap.setMapTypeId(sat?"hybrid":"roadmap"); gmap.setOptions({styles:sat?null:DARK}); }
+  if(gmap&&sat!==satOn){ satOn=sat; gmap.setMapTypeId(sat?"hybrid":"roadmap"); gmap.setOptions({styles:sat?null:darkStyles()}); }
  }catch(e){ console.warn("Warstwa mapy niedostępna:",e); } } // dodatkowa warstwa nigdy nie blokuje mapy
 
 /* ---------- zdarzenia ---------- */
@@ -1422,13 +1902,16 @@ $("streets").checked=store.get("streets","1")==="1";
 $("font").innerHTML=Object.entries(FONTS).map(([k,f])=>`<option value="${k}">${esc(f.label)}</option>`).join("");
 $("font").value=fontKey(); applyFont(fontKey());
 $("font").addEventListener("change",()=>{ applyFont($("font").value); saveNote(""); }); // podgląd od razu, zapis przyciskiem
+$("zoneColor").innerHTML=Object.entries(ZONE_COLORS).map(([k,c])=>`<option value="${k}">${esc(c.label)}</option>`).join("");
+$("zoneColor").value=zoneKey(); applyZoneColor(zoneKey());
+$("zoneColor").addEventListener("change",()=>{ applyZoneColor($("zoneColor").value); drawDemandZones(); saveNote(""); }); // podgląd od razu, zapis przyciskiem
 $("demandUrl").value=store.get("demandUrl","");
 $("save").addEventListener("click",()=>{
   store.set("radius",$("radius").value); store.set("auto",$("auto").value);
   store.set("streets",$("streets").checked?"1":"0"); store.set("colormode",$("colormode").value);
-  store.set("font",$("font").value);
+  store.set("font",$("font").value); store.set("zoneColor",$("zoneColor").value);
   schedule(); paint(); if(lastRoutes) renderRoutes();
-  saveNote("Zapisano. Kolor kafelków i czcionka zmieniają się od razu, odległość działa przy najbliższym „Sprawdź teraz”."); // zapis nie pobiera danych i nie zużywa zapytań
+  saveNote("Zapisano. Kolor kafelków, czcionka i kolor stref zmieniają się od razu, odległość działa przy najbliższym „Sprawdź teraz”."); // zapis nie pobiera danych i nie zużywa zapytań
 });
 function saveNote(t){ $("saveNote").textContent=t; }
 /* ---------- panele: klucze, koszty, dane popytu ---------- */
@@ -1479,21 +1962,39 @@ $("demUse").onclick=()=>{ if(!demUpload) return;
   store.set("demandLocal",JSON.stringify({...demUpload,at:Date.now()}));
   demand.table=demUpload.table; demand.updated=demUpload.updated; demand.source="local";
   paint(); drawDemandZones(); renderDemandPane(); $("demCheck").textContent="Nowe dane działają na tym telefonie."; };
-$("demDownload").onclick=()=>{ if(!demUpload) return;
+/* Pobranie popyt.json. Na iPhonie (zwłaszcza w zainstalowanej aplikacji) zwykłe pobieranie pliku często nic nie robi,
+   więc tam otwieramy systemowe „Udostępnij” (np. „Zachowaj w Plikach”). Gdzie indziej zwykłe pobranie. */
+$("demDownload").onclick=async()=>{ if(!demUpload) return;
   const out={updated_at:demUpload.updated,zrodlo:demUpload.name,skala:DEMAND_MAX,strefy:demUpload.table};
-  const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob([JSON.stringify(out)],{type:"application/json"})); a.download="popyt.json"; a.click(); };
+  const blob=new Blob([JSON.stringify(out)],{type:"application/json"});
+  try{
+    const file=new File([blob],"popyt.json",{type:"application/json"});
+    if(navigator.canShare&&navigator.canShare({files:[file]})&&/iPhone|iPad|iPod|Macintosh/.test(navigator.userAgent)&&"ontouchend" in document){
+      await navigator.share({files:[file],title:"popyt.json"}); $("demCheck").textContent="Wybierz „Zachowaj w Plikach”, a potem podmień plik w folderze strona."; return; }
+  }catch(e){ if(e&&e.name==="AbortError") return; }
+  const url=URL.createObjectURL(blob), a=document.createElement("a"); a.href=url; a.download="popyt.json"; document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(()=>URL.revokeObjectURL(url),10000); };
 $("demReset").onclick=()=>{ try{ localStorage.removeItem("demandLocal"); }catch(e){} store.set("demandCache",""); demand.source=""; loadDemand().then(renderDemandPane); };
 $("demUrlSave").onclick=()=>{ const du=$("demandUrl").value.trim(); store.set("demandUrl",du); loadDemand().then(renderDemandPane); };
 $("demo").addEventListener("click",demo);
 $("go").addEventListener("click",()=>{ keepAwake(); check("Sprawdź teraz"); });
-$("grid").addEventListener("click",e=>{
+function tileClick(e){
+  if(e.target.closest(".compass")){ e.stopPropagation(); toggleCompass(); return; }
+  const rm=e.target.closest(".rm"); if(rm){ e.stopPropagation(); removeDest(+rm.dataset.rm); return; }
   const t=e.target.closest(".tile"); if(!t) return;
   if(t.id==="tc"){ openOrigin(); return; }
-  const i=+t.dataset.i; if(!last) return;
+  const i=+t.dataset.i; if(!last||!last.results[i]&&i>=9){ if(i>=9) $("msg").textContent="Naciśnij „Sprawdź teraz”, żeby policzyć trasę do tego adresu."; return; }
   if(openTile===i) closeDetail(); else openDetail(i);
+}
+["grid","grid2"].forEach(id=>{
+  $(id).addEventListener("click",tileClick);
+  $(id).addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("tile")){ e.preventDefault(); e.target.click(); } });
 });
-$("grid").addEventListener("keydown",e=>{ if((e.key==="Enter"||e.key===" ")&&e.target.classList.contains("tile")){ e.preventDefault(); e.target.click(); } });
-$("useGps").addEventListener("click",()=>{ manualOrigin=null; closeOrigin(); check("Sprawdź teraz"); });
+bindDestForm($("destInput"),speechOK()?$("destMic"):null,$("destAdd"),$("destNav"));
+if(speechOK()) $("destMic").hidden=false;
+$("pickSave").addEventListener("click",pickSave);
+$("pickCancel").addEventListener("click",pickCancel);
+$("useGps").addEventListener("click",()=>{ manualOrigin=null; endPick(); closeOrigin(); check("Sprawdź teraz"); });
 $("addrSearch").addEventListener("click",searchAddress);
 $("addrInput").addEventListener("keydown",e=>{ if(e.key==="Enter"){ e.preventDefault(); searchAddress(); } });
 $("pickOnMap").addEventListener("click",pickOnMap);
@@ -1501,16 +2002,25 @@ $("originClose").addEventListener("click",closeOrigin);
 
 drawEmpty(); legend(); renderUsage(); saveUsage(usageState());
 $("lyrTraffic").onchange=e=>{ store.set("trafficLayer",e.target.checked?"1":"0"); applyTrafficLayer(); };
-["lyrTransit","lyrBike","lyrSat"].forEach(id=>{ $(id).onchange=e=>{ store.set(id,e.target.checked?"1":"0"); applyMapLayers(); }; });
+["lyrBike","lyrSat"].forEach(id=>{ $(id).onchange=e=>{ store.set(id,e.target.checked?"1":"0"); applyMapLayers(); }; });
 $("lyrTrain").onchange=e=>{ store.set("lyrTrain",e.target.checked?"1":"0"); applyTrains(); };
-applyTrains();
+$("lyrTrains").onchange=e=>{ store.set("lyrTrains",e.target.checked?"1":"0"); applyTrains(); };
 $("lyrDemand").onchange=e=>{ store.set("lyrDemand",e.target.checked?"1":"0"); drawDemandZones(); };
-applyTrafficLayer(); schedule(); $("ver").textContent="Wersja "+APP_VERSION;
-loadOsiedla().then(addOsiedlaLayer);
+$("lyrOs").onchange=e=>{ store.set("lyrOs",e.target.checked?"1":"0"); applyOsLayer(); };
+$("lyrRail").onchange=e=>{ store.set("lyrRail",e.target.checked?"1":"0"); applyRail(); };
+applyRail();
+$("lyrOs").checked=store.get("lyrOs","1")==="1";
+try{ localStorage.removeItem("lyrTransit"); }catch(e){} // warstwa komunikacji miejskiej usunięta w 1.9.0
+applyTrafficLayer(); schedule(); $("ver").textContent="Róża kierunków · wersja "+APP_VERSION;
+loadOsiedla().then(applyOsLayer);
+loadOsBounds().then(()=>{ if(last&&!last.demo){ last.results.forEach(r=>{ if(r&&r.to&&!r.os) r.os=osiedleOf(r.to); }); paint(); } });
 addUsage("open",1,"otwarcie aplikacji"); // do szacunku zużycia hostingu
+updateDestCount();
 loadDemand();
 if("serviceWorker" in navigator&&location.protocol==="https:") navigator.serviceWorker.register("sw.js").catch(()=>{}); // PWA: instalacja i ekran offline
-if(store.get("key","")){ $("status").textContent="Naciśnij „Sprawdź teraz”"; autoDue(); } else demo(); // przy otwarciu pobiera tylko, gdy włączone odświeżanie i minął jego czas
+/* Przy otwarciu: ostatni wynik z pamięci telefonu (bez zapytań o trasy), potem ewentualne zaległe odświeżanie automatyczne. */
+if(store.get("key","")){ if(!restoreLast()) $("status").textContent="Naciśnij „Sprawdź teraz”"; autoDue(); } else demo();
+if(!navigator.onLine) $("msg").textContent=offlineText();
 </script>
 </body>
 </html>

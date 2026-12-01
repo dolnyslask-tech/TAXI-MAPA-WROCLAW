@@ -1,6 +1,6 @@
 # Róża kierunków: dokumentacja
 
-**Aktualna wersja: 1.7.0** · stan na 2026-11-30
+**Aktualna wersja: 1.10.0** · stan na 2026-12-01
 
 > Ten plik zawsze opisuje **aktualną** wersję narzędzia. Historia zmian jest w `CHANGELOG.md`.
 > Dokumentacja jest prowadzona wyłącznie w plikach .md (od 2026-11-29), od 2026-11-30 w repozytorium Dolnośląskiego Laboratorium Nowych Technologii na GitHubie. Większe pomysły i propozycje z researchem są w `POMYSLY.md`.
@@ -9,7 +9,7 @@
 
 ## 1. Do czego służy
 
-Róża kierunków (na telefonie „Róża Taxi”) to aplikacja na telefon dla kierowcy taxi i przewozu osób, np. Ubera, a także dla kierowców dostaw. Po naciśnięciu jednego przycisku pokazuje, ile minut zajmie dojazd w każdym z 8 kierunków (jak na róży wiatrów) i gdzie są korki. Dzięki temu w 10 sekund na przyjęcie kursu kierowca wie, czy dany kierunek jest płynny.
+Róża kierunków (na telefonie „Taxi”, od 1.10.0; wcześniej „Róża Taxi”) to aplikacja na telefon dla kierowcy taxi i przewozu osób, np. Ubera, a także dla kierowców dostaw. Po naciśnięciu jednego przycisku pokazuje, ile minut zajmie dojazd w każdym z 8 kierunków (jak na róży wiatrów) i gdzie są korki. Dzięki temu w 10 sekund na przyjęcie kursu kierowca wie, czy dany kierunek jest płynny.
 
 Decyzję podejmuje się na podstawie **kafelków**. Mapa jest tylko poglądowa.
 
@@ -17,8 +17,8 @@ Narzędzie może też obsługiwać osoba z boku, np. dyspozytor: miejsce pomiaru
 
 ### Zasada: narzędzie autonomiczne
 
-- Aplikacja działa **samodzielnie**. Na co dzień korzysta tylko z usług na kontach administratora: Netlify (plik aplikacji), Google Maps Platform (trasy, adresy, mapa), a w planach Firebase (konta i zapis danych) oraz Apps Script z Arkuszem Google (dziennik zużycia).
-- **Bez sztucznej inteligencji:** żaden element codziennego działania nie używa modelu AI ani Claude. Wszystkie obliczenia (kierunki, przycinanie tras, wybór najlepszych, strefy popytu, koszty) wykonuje kod w telefonie.
+- Aplikacja działa **samodzielnie**. Na co dzień korzysta tylko z usług na kontach administratora: Netlify albo GitHub Pages (plik aplikacji), Google Maps Platform (trasy, adresy, mapa), a w planach Firebase (konta i zapis danych) oraz Apps Script z Arkuszem Google (dziennik zużycia). Przy włączonej warstwie „Zamknięte rogatki” także z bezpłatnej, otwartej usługi bez klucza: Transitous (pociągi). Tory i przejazdy z OpenStreetMap są w pliku aplikacji.
+- **Bez sztucznej inteligencji:** żaden element codziennego działania nie używa modelu AI ani Claude. Wszystkie obliczenia (kierunki, przycinanie tras, wybór najlepszych, osiedla, strefy popytu, rogatki, koszty) wykonuje kod w telefonie.
 - **Administrator** (właściciel) zarządza kluczami, limitami, kosztami i w przyszłości kontami użytkowników.
 - **Claude** służy wyłącznie do rozwoju: nowe wersje, poprawki, dokumentacja.
 - **Jawność kosztów:** każdy koszt i każdy limit jest opisany w panelu „Koszty i zużycie” (sekcja 8).
@@ -27,20 +27,25 @@ Narzędzie może też obsługiwać osoba z boku, np. dyspozytor: miejsce pomiaru
 
 | Element | Co pokazuje |
 | --- | --- |
-| 8 kafelków (siatka 3×3) | kierunek z numerem 1–8, czas dojazdu w minutach, ulica i osiedle w punkcie docelowym, dystans, minuty korka; na dole po lewej procent pozostałej trasy, po prawej średnia prędkość w km/h |
+| 8 kafelków (siatka 3×3) | kierunek z numerem 1–8, czas dojazdu z dopiskiem „min”, **najpierw osiedle** (z naszych granic 48 osiedli Wrocławia; poza Wrocławiem nazwa z Google), **pod nim ulica** w punkcie docelowym, pełne nazwy w dwóch liniach, dystans; na dole po lewej procent pozostałej trasy, po prawej średnia prędkość w km/h. Wszystkie napisy białe z cieniem (od 1.9.0) |
 | Kolor kafelka | do wyboru w Ustawieniach: **wg korków** (zielony = płynnie, żółty = wolniej, czerwony = korek, względem normalnego ruchu) albo **wg prędkości** (zielony ≥ 45 km/h, pomarańczowy 30–45 km/h, czerwony < 30 km/h) |
-| Gwiazdka ★ i biała ramka | najszybszy kierunek pod względem prędkości (spośród kierunków bez korka) |
-| Sama biała ramka | kierunki bez korka, które jadą co najmniej 85% prędkości najszybszego (może być kilka) |
-| Stuknięcie w kafelek | panel szczegółów kierunku z przyciskiem „Szczegółowe trasy” (2 dodatkowe punkty w połowie drogi do sąsiednich kierunków); pobrane szczegóły są zapamiętane do następnego „Sprawdź teraz”; blok **„Nawiguj”**: przyciski Google Maps i Waze (na Androidzie także „Inna aplikacja”) otwierają nawigację do punktu docelowego, bez kosztów |
-| Środek róży | „Pomiar z”, źródło (GPS albo wybrany punkt), adres i godzina pomiaru |
-| Stuknięcie w środek | panel „Miejsce pomiaru”: GPS, wyszukanie adresu albo wskazanie punktu na mapie |
-| Przycisk „Sprawdź teraz” | pobiera aktualne dane dla miejsca pomiaru |
-| Pasek popytu na kafelku (po prawej) | prognozowany popyt w punkcie docelowym w bieżącej godzinie, skala 1–4: 1 segment czerwony = niski, 2 pomarańczowe = umiarkowany, 3 żółte = wysoki, 4 zielone = bardzo wysoki, puste = brak prognozy; w legendzie data danych („dane popytu z: …”) |
-| Mapa | miejsce pomiaru (mała biała kropka), 8 tras w swoich kolorach z numerami na końcu, subtelne nazwy osiedli w miejscach, których dotyczą (pod trasami) |
-| Warstwy mapy (pod mapą) | przełączniki: **Korki na ulicach** (kolory ruchu na wszystkich ulicach, odświeżane przez Google), **Strefy popytu** (4 strefy, im wyższy popyt w tej godzinie, tym mniej przezroczysty róż; domyślnie włączone), **Komunikacja miejska** (linie tramwajowe i autobusowe oraz przystanki MPK, bez pojazdów na żywo), **Trasy rowerowe** (drogi i pasy rowerowe), **Widok satelitarny** (zdjęcia z nazwami ulic), **Pociągi i rogatki Awicenny (na żywo)** (pociągi na mapie, znak przejazdu i panel z prognozą zamknięć; domyślnie wyłączone, sekcja 6 „Pociągi i rogatki”). Wybory są zapamiętane; warstwy Google są w cenie jednego wczytania mapy, pociągi pochodzą z bezpłatnego Transitous |
-| Plakietka „✕ rogatki” na kafelku (u góry) | gdy warstwa pociągów jest włączona, a trasa kafelka przechodzi przez przejazd: czerwona „✕ rogatki +3′” = przy dojeździe przejazd prawdopodobnie zamknięty (możliwe czekanie ok. 3 min), żółta „✕ rogatki?” = możliwe zamknięcie, szara „✕ przejazd” = przejazd na trasie bez pociągów w prognozie; czasu i kolejności kafelków nie zmienia |
-| Panele pod mapą (od 1.7.0) | 4 osobne, zwijane panele; otwarcie jednego zamyka pozostałe. W nagłówku każdego krótki stan. **⚙ Ustawienia**: suwak odległości 1–100 km, kolor kafelków, odświeżanie, ulice i adres pomiaru, czcionka, „Zapisz”, „Pokaż demo”, numer wersji. **🔑 Klucze API**: klucz Google Maps (pokaż / ukryj, „Zapisz klucz”), końcówka klucza w nagłówku, link do kluczy w Google Cloud. **💰 Koszty i zużycie**: zestawienie kosztów (sekcja 8), w nagłówku kwota miesiąca i % puli tras. **📈 Dane popytu**: obecne dane i ich data, wgrywanie pliku z tabelą (CSV), pobranie nowego `popyt.json`, zdjęcia (odczyt przez AI wkrótce), inny adres harmonogramu |
-| Komunikat pod przyciskiem | ostrzeżenie, gdy zużycie w miesiącu przekroczy 80% darmowej puli, i informacja o koszcie, gdy pula się skończy |
+| Gwiazdka ★ i złota ramka | kierunek z **najwyższą średnią prędkością**, także gdy ma korek (od 1.9.0); od 1.10.0 ten kafelek ma też złotą ramkę, żeby nie mylił się z białym podświetleniem kompasu |
+| Biała ramka | najlepsze kierunki: bez korka i co najmniej 85% prędkości najszybszego z nich (może być kilka) |
+| Plakietki u góry kafelka | **„korek +4′”** od +3 min korka (pomarańczowa, od +8 min ciemnoczerwona) oraz plakietka rogatek (niżej); czasu i kolejności kafelków nie zmieniają |
+| Stuknięcie w kafelek | panel szczegółów kierunku z przyciskiem „Szczegółowe trasy” (2 dodatkowe punkty po obu stronach, numerowane kolejnymi wolnymi numerami, np. 9 i 10); stuknięcie wiersza pogrubia jego trasę na mapie; pobrane szczegóły są zapamiętane do następnego „Sprawdź teraz”; blok **„Nawiguj”** z numerami tras: przyciski Google Maps i Waze (na Androidzie także „Inna aplikacja”); pole **własnego adresu** (jak pod kafelkami) |
+| Środek róży | „Pomiar z”, źródło (GPS albo wybrany punkt), adres i godzina pomiaru; po ponownym otwarciu aplikacji „sprzed X min”. Przycisk **🧭 kompas** (od 1.9.0): strzałka pokazuje, w którą stronę patrzy telefon, a kafelek w tym kierunku się podświetla |
+| Stuknięcie w środek | panel „Miejsce pomiaru”: GPS, wyszukanie adresu albo wskazanie punktu na mapie (z potwierdzeniem: pinezka, adres, Zapisz / Anuluj) |
+| Przycisk „Sprawdź teraz” | pobiera aktualne dane dla miejsca pomiaru (8 kierunków + własne adresy) |
+| Kafelki wariantów (od 1.10.0) | po „Szczegółowych trasach” pod różą (za własnymi adresami) 2 tymczasowe kafelki wariantów z numerami jak na mapie, w kolorze kafelka głównego; stuknięcie pokazuje szczegóły wariantu i pogrubia go na mapie; znikają przy następnym „Sprawdź teraz” albo po szczegółach innego kafelka |
+| Kafelki 9–11 pod różą (od 1.9.0) | **własne adresy docelowe** (do 3): trasa do samego adresu (bez przycinania), kolor, popyt, plakietki, szczegóły i „Nawiguj” jak przy kierunkach; ✕ usuwa adres. Nie biorą udziału w ★ i ramkach |
+| Pole „Własny adres docelowy” (pod kafelkami) | wpisz albo podyktuj (🎤) adres: „Dodaj” tworzy kafelek, a przyciski Google Maps i Waze od razu otwierają nawigację do wpisanego adresu (bez kosztów) |
+| Pasek popytu na kafelku (po prawej) | prognozowany popyt w punkcie docelowym w bieżącej godzinie, skala 1–4: 1 segment czerwony = niski, 2 pomarańczowe = umiarkowany, 3 żółte = wysoki, 4 zielone = bardzo wysoki, puste = brak prognozy |
+| Mapa | miejsce pomiaru (mała biała kropka), trasy w swoich kolorach z numerami na końcu (wiązka o stałej szerokości na wspólnych odcinkach; stuknięcie trasy otwiera jej kafelek, od 1.10.0), subtelne nazwy osiedli w miejscach, których dotyczą (pod trasami; z daleka tylko największe osiedla, od 1.10.0) |
+| Warstwy mapy (pod mapą) | przełączniki: **Korki na ulicach** (kolory ruchu na wszystkich ulicach, odświeżane przez Google; trasy robią się wtedy cienkie i przygaszone), **Strefy popytu** (4 strefy, im wyższy popyt w tej godzinie, tym mniej przezroczysta; kolor do wyboru w Ustawieniach, domyślnie fiolet; domyślnie włączone), **Nazwy osiedli** (domyślnie włączone), **Trasy rowerowe**, **Widok satelitarny**, **Tory i przejazdy** (tory i znaki 63 przejazdów kolejowych na drogach, od 1.10.0 w kolorach stanu: zielony / żółty / czerwony / szary, z legendą; domyślnie włączone), **Pociągi na żywo** (pociągi pasażerskie ze strzałką kierunku i skrótem przewoźnika), **Zamknięte rogatki** (prognoza zamknięć, panel i plakietki na kafelkach; sekcja 6). Gdy w nocy nie jeżdżą pociągi, panel pod mapą to wyjaśnia. Pod przełącznikami opis popytu: bieżący przedział godzin i data danych („popyt: wtorek, 17:00–18:00 (czas polski) · dane popytu z: …”). Wybory są zapamiętane; warstwy Google są w cenie jednego wczytania mapy |
+| Plakietka rogatek na kafelku (u góry) | gdy warstwa „Zamknięte rogatki” jest włączona, a trasa kafelka przechodzi przez przejazd: czerwona „✕ rogatki +3′” = przy dojeździe przejazd prawdopodobnie zamknięty (możliwe czekanie ok. 3 min), żółta „✕ rogatki?” = możliwe zamknięcie, szara „✕ przejazd” = przejazd na trasie bez pociągów w prognozie; przy kilku przejazdach najważniejszy |
+| Panele pod mapą (od 1.7.0) | 4 osobne, zwijane panele; otwarcie jednego zamyka pozostałe. W nagłówku każdego krótki stan. **⚙ Ustawienia**: suwak odległości 1–100 km, kolor kafelków, odświeżanie, ulice i adres pomiaru, czcionka, kolor stref popytu, „Zapisz”, „Pokaż demo”. **🔑 Klucze API**: klucz Google Maps (pokaż / ukryj, „Zapisz klucz”), końcówka klucza w nagłówku, link do kluczy w Google Cloud. **💰 Koszty i zużycie**: zestawienie kosztów (sekcja 8), w nagłówku kwota miesiąca i % puli tras. **📈 Dane popytu**: obecne dane i ich data, wgrywanie pliku z tabelą (CSV), pobranie nowego `popyt.json`, zdjęcia (odczyt przez AI wkrótce), inny adres harmonogramu |
+| Stopka (na samym dole) | „Róża kierunków · wersja 1.9.0” (od 1.9.0 tu, a nie w Ustawieniach) |
+| Komunikat pod przyciskiem | ostrzeżenie, gdy zużycie w miesiącu przekroczy 80% darmowej puli, i informacja o koszcie, gdy pula się skończy; bez internetu (od 1.10.0): „Brak internetu… Na ekranie ostatni wynik z …” |
 
 **Numeracja kierunków** (zgodnie z ruchem wskazówek zegara od północy):
 
@@ -54,17 +59,22 @@ Narzędzie może też obsługiwać osoba z boku, np. dyspozytor: miejsce pomiaru
 | 6 | Pd-Zach | 225° | `#f48fb1` różowy |
 | 7 | Zachód | 270° | `#4db6ac` morski |
 | 8 | Pn-Zach | 315° | `#9fa8da` lawendowy |
+| 9–11 | własne adresy | do adresu | `#f5f5f5` biały, `#ffab40` pomarańczowy, `#18ffff` cyjan |
+
+Warianty szczegółowych tras mają kolejne wolne numery (8 kierunków + liczba własnych adresów + 1 i + 2), w kolorze kafelka, linią przerywaną.
 
 ## 3. Jak używać
 
-0. **Instalacja (raz):** otwórz adres aplikacji (podaje administrator) w przeglądarce telefonu i dodaj aplikację do ekranu głównego. Android (Chrome): menu ⋮ → „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”. iPhone (Safari): przycisk Udostępnij → „Do ekranu początk.”. Aplikacja otwiera się wtedy jak zwykła aplikacja, na pełnym ekranie, z ikoną róży z napisem TAXI i nazwą „Róża Taxi”.
-1. Otwórz aplikację z ikony na ekranie głównym telefonu. Przy otwarciu aplikacja **nie pobiera** danych sama, żeby nie zużywać zapytań. Wyjątek: włączone odświeżanie automatyczne, gdy od ostatniego pomiaru minął wybrany czas.
+0. **Instalacja (raz):** otwórz adres aplikacji (GitHub Pages: https://dolnyslask-tech.github.io/TAXI-MAPA-WROCLAW/, wielkimi literami; adres Netlify podaje administrator) w przeglądarce telefonu i dodaj aplikację do ekranu głównego. Android (Chrome): menu ⋮ → „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”. iPhone (Safari): przycisk Udostępnij → „Do ekranu początk.”. Aplikacja otwiera się wtedy jak zwykła aplikacja, na pełnym ekranie, z ikoną róży z napisem TAXI i nazwą „Róża Taxi”. Jeśli na ekranie jest sama litera „R”, ikonę dodano przed wersją z ikonami albo jako zwykły skrót: usuń ją i dodaj aplikację ponownie.
+1. Otwórz aplikację z ikony na ekranie głównym telefonu. Przy otwarciu aplikacja **nie pobiera** danych sama, żeby nie zużywać zapytań, ale od 1.9.0 pokazuje **ostatni wynik** z pamięci telefonu (kafelki, mapa i szczegóły, z dopiskiem „sprzed X min”, do 12 h). Wyjątek: włączone odświeżanie automatyczne, gdy od ostatniego pomiaru minął wybrany czas.
 2. Na postoju albo po zakończeniu kursu naciśnij **Sprawdź teraz**.
 3. Po 2–5 sekundach odczytaj kafelki. Przy nowym zleceniu spójrz na kafelek w kierunku kursu.
 4. Wynik jest aktualny przez około 5–10 minut albo do momentu, gdy odjedziesz ponad kilometr. Godzina w środku róży mówi, jak świeży jest wynik.
-5. **Szczegóły kierunku:** stuknij kafelek, a potem „Szczegółowe trasy”. Pod różą pojawią się 3 warianty: główny kierunek oraz punkty w połowie drogi do sąsiednich kierunków róży (obrót o 22,5° w lewo i w prawo), a na mapie ich trasy. Pozostałe trasy zostaną przygaszone. Ponowne stuknięcie kafelka albo „Zamknij” chowa szczegóły. Szczegóły są zapamiętane: ponowne otwarcie kafelka pokazuje je bez nowych zapytań, aż do następnego „Sprawdź teraz”.
-6. **Inne miejsce pomiaru:** stuknij środek róży. Wpisz adres i naciśnij „Szukaj” albo wybierz „Wskaż punkt na mapie” i stuknij miejsce na mapie. Aplikacja od razu policzy trasy z tego miejsca. Wybór obowiązuje do zamknięcia aplikacji, a „Moja lokalizacja (GPS)” przywraca GPS.
-7. **Nowe dane popytu:** otwórz panel „Dane popytu”, wybierz plik CSV z tabelą (z Excela: „Zapisz jako” → CSV). Aplikacja sprawdzi strefy, dni, godziny i wartości 1–4. „Użyj na tym telefonie” działa od razu na tym telefonie. „Pobierz popyt.json” daje plik do podmiany w folderze `strona`; po wgraniu na Netlify nowe dane zobaczą wszyscy.
+5. **Szczegóły kierunku:** stuknij kafelek, a potem „Szczegółowe trasy”. Pod różą pojawią się 3 warianty: główny kierunek oraz punkty w połowie drogi do sąsiednich kierunków róży (obrót o 22,5° w lewo i w prawo), z kolejnymi wolnymi numerami tras (np. 9 i 10), a na mapie ich trasy. Pozostałe trasy zostaną przygaszone. Stuknięcie wiersza pogrubia jego trasę na mapie. Ponowne stuknięcie kafelka albo „Zamknij” chowa szczegóły. Szczegóły są zapamiętane: ponowne otwarcie kafelka pokazuje je bez nowych zapytań, aż do następnego „Sprawdź teraz”.
+6. **Inne miejsce pomiaru:** stuknij środek róży. Wpisz adres i naciśnij „Szukaj” (aplikacja od razu policzy trasy) albo wybierz „Wskaż punkt na mapie”: przesuń mapę, stuknij miejsce, sprawdź adres przy pinezce i naciśnij „Zapisz” (albo „Anuluj” i wskaż inny punkt). Wybór obowiązuje do zamknięcia aplikacji, a „Moja lokalizacja (GPS)” przywraca GPS.
+7. **Własny adres docelowy:** pod kafelkami (albo w szczegółach kierunku) wpisz lub podyktuj (🎤) adres i naciśnij „Dodaj”. Powstaje kafelek 9 (do 3 adresów: 9–11) z trasą do adresu; działa jak inne kafelki (szczegóły, „Nawiguj”). ✕ na kafelku usuwa adres. Same przyciski Google Maps i Waze pod polem otwierają nawigację do wpisanego adresu bez dodawania kafelka.
+8. **Kompas:** stuknij 🧭 w środku róży (iPhone zapyta o zgodę na czujniki ruchu). Strzałka pokazuje, w którą stronę patrzy góra telefonu, a kafelek w tym kierunku świeci. Najdokładniej poza autem albo na postoju.
+9. **Nowe dane popytu:** otwórz panel „Dane popytu”, wybierz plik CSV z tabelą (z Excela: „Zapisz jako” → CSV). Aplikacja sprawdzi strefy, dni, godziny i wartości 1–4. „Użyj na tym telefonie” działa od razu na tym telefonie. „Pobierz popyt.json” daje plik do podmiany w folderze `strona`; po wgraniu na Netlify nowe dane zobaczą wszyscy.
 
 Zasada bezpieczeństwa: podczas jazdy nie bierz telefonu do ręki. Naciskaj przycisk tylko na postoju.
 
@@ -75,22 +85,23 @@ Aplikacja nie ma własnego serwera ani bazy danych. Cała logika działa w przeg
 ```
  Telefon kierowcy (przeglądarka, plik index.html)
    ├─ GPS telefonu ─────────────────────────────> pozycja
-   ├─ raz, przy otwarciu ───> Netlify (hostuje index.html)
+   ├─ raz, przy otwarciu ───> Netlify albo GitHub Pages (index.html i pliki danych)
    ├─ przy każdym „Sprawdź” ─> Google Maps Platform
    │                             ├─ Routes API ........ 8 tras z korkami (+2 przy szczegółach)
    │                             ├─ Geocoding API ..... adres pomiaru, ulice, osiedla, wyszukiwanie adresu
    │                             └─ Maps JavaScript API  mapa
    ├─ raz, przy otwarciu ───> Google Fonts (krój Oswald do nazw osiedli; wybrana czcionka aplikacji, jeśli nie systemowa)
    ├─ najwyżej co godzinę ──> Arkusz Google opublikowany jako CSV (harmonogram popytu, jeśli ustawiony)
+   ├─ co 2 min (warstwa rogatek) ─> Transitous (pociągi na żywo, bez klucza)
+   ├─ przy włączonych warstwach torów lub rogatek ─> przejazdy.json z hostingu (stałe miejsca przejazdów i tory z OpenStreetMap)
    └─ service worker ───────> kopia aplikacji w telefonie (działa jako PWA, ekran bez internetu)
  Google Cloud: klucz API, limity dzienne, alert budżetu
 ```
 
 | Składnik | Rola | Gdzie |
 | --- | --- | --- |
-| `index.html` | cała aplikacja (HTML, CSS, JavaScript w jednym pliku) | repozytorium, hosting |
-| GitHub Pages (od 1.7.0) | hosting z repozytorium: po każdym scaleniu do `main` folder `strona` publikuje się sam | https://dolnyslask-tech.github.io/taxi-mapa-wroclaw/ |
-| Netlify | wcześniejszy hosting administratora, wgrywany ręcznie | adres aplikacji (podaje administrator) |
+| `index.html` | cała aplikacja (HTML, CSS, JavaScript w jednym pliku) | Netlify + kopia na komputerze |
+| Netlify / GitHub Pages | hosting strony pod adresem https | adres Netlify (podaje administrator) · https://dolnyslask-tech.github.io/TAXI-MAPA-WROCLAW/ |
 | Google Maps Platform | dane: trasy, czasy, korki, adresy, mapa | projekt Google Cloud administratora |
 | Pamięć przeglądarki (localStorage) | ustawienia, klucz API, liczniki zużycia i historia kosztów, tylko na danym urządzeniu (opis niżej) | telefon |
 | Pamięć robocza (zmienne JavaScript) | ostatni pomiar i zapamiętane szczegółowe trasy, do zamknięcia lub odświeżenia aplikacji | telefon |
@@ -99,6 +110,9 @@ Aplikacja nie ma własnego serwera ani bazy danych. Cała logika działa w przeg
 | `manifest.webmanifest`, ikony, `sw.js` | PWA: nazwa, ikona i instalacja aplikacji na ekranie głównym; kopia aplikacji na wypadek braku internetu | folder `strona` |
 | `strefy.geojson` | granice 4 stref popytu (Wrocław Centrum, Przedmieścia Zachodnie, Wschodnie, Południowe) | folder `strona` |
 | `popyt.json` | harmonogram popytu 1–4 dla każdej strefy, dnia i godziny oraz data aktualizacji | folder `strona` |
+| `osiedla-granice.json` (od 1.9.0) | uproszczone granice 48 osiedli (ok. 50 KB, dokładność ok. 10 m) do nazwy osiedla na kafelkach | folder `strona` |
+| Transitous | pociągi pasażerskie na żywo (rozkład + opóźnienia) | api.transitous.org, bez klucza |
+| `przejazdy.json` (od 1.9.0) | 63 przejazdy kolejowe na drogach dla aut i uproszczone tory we Wrocławiu (ok. 15 KB, z OpenStreetMap; odświeżany skryptem `przejazdy2json.py`) | folder `strona` |
 
 ### PWA: czym jest i jak działa (od 1.5.0)
 
@@ -106,27 +120,28 @@ PWA (Progressive Web App) to strona internetowa, którą telefon może zainstalo
 
 - `manifest.webmanifest`: nazwa „Róża kierunków Taxi”, krótka nazwa „Róża Taxi”, kolory i ikony: róża 8 kierunków w kolorach tras z żółtym pasem „TAXI” (osobna wersja „maskable” z rysunkiem w bezpiecznym kole 80%).
 - `sw.js` (service worker): mały program przeglądarki działający w tle strony. Zasada „najpierw sieć”: zawsze pobiera najnowszą wersję z Netlify, a kopię zapisuje w telefonie. Bez internetu otwiera ostatnią zapisaną wersję (trasy i mapa i tak wymagają internetu). Zapytań do Google nie zapisuje i nie zmienia.
-- Aktualizacja: nowa wersja wgrana na Netlify działa od następnego otwarcia aplikacji z internetem.
+- Aktualizacja: nowa wersja wgrana na hosting działa od następnego otwarcia aplikacji z internetem.
+- iPhone bierze ikonę z `apple-touch-icon.png` w chwili dodawania do ekranu początkowego; zmiana ikony wymaga usunięcia i ponownego dodania aplikacji.
 
-### Gdzie aplikacja przechowuje dane (stan 1.5.0)
+### Gdzie aplikacja przechowuje dane (stan 1.9.0)
 
-Aplikacja **nie ma serwera ani bazy danych** i niczego nie wysyła poza zapytaniami do Google Maps. Dane trzyma w dwóch miejscach na telefonie:
+Aplikacja **nie ma serwera ani bazy danych** i niczego nie wysyła poza zapytaniami do Google Maps (oraz, przy włączonej warstwie rogatek, zapytaniami o pociągi i tory dla obszaru Wrocławia). Dane trzyma w dwóch miejscach na telefonie:
 
 | Miejsce | Co tam jest | Jak długo | Czego nie przetrwa |
 | --- | --- | --- | --- |
-| **Pamięć robocza** (zmienne JavaScript, np. `last`, `last.fans`) | wynik ostatniego „Sprawdź teraz”, zapamiętane szczegółowe trasy kafelków | do zamknięcia karty lub odświeżenia strony | zamknięcia aplikacji, odświeżenia, nowego pomiaru (szczegóły są wtedy czyszczone celowo, bo dotyczą starego pomiaru) |
-| **Pamięć przeglądarki** (localStorage) | ustawienia, klucz API, liczniki: doba (`usage`), miesiąc z przyczynami zużycia (`usageMonth`), historia miesięcy z kosztem (`usageHist`), kopia harmonogramu popytu (`demandCache`) | na stałe, także po zamknięciu i restarcie telefonu | wyczyszczenia danych przeglądarki, zmiany przeglądarki lub telefonu, trybu prywatnego |
+| **Pamięć robocza** (zmienne JavaScript, np. `last`, `last.fans`) | wynik ostatniego „Sprawdź teraz”, zapamiętane szczegółowe trasy kafelków | do zamknięcia karty lub odświeżenia strony; od 1.9.0 kopia w `lastResult` przywraca je po ponownym otwarciu (do 12 h) | nowego pomiaru (szczegóły są wtedy czyszczone celowo, bo dotyczą starego pomiaru) |
+| **Pamięć przeglądarki** (localStorage) | ustawienia, klucz API, liczniki: doba (`usage`), miesiąc z przyczynami zużycia (`usageMonth`), historia miesięcy z kosztem (`usageHist`), kopia harmonogramu popytu (`demandCache`), od 1.9.0: ostatni wynik (`lastResult`), własne adresy (`customDest`) | na stałe, także po zamknięciu i restarcie telefonu | wyczyszczenia danych przeglądarki, zmiany przeglądarki lub telefonu, trybu prywatnego |
 | **Pamięć service workera** (Cache Storage) | kopia plików aplikacji (PWA) | do następnej wersji | wyczyszczenia danych przeglądarki |
 
 Wnioski:
 
 - **Zestawienie kosztów nie resetuje się po restarcie aplikacji** i nie jest pobierane z Google. Każde zapytanie do Google zwiększa licznik zapisany w pamięci przeglądarki.
 - Liczniki dotyczą **urządzenia i przeglądarki**, nie osoby. Dwie osoby na dwóch telefonach mają osobne liczniki, ale aplikacja nie wie, kim są, i nie widzi ich razem.
-- Zapamiętane szczegółowe trasy żyją tylko w pamięci roboczej, bo są ważne wyłącznie dla bieżącego pomiaru (korki szybko się zmieniają).
+- Ostatni wynik i jego szczegółowe trasy są ważne tylko dla tamtego pomiaru (korki szybko się zmieniają), dlatego po przywróceniu mają dopisek „sprzed X min”, a kafelki starsze niż 10 min są lekko przygaszone. Nowe „Sprawdź teraz” je zastępuje.
 - Klucz API i liczniki nie znikają po odświeżeniu strony. Znikają tylko po wyczyszczeniu danych przeglądarki albo w trybie prywatnym (incognito), który niczego nie zapamiętuje.
 - Konta użytkowników z zapisem danych na wielu urządzeniach (Firebase) są zaakceptowane i zaplanowane: `POMYSLY.md`, punkt 1.
 
-## 5. Konfiguracja infrastruktury (stan dla wersji 1.5.0)
+## 5. Konfiguracja infrastruktury (stan dla wersji 1.10.0)
 
 ### Google Cloud
 
@@ -169,16 +184,17 @@ Klucz API nie jest zapisany w tej dokumentacji ani w pliku `index.html`. Przecho
 3. **Trasy:** 8 zapytań do Routes API (`Route.computeRoutes`), wysyłanych co 250 ms, z ruchem samochodowym (`DRIVING`) i uwzględnieniem korków (`TRAFFIC_AWARE`). Google zwraca dla każdej trasy: `durationMillis` (czas z obecnymi korkami), `staticDurationMillis` (czas tej samej trasy przy typowym ruchu, bez korków), `distanceMeters` i `path` (przebieg trasy).
 4. **Przycinanie trasy:** patrz niżej.
     - Chwilowy błąd Google jest ponawiany do 3 razy (przerwy ok. 0,7 s, 1,4 s, 2,1 s). Wyczerpanego limitu dziennego aplikacja nie ponawia: pokazuje komunikat „Wyczerpany dzienny limit tras…”, a na kafelkach, których nie zdążyła sprawdzić, napis „limit dzienny”.
-5. **Ulice i osiedla:** Geocoding (wersja v3, przez Maps JavaScript API) dla punktu końcowego każdej trasy (ulica i osiedle albo dzielnica) i dla miejsca pomiaru (ulica, numer, miasto). Wyniki są zapamiętywane dla miejsc w promieniu ok. 100 m, żeby nie płacić dwa razy.
-6. **Korek:** czas z korkami minus czas bez korków, w pełnych minutach. Przykład: Google liczy 22 min przy obecnym ruchu i 18 min przy typowym, więc kafelek pokazuje „+4 korek”.
+5. **Ulice i osiedla:** Geocoding (wersja v3, przez Maps JavaScript API) dla punktu końcowego każdej trasy (ulica) i dla miejsca pomiaru (ulica, numer, miasto). Wyniki są zapamiętywane dla miejsc w promieniu ok. 100 m, żeby nie płacić dwa razy. **Osiedle** (od 1.9.0) telefon odczytuje sam z granic 48 osiedli (`osiedla-granice.json`, ten sam „rzut promienia” co przy strefach popytu): np. punkt na Muchoborze Wielkim to „Muchobór Wielki”, a nie ogólna „Fabryczna” z Google. Poza granicami Wrocławia zostaje dzielnica albo miejscowość z Google. 0 zapytań, 0 zł.
+6. **Korek:** czas z korkami minus czas bez korków, w pełnych minutach. Przykład: Google liczy 22 min przy obecnym ruchu i 18 min przy typowym, więc kafelek pokazuje plakietkę „korek +4′” u góry (od +3 min, stała `JAM_MIN`; od +8 min ciemnoczerwoną). Korek 1–2 min jest dopisany przy dystansie („+2 korek”).
 7. **Kolor wg korków** (stała `Q_GOOD`, `Q_MID`): wskaźnik q = czas bez korków ÷ czas z korkami. q ≥ 0,85 zielony (korek dokłada do ok. 18% czasu), 0,65–0,85 żółty, < 0,65 czerwony (korek dokłada ponad ok. 54%). Przykład: 18 ÷ 22 = 0,82, czyli żółty.
 8. **Kolor wg prędkości** (stała `V_GOOD`, `V_MID`): ≥ 45 km/h zielony, 30–45 km/h pomarańczowy, < 30 km/h czerwony.
 9. **Średnia prędkość:** dystans [km] ÷ czas z korkami [h], zaokrąglona do 1 km/h.
 10. **Najlepsze kierunki** (biała ramka, stała `BEST_SHARE`):
     - kandydaci: kierunki płynne (q ≥ 0,85, czyli bez korka albo z bardzo małym); gdy żaden nie jest płynny, kandydatami są wszystkie kierunki,
     - spośród kandydatów najlepsze są te, których średnia prędkość wynosi co najmniej 85% prędkości najszybszego kandydata; może ich być kilka,
-    - najszybszy kandydat dostaje gwiazdkę ★,
-    - przykład: płynne kierunki jadą 58, 54 i 31 km/h; próg to 0,85 × 58 = 49 km/h, więc ramkę dostają 58 i 54, a ★ tylko 58. Kierunek z korkiem nie dostaje ramki, nawet gdy jest szybki.
+    - gwiazdka ★ (od 1.9.0, decyzja D3): kierunek z najwyższą średnią prędkością spośród wszystkich 8, także gdy ma korek,
+    - przykład: płynne kierunki jadą 58, 54 i 31 km/h, a kierunek z korkiem 61 km/h; próg ramki to 0,85 × 58 = 49 km/h, więc ramkę dostają 58 i 54, a ★ dostaje kierunek 61 km/h (bez ramki, bo ma korek),
+    - własne adresy (kafelki 9–11) nie biorą udziału w ramkach i gwiazdce,
     - zasada działa tak samo w obu trybach koloru.
 
 ### Przycinanie trasy
@@ -197,7 +213,19 @@ Rozwiązanie, bez dodatkowych zapytań:
 
 ### Szczegółowe trasy
 
-Po stuknięciu kafelka i „Szczegółowe trasy” aplikacja obraca wybrany kierunek wokół miejsca pomiaru o 22,5° w lewo i 22,5° w prawo (stała `FAN_DEG`, od 1.3.0; wcześniej 15°) i wyznacza w tych kierunkach 2 dodatkowe punkty w tej samej odległości. Kierunki róży są co 45°, więc dodatkowe punkty leżą w połowie drogi do sąsiednich kierunków. Przykład dla kierunku 2 (45°): dodatkowe kierunki 22,5° i 67,5°. Każdy jest liczony dokładnie tak jak punkt główny: trasa z korkami, przycinanie według własnego kierunku (zasada 70% i 300 m), proporcjonalne przeliczenie dystansu i czasu, procent pozostałej trasy, ulica i osiedle. Panel pokazuje 3 warianty z czasem, dystansem, prędkością, korkiem i procentem trasy, a najszybszy dostaje ★. Na mapie warianty są liniami przerywanymi w kolorze kierunku, z numerami np. „2L” i „2P”. Wynik jest zapisany w pamięci (`last.fans`) do następnego pomiaru; zmiana nakładki kolorów przelicza kolory bez nowych zapytań. Jeśli w trakcie pobierania szczegółów wykonano nowy pomiar, stare szczegóły są odrzucane.
+Po stuknięciu kafelka i „Szczegółowe trasy” aplikacja obraca wybrany kierunek (przy własnym adresie: kierunek do adresu i jego odległość) wokół miejsca pomiaru o 22,5° w lewo i 22,5° w prawo (stała `FAN_DEG`, od 1.3.0; wcześniej 15°) i wyznacza w tych kierunkach 2 dodatkowe punkty w tej samej odległości. Kierunki róży są co 45°, więc dodatkowe punkty leżą w połowie drogi do sąsiednich kierunków. Przykład dla kierunku 2 (45°): dodatkowe kierunki 22,5° i 67,5°. Każdy jest liczony dokładnie tak jak punkt główny: trasa z korkami, przycinanie według własnego kierunku (zasada 70% i 300 m), proporcjonalne przeliczenie dystansu i czasu, procent pozostałej trasy, ulica i osiedle. Panel pokazuje 3 warianty z czasem, dystansem, prędkością, korkiem i procentem trasy, a najszybszy dostaje ★. Na mapie warianty są liniami przerywanymi w kolorze kierunku, z kolejnymi wolnymi numerami tras (od 1.9.0; np. przy 8 kierunkach 9 i 10, przy jednym własnym adresie 10 i 11). Stuknięcie wiersza w panelu pogrubia trasę na mapie (bez przesuwania widoku). Te same numery są w „Nawiguj”. Od 1.10.0 warianty są też tymczasowymi kafelkami pod różą (`last.temp`, decyzja E1): bez nowych zapytań, do następnego „Sprawdź teraz” albo szczegółów innego kafelka; na mapie nadal linia przerywana. Wynik jest zapisany w pamięci (`last.fans`) do następnego pomiaru; zmiana nakładki kolorów przelicza kolory bez nowych zapytań. Jeśli w trakcie pobierania szczegółów wykonano nowy pomiar, stare szczegóły są odrzucane.
+
+### Własne adresy docelowe (od 1.9.0)
+
+1. Pole pod kafelkami i w szczegółach kierunku. „Dodaj” wyszukuje adres (1 zapytanie Geocoding) i zapisuje go w telefonie (`customDest`, do 3 adresów, stała `DEST_MAX`).
+2. Jeśli jest już pomiar, aplikacja od razu liczy trasę z miejsca pomiaru do adresu (1 trasa). Potem każdy „Sprawdź teraz” liczy 8 kierunków + po 1 trasie na adres.
+3. Trasa do własnego adresu nie jest przycinana (procent = 100%); osiedle, ulica, popyt, plakietki korka i rogatek liczone jak przy kierunkach. Kafelek ma numer 9–11 i własny kolor.
+4. ✕ na kafelku usuwa adres (bez zapytań). Przyciski Google Maps i Waze pod polem otwierają nawigację do wpisanego tekstu bez dodawania kafelka (zwykłe linki, 0 zł).
+5. **Dyktowanie (🎤):** rozpoznawanie mowy przeglądarki (`SpeechRecognition`, język polski). Działa w Chrome na Androidzie. Na iPhonie w teście 1.9.0 przycisk był, zgoda została udzielona, ale wynik nie przyszedł (ograniczenie Safari w aplikacji z ekranu głównego). Od 1.10.0 (decyzja E4, próba naprawy): jeden końcowy wynik zamiast wyników pośrednich, koniec po 9 s, komunikat z kodem przyczyny i otwarcie klawiatury, której mikrofon działa zawsze.
+
+### Kompas (od 1.9.0)
+
+Przycisk 🧭 w środku róży włącza czujnik kierunku telefonu (`deviceorientation`; iPhone: `webkitCompassHeading` po zgodzie na „Ruch i orientację”). Strzałka w środku róży obraca się w stronę, w którą skierowana jest góra telefonu, a kafelek kierunku najbliższego temu azymutowi dostaje białą poświatę. Bez internetu i bez kosztów. W aucie kompas bywa niedokładny o 10–30° (metal, uchwyt z magnesem).
 
 ### Nawiguj (od 1.6.0)
 
@@ -205,19 +233,20 @@ Przyciski są w barwach aplikacji (Google Maps niebieski `#1A73E8`, Waze błęki
 
 W szczegółach kafelka blok „Nawiguj” ma przyciski **Google Maps** (`https://www.google.com/maps/dir/?api=1&destination=SZER,DŁ&travelmode=driving`) i **Waze** (`https://waze.com/ul?ll=SZER%2CDŁ&navigate=yes`) z punktem docelowym kafelka (koniec trasy Google, `r.to`). Po pobraniu szczegółowych tras są osobne wiersze dla punktu głównego oraz L i P. Na Androidzie jest też „Inna aplikacja” (link `geo:`), który pokazuje systemowy wybór nawigacji. To zwykłe linki: aplikacja nie wysyła żadnych zapytań do Google Maps Platform, a trasę liczy już wybrana nawigacja, więc może się różnić od trasy w Róży.
 
-### Pociągi i rogatki (od 1.6.0, pilotaż: przejazd ul. Ibn Siny Awicenny)
+### Zamknięte rogatki (od 1.6.0 pilotaż na ul. Ibn Siny Awicenny, od 1.9.0 cały Wrocław)
 
-1. **Włączanie:** warstwa „Pociągi i rogatki Awicenny (na żywo)” pod mapą, domyślnie wyłączona. Każde włączenie od razu pobiera pociągi; potem co 2 min (stała `TRAIN_REFRESH`), tylko gdy aplikacja jest na ekranie. Po wyłączeniu nic nie jest pobierane.
+1. **Włączanie:** dwie warstwy na tych samych danych: „Pociągi na żywo” (same pociągi na mapie) i „Zamknięte rogatki” (prognoza zamknięć, panel, plakietki; do 1.8.0 „Pociągi i rogatki Awicenny”, wtedy razem z pociągami). Obie domyślnie wyłączone, wybór jest zapamiętany (decyzja D16). Przy samych rogatkach na mapie widać tylko pociągi zbliżające się do przejazdów. W nocy (zwykle ok. 1:00–4:30) Transitous nie ma pociągów pasażerskich: panel pokazuje wtedy komunikat, a pociągi i zamknięcia pojawiają się same, gdy ruszą (sprawdzone 01.12.2026 o 1:27: 0 pociągów). Każde włączenie od razu pobiera pociągi; potem co 2 min (stała `TRAIN_REFRESH`), tylko gdy aplikacja jest na ekranie. Po wyłączeniu nic nie jest pobierane.
 2. **Źródło:** Transitous (`api.transitous.org/api/v1/map/trips`), otwarte API bez klucza, które łączy rozkłady pociągów z opóźnieniami (dane PKP Polskie Linie Kolejowe S.A. ze zbioru Polish Trains, CC BY 4.0). Zapytanie obejmuje Wrocław i okolice (`TRAIN_BBOX`), od 2 min wstecz do 30 min naprzód (`TRAIN_AHEAD_MIN`), poziom szczegółów 8 (`TRAIN_ZOOM`): Transitous zwraca wtedy tylko pociągi i autokary, a aplikacja odrzuca autokary. Ok. 0,5 MB na pobranie (bez kompresji).
-3. **Pozycje pociągów:** Transitous podaje odcinki kursów (geometria, odjazd i przyjazd z opóźnieniem). Telefon co 5 s wylicza pozycję proporcjonalnie do czasu. To nie GPS: pociąg na mapie może się różnić od rzeczywistego o kilkaset metrów. Etykieta to numer linii (np. D6); linia przerywana = kurs bez danych na żywo (sam rozkład).
-4. **Przejazd:** punkt przecięcia ul. Ibn Siny Awicenny z torami (51,090774 N, 16,950911 E) i odcinek ulicy przez przejazd (`CROSSINGS`), wyznaczone z danych OpenStreetMap (© autorzy OpenStreetMap, ODbL). Przy stacji Wrocław Zachodni.
-5. **Kiedy pociąg jest na przejeździe:** aplikacja sprawdza, czy tor kursu przecina ulicę w miejscu przejazdu, i wylicza chwilę przejazdu proporcjonalnie do czasu odcinka. Pociągi z Mokronosu stają na stacji przed przejazdem, więc liczy się dopiero ich odjazd w stronę Grabiszyna.
+3. **Pozycje pociągów:** Transitous podaje odcinki kursów (geometria, odjazd i przyjazd z opóźnieniem). Telefon co 5 s wylicza pozycję proporcjonalnie do czasu. To nie GPS: pociąg na mapie może się różnić od rzeczywistego o kilkaset metrów. Etykieta: skrót przewoźnika (od 1.9.0: KD = Koleje Dolnośląskie, IC = PKP Intercity, PR = POLREGIO; z danych Transitous albo z numeru linii, bez logo firm), numer linii (np. D6) i strzałka ▲ obrócona w kierunku jazdy; ramka przerywana = kurs bez danych na żywo (sam rozkład).
+4. **Przejazdy:** od 1.9.0 stałe miejsca przejazdów są w pliku aplikacji `przejazdy.json`: 63 przejazdy kolejowe na **drogach dla aut** (bez dróg polnych, ścieżek, dróg prywatnych i wojskowych) leżące na **głównych torach** (bez bocznic i przejazdów tramwajowych), z nazwami ulic (55 z 63), oraz uproszczone tory. Plik powstał z OpenStreetMap (stan danych z 01.06.2026); odświeża go skrypt `przejazdy2json.py` na komputerze administratora raz na kilka miesięcy (Overpass API od 2026 r. odrzuca zapytania z przeglądarek, błąd 406). Przejazd na ul. Ibn Siny Awicenny (51,090774 N, 16,950911 E, przy stacji Wrocław Zachodni) jest opisany ręcznie z odcinkiem ulicy (`CROSSINGS_MANUAL`) i ma pierwszeństwo. Zamknięcia liczą się **na żywo** z pociągów Transitous. Dane: © autorzy OpenStreetMap, ODbL.
+5. **Kiedy pociąg jest na przejeździe:** przy Awicenny aplikacja sprawdza, czy tor kursu przecina odcinek ulicy; przy przejazdach z OpenStreetMap, czy tor kursu przechodzi bliżej niż 40 m od punktu przejazdu (`XING_TRACK_NEAR`; na prawdziwym rozkładzie 01.12.2026, 7:00–8:00, tory pociągów mijały punkty przejazdów o 0–6 m, pociągi przejeżdżały przez 59 z 78 badanych przejazdów). Chwila przejazdu jest liczona proporcjonalnie do czasu odcinka. Pociągi z Mokronosu stają na stacji przed Awicenny, więc liczy się dopiero ich odjazd w stronę Grabiszyna.
 6. **Okno zamknięcia (szacunek):** od 2,5 min przed przejazdem pociągu (przepisy: rogatki zamyka się 2 min przed pociągiem, +30 s zapasu; `XING_LEAD`) do 1 min po (`XING_TRAIL`). Okna bliższe niż 2 min łączymy w jedno (`XING_MERGE`), bo dróżnik nie podniesie rogatek między pociągami.
 7. **Stany:** „prawdopodobnie zamknięty”, „możliwe zamknięcie” (do 5 min) i „brak pociągów pasażerskich w prognozie”. Aplikacja **nigdy nie pisze „otwarty”**, bo pociągów towarowych nie ma w danych.
-8. **Na mapie:** znak przejazdu ✕ (czerwony = prawdopodobnie zamknięty, żółty = możliwe zamknięcie, szary = brak pociągów w prognozie) i pociągi w ruchu. Pod mapą panel: stan przejazdu, kolejne okna, liczba pociągów, czas danych, transfer, źródła i zastrzeżenie.
-9. **Kafelki:** jeśli trasa kafelka przechodzi w odległości do 30 m od przejazdu (`XING_ROUTE_NEAR`), aplikacja liczy czas dojazdu do przejazdu przy wyjeździe teraz (część trasy × czas trasy) i sprawdza, czy przejazd będzie wtedy zamknięty. Plakietka u góry kafelka pokazuje wynik i możliwe czekanie. Czas trasy i kolejność kafelków się nie zmieniają (zasada bez mnożników).
-10. **Pociąg zbliżający się do przejazdu (od 1.7.0):** gdy pociąg jedzie już odcinkiem prowadzącym przez przejazd (jest na mapie przed przejazdem), aplikacja liczy z jego pozycji na mapie odległość po torze do przejazdu i szacowaną godzinę przejazdu. Panel pokazuje „Zbliża się: D6 → Jelenia Góra: 1,8 km od przejazdu, przejazd ok. 16:47 (za 2 min), rogatki ok. 16:44–16:48”. Ten pociąg jest na mapie wyróżniony na żółto, a przy znaku przejazdu widać godziny zamknięcia. Ręcznych pomiarów nie robimy: tryb „Pomiary w terenie” z wersji 1.6.0 usunięto w 1.7.0.
-11. **Koszt:** 0 zł. Transitous jest bezpłatny do użytku niekomercyjnego i „lekkiego”, wymaga widocznego linku do źródeł (jest w panelu). Kosztem jest transfer danych komórkowych: do ok. 15 MB na godzinę przy włączonej warstwie. Zestawienie kosztów liczy pobrania i megabajty.
+8. **Kolory znaków przejazdów** (od 1.10.0, decyzja E2): zielony = w ciągu 30 min brak pociągów pasażerskich, żółty = pociąg w ciągu 30 min, czerwony = zamknięcie trwa albo zacznie się w ciągu 5 min, szary = brak danych o pociągach. Dlatego warstwa „Tory i przejazdy” sama pobiera pociągi z Transitous co 2 min (jak rogatki). Zielony **nie gwarantuje** otwartych rogatek: pociągów towarowych nie ma w danych (dopisek w legendzie).
+8a. **Na mapie:** warstwa **„Tory i przejazdy”** (osobny przełącznik, domyślnie włączona, bez internetu poza samym plikiem): tory kolejowe (cienkie szaroniebieskie linie z poprzecznymi kreskami) i znaki przejazdów (mały biały znak z czerwonym ✕, od przybliżenia 12; nazwa ulicy od przybliżenia 15). Warstwa „Zamknięte rogatki” dodaje przejazdy prawdopodobnie zamknięte (czerwony ✕) albo możliwie zamknięte (żółty ✕) z godzinami, i pociągi w ruchu. Pod mapą panel: tylko przejazdy, przez które w ciągu 30 min przejedzie pociąg (najbliższe 6), zbliżające się pociągi, liczba przejazdów, czas danych, transfer, źródła i zastrzeżenie.
+9. **Kafelki:** jeśli trasa kafelka przechodzi w odległości do 30 m od przejazdu (`XING_ROUTE_NEAR`), aplikacja liczy czas dojazdu do przejazdu przy wyjeździe teraz (część trasy × czas trasy) i sprawdza, czy przejazd będzie wtedy zamknięty. Plakietka u góry kafelka pokazuje wynik i możliwe czekanie; przy kilku przejazdach na trasie najważniejszy (zamknięty przed możliwym, potem najbliższy). Kafelki bez przejazdu na trasie nie mają plakietki. Czas trasy i kolejność kafelków się nie zmieniają (zasada bez mnożników).
+10. **Pociąg zbliżający się do przejazdu:** gdy pociąg jedzie już odcinkiem prowadzącym przez przejazd (jest na mapie przed przejazdem), aplikacja liczy z jego pozycji na mapie odległość po torze do przejazdu i szacowaną godzinę przejazdu. Panel pokazuje np. „Zbliża się: KD D6 → Jelenia Góra: 1,8 km do przejazdu Awicenny, przejazd ok. 16:47 (za 2 min), rogatki ok. 16:44–16:48” (do 4 pociągów). Ten pociąg jest na mapie wyróżniony na żółto, a przy znaku przejazdu widać godziny zamknięcia. Ręcznych pomiarów nie robimy (usunięte 30.11.2026).
+11. **Koszt:** 0 zł. Transitous jest bezpłatny do użytku niekomercyjnego i „lekkiego”, wymaga widocznego linku do źródeł (jest w panelu). Plik przejazdów jest częścią aplikacji (OpenStreetMap wymaga podania źródła: jest w panelu). Kosztem jest transfer danych komórkowych: do ok. 15 MB na godzinę przy włączonych „Zamkniętych rogatkach”. Zestawienie kosztów liczy pobrania i megabajty.
 12. **Później:** oficjalne API PKP PLK (klucz na wniosek, bezpłatne) może zastąpić Transitous jako pewniejsze źródło (`POMYSLY.md`, punkt 10).
 
 ### Prognoza popytu (pasek na kafelku i strefy na mapie, od 1.5.0, skala 1–4 od 1.6.0)
@@ -226,17 +255,17 @@ W szczegółach kafelka blok „Nawiguj” ma przyciski **Google Maps** (`https:
 2. **Harmonogram:** plik `popyt.json` z polami `updated_at` (data aktualizacji), `zrodlo`, `skala` (4) i `strefy` (dla każdej strefy 7 dni × 24 godziny, wartości 1–4). Powstaje skryptem `popyt2json.py` z pliku CSV w układzie `Strefa;Godzina;Pon;Wt;Śr;Czw;Pt;Sob;Nd`. Aktualny: `harmonogram_popytu_gotowy.csv`, dane z 30.11.2026, 14:52.
 3. **Inne źródło (opcjonalnie):** w panelu „Dane popytu” można wgrać plik z tabelą (sekcja 3, punkt 7; plik wgrany na telefonie wygrywa, gdy jest nowszy niż dane aplikacji) albo podać inny adres harmonogramu: plik JSON jak `popyt.json` albo CSV (np. z Arkusza Google opublikowanego jako CSV) w układzie powyżej lub `strefa,dzien,h0…h23`.
 4. **Kto przypisuje strefę:** sam telefon, czyli kod aplikacji w przeglądarce. Nie Google i nie Claude. Algorytm „rzutu promienia”: z punktu docelowego kafelka prowadzi się w myślach linię w prawo i liczy, ile razy przecina granicę strefy. Nieparzysta liczba przecięć oznacza, że punkt leży w strefie. 0 zapytań, 0 zł.
-5. **Godzina:** dzień tygodnia i godzina zawsze w czasie polskim (`Europe/Warsaw`). Co minutę aplikacja sprawdza, czy zmieniła się godzina, i wtedy odświeża paski oraz kolory stref, bez zapytań.
-6. **Pasek na kafelku:** 4 segmenty od dołu; liczba wypełnionych = poziom popytu, kolor: 1 czerwony, 2 pomarańczowy, 3 żółty, 4 zielony. Puste obrysy = punkt poza strefami albo brak danych. Pełna nazwa „Prognozowany popyt”, skala i data danych są w legendzie pod kafelkami.
-7. **Strefy na mapie:** warstwa „Strefy popytu” (domyślnie włączona). Spokojny fiolet `#8E7CFF` (nie myli się z kolorami korków i tras). Wypełnienie według popytu w bieżącej godzinie: 1 → 6%, 2 → 15%, 3 → 26%, 4 → 40% (stała `DEMAND_ZONE_OPACITY`), obrys tym wyraźniejszy, im wyższy popyt (`DEMAND_ZONE_STROKE`). W każdej strefie plakietka z krótką nazwą (Centrum, Zachód, Wschód, Południe) i 4 kreskami popytu, widoczna przy powiększeniu 10–14. Przy przełączniku miniaturowa skala 4 odcieni. Strefy leżą pod trasami i nie reagują na dotyk. Mapa właściciela z 30.11.2026 była prototypem kształtów, kolory są projektem aplikacji.
-8. **Data danych:** „dane popytu z: 30.11.2026, 14:52” w legendzie; przy danych starszych niż 8 dni (stała `DEMAND_STALE_DAYS`) dopisek „starsze niż 8 dni”. Data pochodzi z pola `updated_at`, czyli z chwili przygotowania harmonogramu, a nie z chwili pobrania.
+5. **Godzina:** dzień tygodnia i godzina zawsze w czasie polskim (`Europe/Warsaw`). Co minutę aplikacja sprawdza, czy zmieniła się godzina, i wtedy odświeża paski, kolory stref i opis pod warstwami, bez zapytań. Harmonogram pobiera się ponownie najwyżej raz na godzinę (przycisk „Odśwież popyt” z 1.8.0 usunięto w 1.9.0).
+6. **Pasek na kafelku:** 4 segmenty od dołu; liczba wypełnionych = poziom popytu, kolor: 1 czerwony, 2 pomarańczowy, 3 żółty, 4 zielony. Puste obrysy = punkt poza strefami albo brak danych. Pełna nazwa „Prognozowany popyt” i skala są w legendzie pod kafelkami, data danych pod warstwami mapy.
+7. **Strefy na mapie:** warstwa „Strefy popytu” (domyślnie włączona). Kolor do wyboru w Ustawieniach (od 1.9.0, `ZONE_COLORS`): fiolet `#8E7CFF` (domyślny), turkus `#2EC4B6`, błękit `#5B8DEF`, bursztyn `#FFB020`; żaden nie myli się z kolorami korków. Wypełnienie według popytu w bieżącej godzinie: 1 → 6%, 2 → 15%, 3 → 26%, 4 → 40% (stała `DEMAND_ZONE_OPACITY`), obrys tym wyraźniejszy, im wyższy popyt (`DEMAND_ZONE_STROKE`). W każdej strefie plakietka z krótką nazwą (Centrum, Zachód, Wschód, Południe) i 4 kreskami popytu, widoczna przy powiększeniu 10–14. Przy przełączniku miniaturowa skala 4 odcieni. Strefy leżą pod trasami i nie reagują na dotyk. Mapa właściciela z 30.11.2026 była prototypem kształtów, kolory są projektem aplikacji.
+8. **Data danych:** „dane popytu z: 30.11.2026, 14:52” pod warstwami mapy, razem z bieżącym przedziałem godzin („popyt: wtorek, 17:00–18:00 (czas polski)”; od 1.9.0 tu, a nie w legendzie i nie przy przycisku „Odśwież popyt”, który usunięto); przy danych starszych niż 8 dni (stała `DEMAND_STALE_DAYS`) dopisek „starsze niż 8 dni”. Data pochodzi z pola `updated_at`, czyli z chwili przygotowania harmonogramu, a nie z chwili pobrania.
 9. **Pobieranie:** najwyżej raz na godzinę (stała `DEMAND_TTL`), kopia w pamięci telefonu na wypadek braku internetu. Błędny plik jest odrzucany, a aplikacja zostaje przy poprzedniej wersji.
 10. **Bez mnożników:** popyt tylko informuje. Nie zmienia kolorów kafelków ani wyboru najlepszych kierunków.
-11. **Aktualizacja harmonogramu:** obecnie przez Claude przy rozwoju (zdjęcia albo CSV → `narzedzia/popyt2json.py` → nowe `popyt.json`, pull request i wgranie folderu `strona` na hosting). Automatyczna aktualizacja ze zdjęć: `POMYSLY.md`, punkt 7.
+11. **Aktualizacja harmonogramu:** obecnie przez Claude przy rozwoju (zdjęcia albo CSV → `popyt2json.py` → nowe `popyt.json`, wgranie na Netlify). Automatyczna aktualizacja ze zdjęć: `POMYSLY.md`, punkt 7.
 
 ### Mapa
 
-- Mapa jest tworzona **raz** po otwarciu aplikacji (jedno płatne wczytanie). Warstwy (korki, komunikacja, rowery, strefy popytu) są włączane i wyłączane na tej samej mapie (`setMap`), a widok satelitarny to zmiana typu tej samej mapy (`setMapTypeId('hybrid')`), więc nic nie tworzy nowych wczytań.
+- Mapa jest tworzona **raz** po otwarciu aplikacji (jedno płatne wczytanie; od 1.9.0 także przy przywróceniu ostatniego wyniku). Warstwy (korki, rowery, strefy popytu, nazwy osiedli, tory) są włączane i wyłączane na tej samej mapie (`setMap`), a widok satelitarny to zmiana typu tej samej mapy (`setMapTypeId('hybrid')`), więc nic nie tworzy nowych wczytań. Warstwę komunikacji miejskiej usunięto w 1.9.0: ciemny styl mapy ukrywał jej linie.
 - Widok satelitarny nie ma ciemnego stylu; po jego wyłączeniu ciemny styl wraca.
 - Błąd dodatkowej warstwy nigdy nie blokuje rysowania mapy i tras.
 - Ciemny, uproszczony styl: bez nazw ulic, numerów dróg, punktów usług i komunikacji. Zostają nazwy miejscowości i osiedli z map Google (osiedla w kolorze `#cdb88e`).
@@ -244,14 +273,16 @@ W szczegółach kafelka blok „Nawiguj” ma przyciski **Google Maps** (`https:
 - **Źródło nazw osiedli:** plik `osiedla.json` obok `index.html` (folder `strona`), z nazwą i punktem podpisu każdego z 48 osiedli Wrocławia. Plik powstaje jednorazowo z oficjalnych granic osiedli z Geoportalu Wrocławia (uchwała XX/419/16, warunki: bez ograniczeń): https://geoportal.wroclaw.pl/www/pliki/osiedla/granice-osiedli.zip . Punkt podpisu to „biegun niedostępności” wielokąta osiedla (punkt najdalej od granic), więc napis leży w środku terenu osiedla. Gdy pliku brak, mapa pokazuje nazwy osiedli z Google w przygaszonym kolorze `#a8987a`. Gdy plik jest, nazwy osiedli Google są ukryte, a poza Wrocławiem widać tylko nazwy miejscowości.
 - **Odtworzenie lub rozszerzenie pliku:** w folderze `dokumentacja` jest skrypt `osiedla2json.py`. Zamienia archiwum z granicami (Shapefile w ZIP) na `osiedla.json`, czyli przelicza układ współrzędnych na GPS i wyznacza punkt podpisu każdego osiedla. Nazwy kolejnych miast można dodać tym samym sposobem.
 - Każda trasa ma swój kolor i numer na końcu (znacznik HTML z numerem); trasy najlepszych kierunków są grubsze.
-- **Wiązka tras:** na wspólnych odcinkach trasy biegną obok siebie jako cienkie, równoległe linie, w kolejności numerów 1–8. Parametry: odstęp 5,5 px na ekranie, zagęszczenie trasy co 15 m, siatka wykrywania wspólnych odcinków 22 m, wygładzanie przejść ±4 punkty. Wiązka przerysowuje się przy zmianie przybliżenia.
+- **Wiązka tras:** na wspólnych odcinkach trasy biegną obok siebie jako cienkie, równoległe linie, w kolejności numerów. Od 1.9.0 wiązka ma stałą szerokość ok. 14 px (`ROUTE_MAXW`, mniej więcej szerokość ulicy): odstęp to najwyżej 5,5 px, a przy wielu trasach 14 px ÷ liczba tras; grubość linii maleje tak samo (1,2–3 px), odcinek po odcinku. Zagęszczenie trasy co 15 m, siatka wykrywania wspólnych odcinków 22 m, wygładzanie przejść ±4 punkty. Wiązka przerysowuje się przy zmianie przybliżenia.
+- **Korki pod trasami:** przy włączonej warstwie „Korki na ulicach” trasy są cienkie (do 2 px), półprzezroczyste i bez ciemnego obrysu, żeby było widać kolory ruchu (decyzja D7).
+- **Nazwy osiedli** można wyłączyć warstwą „Nazwy osiedli”; wtedy znikają też nazwy osiedli z Google. Od 1.10.0 (decyzja E3) napisy idą w kolejności powierzchni osiedla: przy przybliżeniu 11 najwyżej 8, przy 12 najwyżej 16, przy 13 najwyżej 30, dalej wszystkie; napis nachodzący na już pokazany jest pomijany.
 - Widok dopasowuje się automatycznie do wszystkich tras albo, przy szczegółach, do wybranego kierunku.
 
 ## 7. Ustawienia aplikacji
 
 Wszystkie ustawienia zapisują się tylko w przeglądarce danego urządzenia (localStorage). Nic nie trafia na Netlify.
 
-Zmiany zapisuje przycisk **Zapisz**, a pod nim pojawia się komunikat „Zapisano. Kolor kafelków i czcionka zmieniają się od razu, odległość działa przy najbliższym „Sprawdź teraz””. Wybór czcionki z listy od razu pokazuje podgląd. Zapis **nie** pobiera danych i nie zużywa zapytań: nowa odległość działa przy najbliższym „Sprawdź teraz”, a nowy kolor kafelków od razu przemalowuje ostatni wynik. Jedyne automatyczne zapytania wykonuje odświeżanie automatyczne, jeśli je włączysz.
+Zmiany zapisuje przycisk **Zapisz**, a pod nim pojawia się komunikat „Zapisano. Kolor kafelków, czcionka i kolor stref zmieniają się od razu, odległość działa przy najbliższym „Sprawdź teraz””. Wybór czcionki i koloru stref z listy od razu pokazuje podgląd. Numer wersji jest od 1.9.0 na samym dole strony. Zapis **nie** pobiera danych i nie zużywa zapytań: nowa odległość działa przy najbliższym „Sprawdź teraz”, a nowy kolor kafelków od razu przemalowuje ostatni wynik. Jedyne automatyczne zapytania wykonuje odświeżanie automatyczne, jeśli je włączysz.
 
 **Odświeżanie automatyczne:** do wyboru co 30 minut, co godzinę, co 3, 6, 12 albo 24 godziny. Aplikacja co minutę sprawdza, czy od ostatniego pomiaru minął wybrany czas, i wtedy pobiera dane. Działa tylko przy otwartej aplikacji: przy zablokowanym ekranie albo zamkniętej aplikacji nic się nie pobiera, a po powrocie zaległe odświeżenie wykonuje się od razu. Każde odświeżenie zużywa 8 zapytań, tak jak „Sprawdź teraz”.
 
@@ -266,14 +297,19 @@ Zmiany zapisuje przycisk **Zapisz**, a pod nim pojawia się komunikat „Zapisan
 | `streets` | pokazywanie ulic, osiedli i adresu pomiaru (1/0) | 1 |
 | `font` | czcionka aplikacji: `system` (systemowa, bez łączenia z Google), `atkinson` (Atkinson Hyperlegible, bardzo czytelna), `inter`, `roboto`; czcionki Google są wczytywane tylko po wybraniu, bez opłat | `system` |
 | `demandUrl` | inny adres harmonogramu popytu (JSON albo CSV); puste = plik `popyt.json` aplikacji | brak |
-| `lyrDemand`, `lyrTransit`, `lyrBike`, `lyrSat`, `lyrTrain` | warstwy mapy: strefy popytu, komunikacja miejska, trasy rowerowe, widok satelitarny, pociągi i rogatki (1/0) | `1`, `0`, `0`, `0`, `0` |
+| `lyrDemand`, `lyrOs`, `lyrBike`, `lyrSat`, `lyrTrain` | warstwy mapy: strefy popytu, nazwy osiedli (od 1.9.0), trasy rowerowe, widok satelitarny, zamknięte rogatki (1/0); `lyrTransit` (komunikacja) usuwany przy starcie 1.9.0 | `1`, `1`, `0`, `0`, `0` |
+| `zoneColor` | kolor stref popytu: `violet`, `teal`, `blue`, `amber` (od 1.9.0) | `violet` |
+| `customDest` | własne adresy docelowe (do 3): nazwa i punkt (od 1.9.0) | brak |
+| `lastResult` | ostatni pomiar z trasami i szczegółami, przywracany po otwarciu (do 12 h; od 1.9.0) | — |
+| `lyrRail` | warstwa „Tory i przejazdy” (1/0, od 1.9.0) | `1` |
+| `lyrTrains` | warstwa „Pociągi na żywo” (1/0, od 1.9.0) | `0` |
 | `demandLocal` | harmonogram wgrany w panelu „Dane popytu” (tylko ten telefon), z datą zmiany pliku | — |
 | `demandCache` | ostatni poprawnie pobrany harmonogram, jego data aktualizacji i czas pobrania | — |
 | `usage` | zużycie z bieżącej doby Google: trasy `r`, adresy `g`, wczytania mapy `map`, otwarcia aplikacji `open` | — |
 | `usageMonth` | zużycie w bieżącym miesiącu (`mo`), data początku liczenia (`since`) i przyczyny zużycia (`by`, od 1.5.0) | od pierwszego uruchomienia 1.2.0 |
 | `usageHist` | poprzednie miesiące z szacowanym kosztem w USD (do 12) | — |
 
-Wybrane ręcznie miejsce pomiaru **nie** jest zapisywane: po zamknięciu aplikacji wraca GPS. To celowe, żeby kierowca nie liczył tras z nieaktualnego miejsca.
+Wybrane ręcznie miejsce pomiaru **nie** jest zapisywane jako ustawienie: po zamknięciu aplikacji kolejne „Sprawdź teraz” liczy z GPS (przywrócony ostatni wynik pokazuje jednak, skąd był pomiar). To celowe, żeby kierowca nie liczył tras z nieaktualnego miejsca.
 
 Wyczyszczenie danych przeglądarki usuwa ustawienia. Wtedy trzeba ponownie wkleić klucz.
 
@@ -281,9 +317,9 @@ Wyczyszczenie danych przeglądarki usuwa ustawienia. Wtedy trzeba ponownie wklei
 
 | Usługa | Zużycie | Darmowa pula miesięcznie | Cena ponad pulę |
 | --- | --- | --- | --- |
-| Routes API, z korkami (taryfa Pro) | 8 zapytań na sprawdzenie, +2 na „Szczegółowe trasy” | 5000 | 10 USD za 1000 |
+| Routes API, z korkami (taryfa Pro) | 8 zapytań na sprawdzenie (+1 na każdy własny adres, do +3), +2 na „Szczegółowe trasy”, +1 przy dodaniu adresu | 5000 | 10 USD za 1000 |
 | Geocoding API | do 9 zapytań na sprawdzenie, do 2 na szczegóły, 1 na wyszukanie adresu (mniej dzięki pamięci) | 10 000 | 5 USD za 1000 |
-| Maps JavaScript API (mapa) | 1 wczytanie przy otwarciu aplikacji | 10 000 | 7 USD za 1000 |
+| Maps JavaScript API (mapa) | 1 wczytanie przy otwarciu aplikacji (przy pierwszym pomiarze albo przy przywróceniu ostatniego wyniku) | 10 000 | 7 USD za 1000 |
 | Google Fonts | krój do nazw osiedli | bez limitu | 0 |
 
 ### Granica darmowej puli (zapamiętaj)
@@ -320,21 +356,23 @@ Co pokazuje panel (od 1.5.0):
 
 1. **Nagłówek:** miesiąc, od kiedy liczy to urządzenie, końcówka używanego klucza (np. „klucz …abcd”), dopisek „szacunek”.
 2. **Google Maps Platform (płaci administrator):** pozycje 1–3: trasy z korkami, adresy, wczytania mapy z warstwą korków. Przy każdej: usługa i taryfa, zużycie, darmowa pula, procent puli z paskiem (zielony; pomarańczowy od 80%; czerwony ponad pulę), ilość płatna × cena, koszt pozycji oraz **„Na co”**: przyczyny zużycia, np. „Sprawdź teraz 120 · odświeżanie automatyczne 40 · szczegółowe trasy 10”.
-3. **Zapis danych, automaty i hosting (bez opłat w darmowych limitach):** pozycje 4–12 z limitami do pilnowania:
+3. **Zapis danych, automaty i hosting (bez opłat w darmowych limitach):** pozycje 4–14 z limitami do pilnowania:
     - 4. Zapis danych: dziś pamięć telefonu; po wdrożeniu kont Firebase (plan Spark): dziennie 50 000 odczytów, 20 000 zapisów, 20 000 usunięć, 1 GiB miejsca, do 50 000 aktywnych użytkowników miesięcznie,
     - 5. Dziennik zużycia kluczy (Apps Script + Arkusz Google, zaplanowany),
     - 6. Licznik Google (Cloud Monitoring, zaplanowany),
-    - 7. Hosting aplikacji (GitHub Pages albo Netlify): zużycia nie da się zmierzyć w aplikacji, więc pozycja opisuje limity i pokazuje szacunek dla tego urządzenia (otwarcia aplikacji × ok. 60 KB),
-    - 8. Prognoza popytu i strefy na mapie (od 1.6.0): 0 zł; pliki `popyt.json` i `strefy.geojson` (ok. 4,5 KB) pobierane z hostingu najwyżej raz na godzinę, wliczone w hosting; strefę i kolory liczy telefon, strefy nie zwiększają liczby wczytań mapy,
-    - 9. Pociągi na żywo i rogatki (Transitous, od 1.6.0): 0 zł, bez klucza; licznik pobrań i megabajtów danych komórkowych na tym urządzeniu,
-    - 10. Nawigacja z kafelka (od 1.6.0): zwykłe linki do Google Maps i Waze, 0 zł, bez zapytań z klucza Róży,
-    - 11. Czcionki (Google Fonts, wybrana czcionka),
-    - 12. Liczenie zużycia i kosztów (w aplikacji).
+    - 7. Hosting aplikacji (Netlify): zużycia nie da się zmierzyć w aplikacji, więc pozycja opisuje limity i pokazuje szacunek dla tego urządzenia (otwarcia aplikacji × ok. 60 KB),
+    - 8. Prognoza popytu i strefy na mapie (od 1.6.0): 0 zł; pliki `popyt.json` i `strefy.geojson` (ok. 4,5 KB) pobierane z Netlify najwyżej raz na godzinę, wliczone w hosting; strefę i kolory liczy telefon, strefy nie zwiększają liczby wczytań mapy,
+    - 9. Pociągi na żywo i zamknięte rogatki (Transitous, od 1.6.0): 0 zł, bez klucza; licznik pobrań i megabajtów danych komórkowych na tym urządzeniu,
+    - 10. Osiedla na kafelkach, kompas i dyktowanie (od 1.9.0): plik `osiedla-granice.json` i czujniki telefonu, 0 zł,
+    - 11. Tory i przejazdy (OpenStreetMap, od 1.9.0): plik aplikacji `przejazdy.json`, 0 zł, bez zapytań z telefonu,
+    - 12. Nawigacja z kafelka i do własnego adresu (od 1.6.0): zwykłe linki do Google Maps i Waze, 0 zł, bez zapytań z klucza Róży,
+    - 13. Czcionki (Google Fonts, wybrana czcionka),
+    - 14. Liczenie zużycia i kosztów (w aplikacji).
 4. **Chmurka „Co to za koszt?”** przy każdej pozycji: rozwijany, drobny opis, kto dostarcza usługę, za co się płaci, ile jest gratis i ile kosztuje ponad pulę. Zbudowana na zwykłym elemencie rozwijanym (`details`), więc działa dotykiem na telefonie i z czytnikiem ekranu.
 5. **Razem w tym miesiącu** w USD i w przybliżeniu w złotych, **prognoza** na koniec miesiąca (zużycie ÷ dni liczenia × dni do końca), zużycie z bieżącej doby z granicą darmową 160 tras, historia 3 ostatnich miesięcy, link do Płatności w Google Cloud.
 6. **„Jak działa ta aplikacja i kto za co płaci”:** rozwijany opis silnika narzędzia: Netlify → telefon → Google Maps Platform → (wkrótce) Firebase i Arkusz, oraz zasady: bez AI, bez reklam, bez sprzedaży danych, jawne koszty.
 
-**Przyczyny zużycia** (zapisywane przy każdym zapytaniu): trasy: „Sprawdź teraz”, „odświeżanie automatyczne”, „szczegółowe trasy”, „pomiar z wyszukanego adresu”, „pomiar z punktu na mapie”; adresy: „adres miejsca pomiaru”, „ulice i osiedla na kafelkach”, „wyszukanie adresu”; mapa: „otwarcie mapy”; otwarcia aplikacji: „otwarcie aplikacji”.
+**Przyczyny zużycia** (zapisywane przy każdym zapytaniu): trasy: „Sprawdź teraz”, „odświeżanie automatyczne”, „szczegółowe trasy”, „pomiar z wyszukanego adresu”, „pomiar z punktu na mapie”, „własny adres docelowy”; adresy: „adres miejsca pomiaru”, „ulice i osiedla na kafelkach”, „wyszukanie adresu”; mapa: „otwarcie mapy”; otwarcia aplikacji: „otwarcie aplikacji”.
 
 **Ostrzeżenia** na ekranie głównym, po każdym sprawdzeniu i szczegółowych trasach:
 
@@ -363,7 +401,8 @@ Wynik pojawia się zwykle 2–5 s po naciśnięciu przycisku (szacunek): GPS 1�
 - Klucz działa tylko na adresie strony z Netlify i tylko dla 3 usług. Dzienne limity blokują koszty.
 - Lokalizacja nie jest nigdzie zapisywana. Trafia tylko do Google w zapytaniach o trasy i adresy. Przypisanie punktu do strefy popytu odbywa się w telefonie.
 - Czcionka systemowa (domyślna) sprawia, że przy otwarciu aplikacji telefon nie łączy się z Google Fonts w sprawie czcionki aplikacji (nazwy osiedli na mapie nadal używają kroju Oswald z Google Fonts).
-- Warstwa pociągów (gdy włączona) łączy się z Transitous: serwer widzi adres IP telefonu i obszar Wrocławia, ale nie lokalizację użytkownika ani trasy.
+- Warstwy „Tory i przejazdy”, „Pociągi na żywo” i „Zamknięte rogatki” (gdy włączone) łączą się z Transitous: serwer widzi adres IP telefonu i obszar Wrocławia, ale nie lokalizację użytkownika ani trasy. Tory i przejazdy są w pliku aplikacji.
+- Własne adresy docelowe i ostatni wynik są zapisane tylko w pamięci tego telefonu. Dyktowanie używa rozpoznawania mowy przeglądarki (w Chrome nagranie przetwarza Google).
 - Repozytorium nie zawiera kluczy, haseł, adresów skryptów administratora ani danych osobowych. Plik `.gitignore` blokuje m.in. `.env`.
 - Konta i płatności: przeniesienie na konta Dolnośląskiego Laboratorium Nowych Technologii wymaga decyzji Zarządu (sekcja 16).
 
@@ -373,7 +412,7 @@ Wynik pojawia się zwykle 2–5 s po naciśnięciu przycisku (szacunek): GPS 1�
 - Przy przyciętej trasie czas jest szacunkiem proporcjonalnym, zwykle zawyżonym o 1–2 min.
 - Kolor wg korków oznacza korek względem normy, a nie prędkość. Trasa przez centrum może być zielona i wolna. Prędkość pokazuje liczba km/h albo tryb koloru wg prędkości.
 - Trasy jadące równoległymi jezdniami mogą zostać połączone w jedną wiązkę.
-- Ulica i osiedle na kafelku pochodzą z Google. W niektórych miejscach Google zwraca dzielnicę zamiast osiedla albo nie zwraca nic.
+- Ulica na kafelku pochodzi z Google (czasem jej brak). Osiedle we Wrocławiu liczy telefon z granic 48 osiedli; poza Wrocławiem jest nazwa z Google (dzielnica albo miejscowość).
 - Własne nazwy osiedli na mapie obejmują tylko Wrocław (48 osiedli). Poza Wrocławiem widać nazwy z Google.
 - Przy dużych odległościach (powyżej ok. 30 km) trasy prowadzą głównie drogami szybkiego ruchu, a „kierunek” staje się bardzo ogólny.
 - Przy limicie 400 tras dziennie aplikacja przestaje pobierać trasy po 50 sprawdzeniach (mniej, jeśli używasz szczegółów), do resetu limitu. Powyżej średnio 20 sprawdzeń dziennie w miesiącu mogą pojawić się koszty (sekcja 8).
@@ -381,7 +420,10 @@ Wynik pojawia się zwykle 2–5 s po naciśnięciu przycisku (szacunek): GPS 1�
 - Kwoty w złotych są przeliczane stałym, przybliżonym kursem (`USD_PLN` = 3,7). Google rozlicza w swojej walucie i kursie.
 - Zużycia Netlify nie da się zmierzyć w aplikacji; panel pokazuje tylko szacunek dla jednego urządzenia.
 - Prognoza popytu to średnia z harmonogramu, a nie popyt na żywo. Wydarzenia (mecze, koncerty) ją zaburzają.
-- Rogatki to szacunek: bez pociągów towarowych i manewrów, z dokładnością kilku minut, tylko dla jednego przejazdu (pilotaż). Transitous to usługa społecznościowa bez gwarancji dostępności. Pozycje pociągów na mapie są wyliczone, nie z GPS.
+- Rogatki to szacunek: bez pociągów towarowych i manewrów, z dokładnością kilku minut. Przy przejazdach z OpenStreetMap przejazd pociągu jest wykrywany po odległości toru od przejazdu (40 m), więc przy węzłach kolejowych możliwe są fałszywe alerty. Jakość zależy od danych OSM (nazwy ulic, brakujące przejazdy) i od tego, jak świeży jest plik `przejazdy.json`. Transitous to usługa społecznościowa bez gwarancji dostępności. Pozycje pociągów na mapie są wyliczone, nie z GPS. Przewoźnik jest ustalany z danych albo z numeru linii i może być pusty.
+- Kompas w aucie bywa niedokładny (metal, uchwyt z magnesem); na iPhonie wymaga zgody na czujniki ruchu.
+- Dyktowanie działa tylko w przeglądarkach z rozpoznawaniem mowy (Chrome na Androidzie); na iPhonie zostaje mikrofon klawiatury.
+- Osiedle na kafelku pochodzi z uproszczonych granic (ok. 10 m): punkt tuż przy granicy może trafić do sąsiedniego osiedla.
 - Przełączanie się z aplikacji Uber zajmuje część z 10 sekund. Dlatego lepiej sprawdzać z wyprzedzeniem albo używać podzielonego ekranu (Android).
 
 ## 12. Rozwiązywanie problemów
@@ -402,17 +444,26 @@ Wynik pojawia się zwykle 2–5 s po naciśnięciu przycisku (szacunek): GPS 1�
 | Liczniki w aplikacji różnią się od Google Cloud | używasz klucza na kilku urządzeniach albo liczniki zaczęły liczyć w trakcie miesiąca | rozstrzygają dane w Google Cloud |
 | Mail z alertem budżetu | pojawił się koszt | sprawdź w Płatnościach, która usługa, i czy limity są zapisane |
 | „Nie znalazłem tego adresu” | Google nie rozpoznał wpisanego adresu | dopisz miasto, np. „Legnicka 50, Wrocław” |
-| Stuknięcie mapy nic nie robi | tryb wskazywania nie jest włączony | stuknij środek róży, potem „Wskaż punkt na mapie” (mapa dostaje niebieską ramkę) |
+| Stuknięcie mapy nic nie robi | tryb wskazywania nie jest włączony | stuknij środek róży, potem „Wskaż punkt na mapie” (mapa dostaje niebieską ramkę); po stuknięciu potwierdź adres przyciskiem „Zapisz” |
 | Klucz API „znika” po odświeżeniu | tryb prywatny (incognito) albo wyczyszczone dane przeglądarki; zwykłe odświeżenie klucza nie usuwa | otwórz aplikację w zwykłym trybie, najlepiej z ikony PWA, i wklej klucz ponownie |
 | Brak paska popytu na kafelkach | brak plików `strefy.geojson` lub `popyt.json` na Netlify albo błędny adres w panelu „Dane popytu” | wgraj cały folder `strona`; w panelu „Dane popytu” zostaw puste pole adresu harmonogramu |
+| Na kafelku ogólna nazwa (np. „Fabryczna”) zamiast osiedla | brak pliku `osiedla-granice.json` na serwerze albo punkt poza Wrocławiem | wgraj cały folder `strona` |
+| Ikona na ekranie głównym to litera „R” | ikonę dodano jako zwykły skrót albo przed wersją z ikonami (iPhone zapamiętuje ikonę przy dodaniu) | usuń ikonę i dodaj aplikację ponownie (Android: ⋮ → „Zainstaluj aplikację”; iPhone: Udostępnij → „Do ekranu początk.”) |
+| Dyktowanie (🎤) nie wpisuje adresu | iPhone często nie pozwala aplikacji z ekranu głównego na rozpoznawanie mowy; kod przyczyny jest w komunikacie | użyj mikrofonu na klawiaturze (aplikacja sama ją otwiera); sprawdź Ustawienia → Siri oraz Ogólne → Klawiatura → Dyktowanie |
+| Brak przycisku 🎤 przy adresie | przeglądarka nie obsługuje rozpoznawania mowy (częste na iPhonie) | użyj mikrofonu na klawiaturze telefonu |
+| Kompas nie reaguje albo pokazuje zły kierunek | brak zgody na czujniki (iPhone), brak czujnika albo zakłócenia w aucie | iPhone: Ustawienia → Safari → Ruch i orientacja; skalibruj kompas ruchem „ósemki”; sprawdzaj poza autem |
+| Panel rogatek: „Brak pliku przejazdy.json…” | plik nie trafił na serwer | wgraj cały folder `strona`; do tego czasu działa przejazd Awicenny |
+| Brak przejazdu, który znam, albo stary przejazd na mapie | plik `przejazdy.json` z nieaktualnych danych OSM | uruchom `python przejazdy2json.py ../strona/przejazdy.json` w folderze `narzedzia` i wgraj folder `strona` |
+| Znaki przejazdów szare | brak danych o pociągach (Transitous nie odpowiada albo brak internetu) | poczekaj 2 min albo sprawdź internet |
+| Po otwarciu widać stary wynik | to celowe (od 1.9.0): ostatni pomiar z godziną „sprzed X min” | naciśnij „Sprawdź teraz”, żeby pobrać świeże dane |
 | „dane popytu z: … (starsze niż 8 dni)” | harmonogram nie był aktualizowany od ponad tygodnia | prześlij nowe zdjęcia lub CSV harmonogramu do aktualizacji |
 | Kafelek ma inny popyt, niż się spodziewasz | punkt docelowy leży blisko granicy stref (granice z dokładnością ok. 1 km) | włącz warstwę „Strefy popytu” i sprawdź, gdzie leży koniec trasy; granice można poprawić w `popyt2json.py` |
 | Na satelicie trasy i strefy słabiej widać | zdjęcia są jasne i kolorowe | wyłącz „Widok satelitarny”, gdy nie jest potrzebny |
 | „Transitous nie odpowiada” w panelu pociągów | przerwa w bezpłatnej usłudze albo brak internetu | poczekaj; aplikacja spróbuje ponownie za 2 min, reszta działa |
 | Rogatki były zamknięte, a aplikacja nic nie pokazała | pociąg towarowy albo manewry (brak w danych) lub opóźnienie nieznane w chwili pobrania | to ograniczenie szacunku: aplikacja widzi tylko pociągi pasażerskie |
 | „Błędy: …” po wgraniu pliku popytu | inna nazwa strefy, brak godzin albo wartość spoza 1–4 | popraw tabelę (nazwy stref jak na mapie, 24 godziny × 7 dni) i wgraj ponownie |
-| Plakietki „✕ rogatki” nie ma na kafelku | warstwa pociągów wyłączona albo trasa nie przechodzi przez przejazd | włącz „Pociągi i rogatki Awicenny” |
-| Pasek popytu pusty (same obrysy) | punkt docelowy poza strefami albo brak wartości dla tej godziny | rozszerz strefy albo uzupełnij harmonogram (wartości 1–3) |
+| Plakietki „✕ rogatki” nie ma na kafelku | warstwa „Zamknięte rogatki” wyłączona albo trasa nie przechodzi przez przejazd | włącz „Zamknięte rogatki” |
+| Pasek popytu pusty (same obrysy) | punkt docelowy poza strefami albo brak wartości dla tej godziny | rozszerz strefy albo uzupełnij harmonogram (wartości 1–4) |
 | Zmiany w harmonogramie nie widać | aplikacja pobiera harmonogram najwyżej raz na godzinę | poczekaj albo zamknij i otwórz aplikację po godzinie |
 | Strona na Netlify przestała działać („site paused”) | wyczerpane 300 kredytów planu Free w tym miesiącu (np. wiele wgrań nowych wersji) | poczekaj do nowego miesiąca; ogranicz wgrania, łącząc zmiany w jedną wersję; sprawdź zużycie w panelu Netlify (Usage) |
 | Firebase: błąd zapisu lub logowania, `RESOURCE_EXHAUSTED` (po wdrożeniu kont) | przekroczony dzienny limit planu Spark | poczekaj do następnego dnia (reset ok. 9:00 czasu polskiego); rachunku nie ma |
@@ -429,6 +480,8 @@ roza-kierunkow/
 ├─ strona/                ← tylko ten folder trafia na hosting (wszystko w nim jest publiczne)
 │  ├─ index.html           aplikacja (wersja w stałej APP_VERSION)
 │  ├─ osiedla.json         nazwy i punkty podpisów osiedli Wrocławia
+│  ├─ osiedla-granice.json granice 48 osiedli (nazwa osiedla na kafelkach, od 1.9.0)
+│  ├─ przejazdy.json       przejazdy kolejowe na drogach i tory z OpenStreetMap (od 1.9.0)
 │  ├─ strefy.geojson       4 strefy popytu
 │  ├─ popyt.json           harmonogram popytu (strefa × dzień × godzina, skala 1–4)
 │  ├─ manifest.webmanifest PWA: nazwa i ikony aplikacji
@@ -441,7 +494,9 @@ roza-kierunkow/
 ├─ narzedzia/
 │  ├─ popyt2json.py        skrypt: punkty stref i CSV harmonogramu → strefy.geojson i popyt.json
 │  ├─ ikony.py             skrypt: ikony aplikacji z napisem TAXI
-│  ├─ osiedla2json.py      skrypt: granice osiedli → osiedla.json
+│  ├─ osiedla2json.py      skrypt: granice osiedli → osiedla.json i osiedla-granice.json
+│  ├─ przejazdy2json.py    skrypt: OpenStreetMap → przejazdy.json (raz na kilka miesięcy)
+│  ├─ testy/               pliki testowe popytu (poprawny i błędny CSV)
 │  └─ requirements.txt     biblioteki Pythona dla skryptów
 ├─ grafiki/               zrzuty ekranu i baner do README (tryb demo)
 ├─ .github/               szablon opisu pull requesta
@@ -454,7 +509,11 @@ roza-kierunkow/
 | `strona/osiedla.json` | nazwy osiedli na mapie (publiczne dane miasta, można publikować) |
 | `strona/strefy.geojson`, `strona/popyt.json` | strefy i harmonogram popytu; tworzy je `narzedzia/popyt2json.py` |
 | `strona/manifest.webmanifest`, `sw.js`, ikony PNG | PWA; ikony można odtworzyć skryptem `narzedzia/ikony.py` |
-| `narzedzia/osiedla2json.py` | tworzy `osiedla.json` z pliku `granice-osiedli.zip` |
+| `narzedzia/osiedla2json.py` | tworzy `osiedla.json` i `osiedla-granice.json` z pliku `granice-osiedli.zip`: `python osiedla2json.py granice-osiedli.zip ../strona/osiedla.json ../strona/osiedla-granice.json` |
+| `strona/osiedla-granice.json` | uproszczone granice 48 osiedli do nazw na kafelkach (publiczne dane miasta) |
+| `narzedzia/przejazdy2json.py` | tworzy `przejazdy.json`: `python przejazdy2json.py ../strona/przejazdy.json` (Python 3, bez dodatkowych bibliotek, 1–5 min) |
+| `strona/przejazdy.json` | przejazdy kolejowe na drogach i tory (publiczne dane OpenStreetMap, licencja ODbL) |
+| `narzedzia/testy/popyt_test_*.csv` | pliki do testu wgrywania popytu |
 | `granice-osiedli.zip` | dane źródłowe: granice osiedli z Geoportalu Wrocławia (https://geoportal.wroclaw.pl). **Nie jest w repozytorium** (`.gitignore`); pobierz go z Geoportalu, gdy trzeba odtworzyć `osiedla.json` |
 | CSV harmonogramu popytu | plik źródłowy właściciela; **nie jest w repozytorium**, w repozytorium jest gotowy `popyt.json` |
 
@@ -478,14 +537,14 @@ Każda zmiana przechodzi przez te kroki:
 5. **DOKUMENTACJA.md:** aktualizacja wszystkich sekcji, których dotyczy zmiana, oraz numeru wersji i daty w nagłówku.
 6. **POMYSLY.md:** aktualizacja, jeśli zmiana dotyczy pomysłu (np. wdrożenie albo nowa decyzja).
 7. **Pull request:** opis zmiany według szablonu, recenzja i scalenie do `main`. Po scaleniu branch można usunąć.
-8. **Wdrożenie:** po scaleniu do `main` GitHub Pages publikuje folder `strona` sam (sekcja 5). Na Netlify wgrywa się go ręcznie, jeśli jest używany. Wydaną wersję oznacz tagiem (release), np. `v1.7.0`.
+8. **Wdrożenie:** po scaleniu do `main` GitHub Pages publikuje folder `strona` sam (sekcja 5). Na Netlify wgrywa się go ręcznie, jeśli jest używany. Wydaną wersję oznacz tagiem (release), np. `v1.10.0`.
 9. **Test:** na telefonie zamknij i otwórz aplikację, w Ustawieniach sprawdź numer wersji i naciśnij „Sprawdź teraz”.
 
 Przy zleceniu zmiany Claude'owi napisz: „Aktualizacja Róży kierunków: [opis]. Pracuj na nowym branchu, zaktualizuj kod, wersję, CHANGELOG i dokumentację, potem otwórz pull request”.
 
 ## 15. Pomysły i ich stan
 
-Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.5.0). Szczegóły i research większych pomysłów: `POMYSLY.md`.
+Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.9.0). Szczegóły i research większych pomysłów: `POMYSLY.md`.
 
 | Pomysł | Stan | Uwagi |
 | --- | --- | --- |
@@ -530,12 +589,23 @@ Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.5.0)
 | Prognoza popytu: pasek 1–4 na kafelku, 4 strefy, harmonogram z datą | wdrożone (1.5.0 mechanizm, 1.6.0 dane i skala 1–4) | 0 zł |
 | Strefy popytu na mapie, przezroczystość wg popytu, plakietki stref | wdrożone (1.6.0) | 0 zł; granice do sprawdzenia na mapie Google po wgraniu |
 | Aktualizacja popytu ze zdjęć przez AI, na przycisk administratora | ustalone (G1), do wdrożenia | `POMYSLY.md`, punkt 7 |
-| Rogatki: szacowane zamknięcia przejazdu ul. Ibn Siny Awicenny (pilotaż), pociągi na żywo na mapie, pomiary w terenie | wdrożone (1.6.0) na danych Transitous; klucz PKP PLK jako przyszłe, oficjalne źródło | 0 zł; `POMYSLY.md`, punkt 10 |
+| Rogatki: szacowane zamknięcia przejazdu ul. Ibn Siny Awicenny (pilotaż), pociągi na żywo na mapie | wdrożone (1.6.0) na danych Transitous; pomiary w terenie usunięte w 1.7.0 (zastąpione szacunkiem z pozycji pociągu); klucz PKP PLK jako przyszłe, oficjalne źródło | 0 zł; `POMYSLY.md`, punkt 10 |
+| Zamknięte rogatki dla całego Wrocławia, warstwa „Tory i przejazdy” (63 przejazdy na drogach), strzałka kierunku i przewoźnik na pociągach | wdrożone (1.9.0) | 0 zł; decyzje D11, D12, D15 |
 | Przyciski „Nawiguj”: Google Maps, Waze, na Androidzie „Inna aplikacja” | wdrożone (1.6.0) | 0 zł; Yanosik nadal jako pomysł (`POMYSLY.md`, punkt 11) |
 | Pozycje autobusów i tramwajów MPK na żywo | odłożone | otwarte dane Wrocławia, wymaga pośrednika |
+| Warstwa „Komunikacja miejska” (Google) | usunięta (1.9.0) | ciemny styl mapy ukrywał linie; decyzja D9 |
 | Znajomi obok i spotkania (akceptacje 0/2 → 2/2, czat, grupy) | propozycja: plan minimum „zaproszenie linkiem” bez serwera (D8) | pełna wersja wymaga kont i aplikacji natywnej; `POMYSLY.md`, punkt 8 |
 | Wspólny licznik dla kilku urządzeń | propozycja | rozwiązuje go wariant B w `POMYSLY.md`, punkt 1 |
 | Układ na pół ekranu (Android, podzielony ekran z Uberem) | pomysł | dopasowanie kafelków do połowy wysokości ekranu |
+| Ostatni wynik po ponownym otwarciu (z godziną, bez zapytań) | wdrożone (1.9.0) | D1 |
+| Własne adresy docelowe (do 3 kafelków), dyktowanie głosowe, nawigacja do wpisanego adresu | wdrożone (1.9.0) | D5, D6 |
+| Osiedla na kafelkach z naszych granic, warstwa „Nazwy osiedli” | wdrożone (1.9.0) | 0 zł |
+| Kompas w środku róży | wdrożone (1.9.0) | D13 |
+| Plakietka korka, ★ przy najwyższej prędkości, „min”, białe napisy, numer wersji na dole | wdrożone (1.9.0) | D3, D4 |
+| Stała szerokość wiązki tras, przygaszone trasy przy korkach | wdrożone (1.9.0) | D7, D8 |
+| Wybór koloru stref popytu | wdrożone (1.9.0) | D14 |
+| Wybór środka transportu: auto albo rower (trasy rowerowe Google) | odłożone (D10) | `POMYSLY.md` |
+| Historia pomiarów do podejrzenia | pomysł (01.12.2026) | `POMYSLY.md` |
 | Historia płynności ruchu (zapis pomiarów do arkusza, wnioski: kierunek × godzina × dzień tygodnia) | pomysł | pierwotna idea; Google Apps Script i Arkusz Google, analiza BI |
 | Mapa płynności ruchu Wrocławia jako projekt organizacji pozarządowej | pomysł, niezatwierdzony | wymagałby decyzji zarządu organizacji, osobnego konta i celu statutowego; Google for Nonprofits oferuje kredyty na mapy |
 
@@ -568,8 +638,14 @@ Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.5.0)
 | Firebase w osobnym projekcie bez płatności (F1-A) | 0 zł zagwarantowane technicznie |
 | Wgrywanie na Netlify tylko po zakończeniu pakietu zmian | każde wgranie to 15 z 300 darmowych kredytów miesięcznie |
 | Doba i miesiąc liczników w czasie pacyficznym | tak liczy Google: limity dzienne i darmowe pule; liczniki zgadzają się z konsolą |
+| Osiedla liczone w telefonie z granic miasta, a nie z Google | nazwy zgodne z mapą i bez kosztów; Google zwraca ogólne dzielnice (decyzja 30.11.2026) |
+| Stałe miejsca przejazdów w pliku aplikacji, zamknięcia na żywo | Overpass odrzuca zapytania z przeglądarek (406) albo odpowiada minutami; plik działa od razu i bez internetu; zamknięcia i tak zależą tylko od pociągów (Transitous) |
+| Przewoźnik na pociągach jako skrót, bez logo | logo firm wymagają zgody właścicieli (D15) |
+| Ostatni wynik wraca bez automatycznego sprawdzenia | 0 zł; świeże dane na przycisk (D1) |
+| Kolory przejazdów zawsze, z pociągami pobieranymi przez warstwę „Tory i przejazdy” | właściciel woli od razu widzieć stan przejazdów; kosztem jest tylko transfer danych (E2) |
+| Warianty szczegółów jako tymczasowe kafelki, a nie stałe | 0 zapytań więcej i bez zaśmiecania listy własnych adresów (E1) |
 
-## 17. Stan testów (wersja 1.7.0)
+## 17. Stan testów (wersja 1.10.0)
 
 Test wersji 1.1.1 na wdrożonej stronie (2026-11-28, ok. 22:00, przeglądarka w aplikacji Claude na komputerze, widok telefonu 375×812, prawdziwy klucz):
 
@@ -714,12 +790,126 @@ Na telefonie, z internetem:
 - [ ] Panele: otwieranie i zamykanie, klucz w „Klucze API” (po zapisaniu nie znika po odświeżeniu), koszty w „Koszty i zużycie”, wgranie testowego pliku CSV w „Dane popytu”.
 - [ ] Test w trasie przy prawdziwych kursach.
 
+### Przegląd wersji 1.8.0 z właścicielem (30.11.2026, ok. 22:50 – 01.12.2026, ok. 0:30)
+
+Telefon właściciela (iPhone), wdrożona strona. Pełne wyniki z uwagami: arkusz „Róża kierunków 1.8.0: lista kontrolna” w Claude (zakładki: Lista kontrolna, Rozbieżności w dokumentacji, Decyzje i zmiany).
+
+| Obszar | Wynik |
+| --- | --- |
+| Wersja, aktualizacja, GitHub Pages (klucz działa) | OK |
+| Ikona PWA | **błąd**: litera „R” zamiast róży TAXI (prawdopodobnie skrót sprzed ikon; do ponownej instalacji) |
+| Kafelki, kolory, „wg prędkości”, „Zapisz” bez zapytań | OK; uwagi: „min”, osiedle przed ulicą, pełne nazwy, osiedla z naszej mapy, białe napisy → 1.9.0 |
+| Gwiazdka ★ | **błąd**: często niewidoczna → 1.9.0 (D3, większa) |
+| Szczegółowe trasy, Nawiguj | częściowo: numeracja 9/10, pogrubianie, własny adres → 1.9.0 |
+| Miejsce pomiaru (adres, punkt na mapie, GPS) | OK; uwaga: potwierdzenie pinezką → 1.9.0 |
+| Panele, klucz, odświeżanie, czcionka | OK |
+| Warstwy | częściowo: komunikacja nic nie pokazywała (usunięta), korki pod trasami, za gruba wiązka, przycisk „Odśwież popyt” zbędny → 1.9.0 |
+| Strefy popytu, granice stref | OK |
+| Pociągi i rogatki | częściowo: brak torów i przejazdów jako punktu odniesienia, kierunek jazdy → 1.9.0 (cały Wrocław) |
+| Wgrywanie popytu: błędny CSV, pobranie `popyt.json` | sprawdzone w kodzie: OK; pobieranie na iPhonie → 1.9.0 przez „Udostępnij” |
+| Koszty: licznik po „Sprawdź teraz”, pozycja pociągów | OK |
+| Nie sprawdzone | test CSV na telefonie (odłożony), panel kosztów w całości, tryb samolotowy, Yanosik (iPhone, nie dotyczy), konsola Google Cloud, nowy miesiąc, test w trasie |
+
+### Test wersji 1.9.0 przed wdrożeniem (2026-12-01)
+
+Symulowana przeglądarka (jsdom) z podstawionym Google i Transitous, bez prawdziwych zapytań, oraz zrzuty ekranu (Chromium, 390 px). 57 z 57 sprawdzeń OK. Dodatkowo w przeglądarce w aplikacji Claude: Overpass (główny serwer: błąd 406; zapasowy: pełne dane w ok. 5 min) i prawdziwy rozkład Transitous na 7:00–8:00 (pociągi przez 59 z 78 przejazdów, odchyłka 0–6 m). M.in.:
+
+| Obszar | Wynik |
+| --- | --- |
+| Wersja na dole strony, otwarcie bez zapytań, nowe nazwy warstw, brak komunikacji i „Odśwież popyt”, opis popytu pod warstwami | OK |
+| „Sprawdź teraz”: 8 tras, czas „min”, osiedla z granic (np. Muchobór Mały, Księże) zamiast „Fabryczna”, osiedle przed ulicą, długie nazwy mniejszą czcionką | OK |
+| ★ przy najwyższej prędkości, plakietka korka od +3 min | OK |
+| Ostatni wynik po ponownym otwarciu: bez zapytań, „przed chwilą”, z kafelkiem własnego adresu i szczegółami | OK |
+| Własny adres: nawigacja do wpisanego adresu, „Dodaj” = 1 trasa i kafelek 9, bez ★ i ramki, usuwanie ✕ | OK |
+| Szczegóły: warianty 10 i 11 (przy jednym własnym adresie), „Nawiguj” z numerami, osiedla, wyróżnianie wariantu, pole adresu | OK |
+| Wskazanie punktu: podpowiedź, pinezka i adres bez tras, Anuluj zostawia tryb wskazywania, Zapisz liczy 8 tras | OK |
+| Tory i przejazdy: znaki i tory bez pobierania pociągów, wyłączanie; prawdziwy plik: 63 przejazdy + Awicenny, 199 odcinków torów | OK |
+| Zamknięte rogatki: przejazd z pliku z nazwą ulicy, pociąg „KD D6 ▲”, panel, plakietka tylko na kafelku z przejazdem, pozycja w kosztach | OK |
+| Nazwy osiedli wł./wył., kolor stref (podgląd i zapis), trasy przygaszone przy korkach, wiązka o zmiennej grubości | OK |
+| Kompas (podświetla właściwy kafelek, nie otwiera panelu pomiaru), dyktowanie (z obsługą i bez), demo, brak błędów skryptu | OK |
+
+### Wdrożenie wersji 1.9.0 na Netlify (01.12.2026, ok. 1:15)
+
+Sprawdzone przez Claude w przeglądarce w aplikacji Claude zaraz po wgraniu:
+
+| Obszar | Wynik |
+| --- | --- |
+| `index.html` z `APP_VERSION` 1.9.0, `sw.js` z pamięcią `roza-v1.9.0` | OK |
+| Na serwerze: `osiedla-granice.json` (50 KB), `przejazdy.json` (15 KB), `osiedla.json`, `popyt.json`, `strefy.geojson`, manifest i ikony (w tym `apple-touch-icon.png`) | OK (wszystkie 200) |
+| Stopka „Róża kierunków · wersja 1.9.0” na dole strony | OK |
+| Nowa wersja nie łączy się z Overpass API | OK |
+| Stara ikona „R” na iPhonie | usunięta przez właściciela; nowa ikona do dodania z adresu Netlify (lista kontrolna, punkt 2) |
+
+### Test wersji 1.9.0 na telefonie właściciela (01.12.2026, ok. 1:30–2:10)
+
+iPhone, aplikacja z ekranu głównego. Pełne wyniki z komentarzami: arkusz w Claude, zakładka „Lista kontrolna 1.9.0”.
+
+| Obszar | Wynik |
+| --- | --- |
+| Wersja na dole, nowa ikona (nazwę skrótu właściciel zmienił na „Taxi”) | OK |
+| Kafelki: „min”, osiedle, ulica, pełne nazwy, białe napisy, ★, plakietka korka | OK („wszystko super”) |
+| Ostatni wynik po ponownym otwarciu | OK |
+| Własne adresy: kafelek 9, szczegóły, „Nawiguj”, ✕, nawigacja do wpisanego adresu | OK; pomysł: stuknięcie trasy na mapie otwiera kafelek → 1.10.0 |
+| Dyktowanie 🎤 | **błąd**: zgoda udzielona, brak wyniku → 1.10.0 (próba naprawy) |
+| Szczegółowe trasy: numery, pogrubianie | częściowo: warianty mają być kafelkami → 1.10.0 |
+| Wskazanie punktu z pinezką, kompas, korki pod trasami, wiązka, kolor stref, koszty | OK (kompas: „super opcja”; prośba o złotą ramkę najszybszego → 1.10.0) |
+| Nazwy osiedli wł./wył. | częściowo: z daleka za dużo napisów → 1.10.0 |
+| Tory i przejazdy | OK, prośba o kolory wg stanu → 1.10.0 |
+| Pociągi i rogatki | nie sprawdzone: o 1:27 brak pociągów pasażerskich w Transitous (noc) |
+| Tryb samolotowy | częściowo: aplikacja się otwiera, komunikat lokalizacji mylący → 1.10.0 |
+| Nowy miesiąc w kosztach, konsola Google Cloud, test w trasie | nie sprawdzone |
+
+### Test wersji 1.10.0 przed wdrożeniem (2026-12-01, ok. 2:30)
+
+Symulowana przeglądarka (jsdom) z podstawionym Google i Transitous oraz zrzuty ekranu (Chromium, 390 px): 67 z 67 sprawdzeń OK, w tym nowe: kafelki wariantów 10 i 11 (przy jednym własnym adresie) i ich szczegóły, znikanie po nowym pomiarze, stuknięcie trasy na mapie otwiera kafelek, złota ramka najszybszego, kolory znaków (czerwony/żółty przy pociągu, zielony bez pociągów) i legenda, najwyżej 16 nazw osiedli przy przybliżeniu 12 bez nakładania, komunikat bez internetu z godziną ostatniego wyniku, warstwa „Pociągi na żywo” osobno od rogatek, komunikat nocny.
+
+### Lista kontrolna po wdrożeniu wersji 1.10.0
+
+- [ ] Na dole „Róża kierunków · wersja 1.10.0”.
+- [ ] Szczegółowe trasy: pod różą 2 kafelki wariantów z numerami jak na mapie; stuknięcie pokazuje szczegóły i pogrubia wariant; po „Sprawdź teraz” znikają.
+- [ ] Stuknięcie trasy na mapie otwiera jej kafelek.
+- [ ] Najszybszy kafelek w złotej ramce; kompas podświetla na biało.
+- [ ] Znaki przejazdów: zielone, żółte przy pociągu w ciągu 30 min, czerwone przy zamknięciu; legenda pod warstwami (w dzień).
+- [ ] Nazwy osiedli: z daleka kilka największych, przy przybliżaniu więcej, bez nakładania.
+- [ ] 🎤 na iPhonie: wpisuje adres albo pokazuje przyczynę i otwiera klawiaturę.
+- [ ] Tryb samolotowy: komunikat „Brak internetu… ostatni wynik z …”.
+- [ ] Pociągi na żywo i Zamknięte rogatki w dzień (punkty 20–21 listy 1.9.0).
+- [ ] Nowy miesiąc w kosztach (po 9:00), test w trasie.
+
+### Lista kontrolna po wdrożeniu wersji 1.9.0 (wyniki: tabela wyżej)
+
+
+Na telefonie, z internetem (pełna lista z miejscem na wyniki: arkusz w Claude, zakładka „Lista kontrolna 1.9.0”):
+
+- [x] Na dole strony „Róża kierunków · wersja 1.9.0” (sprawdzone 01.12.2026 ok. 1:15).
+- [ ] Ikona: usuń starą (litera „R”) i dodaj aplikację ponownie; ikona róży z napisem TAXI.
+- [ ] „Sprawdź teraz”: czas z „min”, najpierw osiedle (nazwy z mapy osiedli), pod nim ulica, pełne nazwy; białe napisy.
+- [ ] ★ przy kafelku z najwyższym km/h; plakietka „korek +X′” przy korku od 3 min.
+- [ ] Zamknij aplikację całkowicie i otwórz: ostatni wynik z „sprzed X min”, licznik tras bez zmian.
+- [ ] Własny adres: wpisz, „Dodaj”, kafelek 9 z trasą; szczegóły i „Nawiguj” na tym kafelku; ✕ usuwa; przyciski Google Maps / Waze pod polem otwierają adres.
+- [ ] 🎤 przy polu adresu (na iPhonie może go nie być: wtedy mikrofon klawiatury).
+- [ ] Szczegółowe trasy: numery 9 i 10 (przy własnym adresie dalej), stuknięcie wiersza pogrubia trasę, „Nawiguj” z tymi numerami.
+- [ ] „Wskaż punkt na mapie”: podpowiedź, pinezka z adresem, „Anuluj” i ponowne wskazanie, „Zapisz” liczy trasy.
+- [ ] 🧭 Kompas: zgoda na czujniki (iPhone), strzałka i podświetlony kafelek zgodne z kierunkiem telefonu.
+- [ ] Warstwy: „Korki na ulicach” (trasy cienkie i przygaszone), „Nazwy osiedli” wł./wył., opis popytu pod warstwami, brak „Komunikacji miejskiej” i „Odśwież popyt”.
+- [ ] Wiązka tras przy miejscu pomiaru nie szersza niż ulica.
+- [ ] Ustawienia: kolor stref popytu (np. turkus), „Zapisz”, kolor zostaje po ponownym otwarciu.
+- [ ] Warstwa „Tory i przejazdy”: tory i białe znaki przejazdów z czerwonym ✕ (nazwy ulic przy dużym przybliżeniu); wyłączanie.
+- [ ] Pociągi na żywo (w dzień): pociągi ze strzałką kierunku i skrótem przewoźnika; w nocy komunikat o braku pociągów.
+- [ ] Zamknięte rogatki (w dzień): ✕ z godzinami przy zbliżającym się pociągu, panel tylko z przejazdami z pociągiem.
+- [ ] Plakietka rogatek tylko na kafelkach z przejazdem na trasie.
+- [ ] Koszty i zużycie: 14 pozycji, „liczone od 28.11” (do 1.12), końcówka klucza, chmurki rozwijane dotykiem, nowe pozycje osiedli i OpenStreetMap.
+- [ ] 1 grudnia po ok. 9:00 panel pokazuje grudzień od zera, a listopad w historii.
+- [ ] Google Cloud: limity tras (400) i adresów (500), zużycie w „Wskaźnikach” nie mniejsze niż w aplikacji, lista adresów w ograniczeniu klucza.
+- [ ] Tryb samolotowy: aplikacja się otwiera.
+- [ ] Test w trasie przy prawdziwych kursach.
+
 ## 18. Kontynuacja pracy w nowej rozmowie
 
 Na początku nowej rozmowy z Claude:
 
 1. Podepnij repozytorium projektu (albo dołącz `dokumentacja/DOKUMENTACJA.md`, `CHANGELOG.md`, w razie potrzeby `POMYSLY.md` i `strona/index.html`).
-2. Napisz: „Kontynuujemy projekt Róża kierunków, wersja 1.7.0. Chcę: [opis zmiany]. Pracuj na nowym branchu, zaktualizuj kod, wersję, CHANGELOG i dokumentację, potem otwórz pull request.”
+2. Napisz: „Kontynuujemy projekt Róża kierunków, wersja 1.10.0. Chcę: [opis zmiany]. Pracuj na nowym branchu, zaktualizuj kod, wersję, CHANGELOG i dokumentację, potem otwórz pull request.”
 3. Po scaleniu wgraj folder `strona` na hosting i sprawdź numer wersji w Ustawieniach.
 
 Pierwsze wdrożenie (Google Cloud, hosting, telefon) opisują sekcje 5, 8 i 13 tej dokumentacji.

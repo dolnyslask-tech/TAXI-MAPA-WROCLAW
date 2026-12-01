@@ -392,7 +392,7 @@ Jeśli wydawcą miałoby być Dolnośląskie Laboratorium Nowych Technologii, pr
 
 ---
 
-## 10. Rogatki: szacowane zamknięcia przejazdu (pilotaż: ul. Ibn Siny Awicenny)
+## 10. Rogatki: szacowane zamknięcia przejazdu (pilotaż: ul. Ibn Siny Awicenny; od 1.9.0 cały Wrocław z przejazdami z OpenStreetMap)
 
 ### Ustalenia (30.11.2026)
 
@@ -458,6 +458,22 @@ Właściciel zdecydował: na etapie testów (korzysta tylko administrator) pokaz
 Automat zapisze przy każdym przebiegu czas pracy (`Date.now()` na początku i końcu) oraz liczbę pobrań (licznik przy każdym `UrlFetch`). W Arkuszu powstaną kolumny: czas przebiegu, suma dnia, **% z 90 minut dziennie** oraz **% z 20 000 pobrań dziennie** (limity wspólne dla wszystkich skryptów administratora).
 
 ---
+
+## 13. Pomysły z przeglądu 1.8.0 (30.11–01.12.2026)
+
+Decyzje D1–D16 z przeglądu są w arkuszu „Róża kierunków 1.8.0: lista kontrolna” (zakładka „Decyzje i zmiany”); wdrożone w 1.9.0, poza punktami niżej.
+
+### 13.1 Środek transportu: auto albo rower (D10, odłożone)
+
+- **Pomysł właściciela:** przy wyborze miejsca pomiaru przełącznik Auto / Rower; przy rowerze trasy z Google dla roweru (z drogami rowerowymi), żeby warstwa „Trasy rowerowe” miała sens.
+- **Co trzeba sprawdzić przed wdrożeniem:** czy Routes API zwraca trasy rowerowe (`BICYCLE`) w Polsce i w jakiej taryfie są liczone (bez korków to zwykle tańsza taryfa niż trasy z korkami). Kolory „wg korków” dla roweru nie mają sensu, więc zostałby tylko tryb „wg prędkości” z innymi progami.
+- **Decyzja 01.12.2026:** później; najpierw narzędzie dla kierowców.
+
+### 13.2 Historia pomiarów (pomysł)
+
+- **Pomysł właściciela:** podgląd wcześniejszych pomiarów (miejsce, godzina, czasy w 8 kierunkach).
+- **Wariant bez kosztów:** zapis ostatnich np. 20 pomiarów w pamięci telefonu (bez tras, same liczby: ok. 1 KB na pomiar) i lista w panelu; po wdrożeniu kont (punkt 1) wspólna historia w Firebase.
+- Łączy się z pomysłem „Historia płynności ruchu” (kierunek × godzina × dzień tygodnia) z `DOKUMENTACJA.md`, sekcja 15.
 
 ## Źródła (sprawdzone 2026-11-29 i 2026-11-30)
 
