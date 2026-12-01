@@ -454,7 +454,7 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
 .frm{position:absolute;transform:translate(-50%,-50%);display:flex;flex-direction:column;align-items:center;cursor:pointer}
 .frm>span{width:28px;height:28px;border-radius:50%;background:#7c4dff;color:#fff;border:2px solid #fff;display:flex;align-items:center;justify-content:center;font:800 11px var(--font)}
 .frm>b{margin-top:2px;font:700 10px var(--font);color:#fff;background:rgba(11,16,19,.75);padding:0 4px;border-radius:5px;white-space:nowrap}
-.frm.old>span{background:#6b7780}.orb-f>span:first-child{background:#7c4dff;color:#fff;font-weight:800}.orb-f.old>span:first-child{background:#6b7780}
+.orb-f>span:first-child{color:#fff;font-weight:800}
 .mebar{display:flex;justify-content:flex-end;margin:6px 0 0}.mebar button{min-height:36px;padding:4px 12px}
 .sharebar{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0;padding:8px 10px;border-radius:10px;background:rgba(124,77,255,.16);border:1px solid rgba(124,77,255,.5);font-size:13px}
 .sharebar>span{flex:1;min-width:180px}.sharebar button{min-height:34px;padding:4px 12px}.sharebar.ask{background:rgba(245,197,66,.16);border-color:var(--mid)}.sharebar .row{width:100%}.sharebar .sherr{width:100%;color:var(--bad)}
@@ -594,7 +594,7 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
     <div class="pbody" id="placesBox"></div>
   </details>
   <details id="socPane" class="pane" name="pane" hidden>
-    <summary><span class="pi" aria-hidden="true">👥</span>Znajomi i plemię<span class="ps" id="socSum">znajomi i plemię</span></summary>
+    <summary><span class="pi" aria-hidden="true">👥</span>Ekipa<span class="ps" id="socSum">znajomi i plemię</span></summary>
     <div class="pbody"><div id="socMain"></div><div id="chatView" class="chat" hidden></div></div>
   </details>
   <details id="settings" class="pane" name="pane">
@@ -3391,7 +3391,7 @@ function renderOrbit(){
   items.filter(x=>x.kind==="p").sort((x,y)=>x.b-y.b).forEach(({p,b:deg})=>{ const q=put(deg), km=kmBetween(ref,p.pos), pt=last&&!last.demo&&last.placeT&&last.placeT[p.id];
     html.push(`<button type="button" class="orb-i${pt?" withm":""}" data-p="${esc(p.id)}" style="left:${q[0].toFixed(1)}px;top:${q[1].toFixed(1)}px" aria-label="${esc(p.name+": "+(pt?mm(pt.t)+" min, ":"")+km.toFixed(1).replace(".",",")+" km "+dirName(deg))}">${placeIcon(p)}${pt?`<span class="opm ${placeCls(pt)}">${mm(pt.t)}′</span>`:""}</button>`); });
   items.filter(x=>x.kind==="f").sort((x,y)=>x.b-y.b).forEach(({f,uid,l,b:deg})=>{ const q=put(deg), km=kmBetween(ref,l.pos), old=Date.now()-l.at>SOC.STALE_MS;
-    html.push(`<button type="button" class="orb-i orb-f${old?" old":""} withm" data-fu="${esc(uid)}" style="left:${q[0].toFixed(1)}px;top:${q[1].toFixed(1)}px" aria-label="${esc(fName(f)+": "+km.toFixed(1).replace(".",",")+" km "+dirName(deg)+", "+ageText(l.at))}"><span>${esc(initials(fName(f)))}</span><span class="opm">${km<10?km.toFixed(1).replace(".",","):Math.round(km)} km</span></button>`); });
+    html.push(`<button type="button" class="orb-i orb-f${old?" old":""} withm" data-fu="${esc(uid)}" style="left:${q[0].toFixed(1)}px;top:${q[1].toFixed(1)}px" aria-label="${esc(fName(f)+": "+km.toFixed(1).replace(".",",")+" km "+dirName(deg)+", "+ageText(l.at))}"><span style="background:${fColor(uid,l.at)}">${esc(initials(fName(f)))}</span><span class="opm">${km<10?km.toFixed(1).replace(".",","):Math.round(km)} km</span></button>`); });
   orb.innerHTML=html.join("");
   orb.querySelectorAll(".orb-i[data-p]").forEach(e=>e.onclick=ev=>{ ev.stopPropagation(); openPlace(e.dataset.p); });
   orb.querySelectorAll(".orb-f").forEach(e=>e.onclick=ev=>{ ev.stopPropagation(); openFriendCard(e.dataset.fu); });
@@ -3457,6 +3457,11 @@ const otherOf=f=>f.m[0]===myUid()?f.m[1]:f.m[0];
 const fName=f=>(f.names&&f.names[otherOf(f)])||"znajomy";
 const initials=n=>String(n||"?").trim().split(/\s+/).map(w=>w.charAt(0)).join("").slice(0,2).toUpperCase()||"?";
 const ageText=t=>{ const s=Math.max(0,Math.round((Date.now()-t)/1000)); return s<45?"teraz":s<3600?Math.max(1,Math.round(s/60))+" min temu":s<86400?Math.round(s/3600)+" h temu":fmtWhen(t); };
+/* Kolor znajomego (decyzja właściciela 01.12.2026 17:33): każdy znajomy ma swój stały odcień (z identyfikatora konta),
+   im dłużej nie było nowej pozycji, tym ciemniejszy (od świeżej do 30 min). */
+const F_HUES=[265,200,330,25,150,48,0,180,295,110];
+const fHue=uid=>{ let h=0; String(uid).split("").forEach(c=>{ h=(h*31+c.charCodeAt(0))>>>0; }); return F_HUES[h%F_HUES.length]; };
+const fColor=(uid,at)=>{ const k=at?Math.min(1,Math.max(0,(Date.now()-at)/(30*60000))):1; return `hsl(${fHue(uid)} 70% ${Math.round(60-k*38)}%)`; };
 const recvMap=()=>readJSON("friendRecv")||{};
 const recvOn=uid=>recvMap()[uid]!==false;
 const seenMap=()=>readJSON("chatSeen")||{};
@@ -3554,7 +3559,7 @@ function drawFriends(){ try{
   if(friendsLayer){ friendsLayer.setMap(null); friendsLayer=null; }
   if(!gmap||!friendsLyr()||!isTester()) return; const list=friendLocs(); if(!list.length) return;
   friendsLayer=mapLayer(px=>list.map(({f,uid,l})=>{ const q=px(l.pos), old=Date.now()-l.at>SOC.STALE_MS;
-      return `<div class="frm${old?" old":""}" data-fu="${esc(uid)}" role="button" tabindex="0" style="left:${q.x}px;top:${q.y}px" aria-label="${esc(fName(f)+", "+ageText(l.at))}"><span>${esc(initials(fName(f)))}</span><b>${esc(fName(f))} · ${esc(ageText(l.at))}</b></div>`; }).join(""),
+      return `<div class="frm${old?" old":""}" data-fu="${esc(uid)}" role="button" tabindex="0" style="left:${q.x}px;top:${q.y}px" aria-label="${esc(fName(f)+", "+ageText(l.at))}"><span style="background:${fColor(uid,l.at)}">${esc(initials(fName(f)))}</span><b>${esc(fName(f))} · ${esc(ageText(l.at))}</b></div>`; }).join(""),
     e=>{ const m=e.target.closest(".frm"); if(m){ e.stopPropagation(); openFriendCard(m.dataset.fu); } });
  }catch(e){ console.warn("Warstwa znajomych niedostępna:",e); } }
 function openFriendCard(uid){
@@ -3609,7 +3614,7 @@ async function inviteEmail(kind){
   const t=soc.tribe, id=kind==="t"?`t_${t.id}_${email}`:`f_${myUid()}_${email}`;
   const data={kind:kind==="t"?"tribe":"friend",from:myUid(),fromName:myName(),toEmail:email,toUid:"",tribe:kind==="t"?t.id:"",tribeName:kind==="t"?t.name:"",at:Date.now()};
   try{ await fsSet(fsRef("invites",id),data,"zaproszenia: wysłanie"); inp.value="";
-    socNote(`Zaproszenie zapisane. ${email} zobaczy je po zalogowaniu się tym adresem w panelu „👥 Znajomi”. Aplikacja nie wysyła e-maili: daj znać tej osobie.`,true); }
+    socNote(`Zaproszenie zapisane. ${email} zobaczy je po zalogowaniu się tym adresem w panelu „👥 Ekipa”. Aplikacja nie wysyła e-maili: daj znać tej osobie.`,true); }
   catch(e){ socNote("Nie wysłano: "+fsErr(e)); }
 }
 async function inviteAccept(i){
@@ -3765,7 +3770,7 @@ async function chatReport(mid,btn){ const c=soc.chat, m=c&&c.msgs.find(x=>x.id==
   try{ await fsSet(fb.F.doc(fb.F.collection(fb.db,"abuse")),{kind:c.kind,chat:c.id,msg:mid,text:String(m.text||"").slice(0,500),img:!!m.img,author:m.uid,authorName:m.name||"",by:myUid(),at:Date.now()},"czat: zgłoszenie");
     btn.textContent="Zgłoszono"; btn.disabled=true; }catch(e){ $("chNote").textContent="Nie zgłoszono: "+fsErr(e); } }
 
-/* ---- panel „👥 Znajomi” ---- */
+/* ---- panel „👥 Ekipa” (nazwa: decyzja właściciela 01.12.2026 17:33) ---- */
 function socNote(t,ok){ soc.note=t||""; soc.noteOk=!!ok; renderSoc(); clearTimeout(socNote.t); if(t) socNote.t=setTimeout(()=>{ if(soc.note===t){ soc.note=""; renderSoc(true); } },12000); }
 async function saveNick(){
   const v=String($("socNick").value||"").trim().slice(0,24); if(!v){ socNote("Wpisz nazwę."); return; }
@@ -3789,7 +3794,7 @@ function renderSoc(soft){
   const keep={}; ["socNick","frEmail","frCode","tbEmail","tbName"].forEach(id=>{ const e=$(id); if(e) keep[id]=e.value; });
   const shareOn=store.get("shareOn","0")==="1", d=shareDay();
   const fRow=f=>{ const o=otherOf(f), l=soc.locs[o], sh=!!(f.share&&f.share[uid]), they=!!(f.share&&f.share[o]), u=unread("f_"+f.id,f.last);
-    return `<div class="frow"><span class="fav">${esc(initials(fName(f)))}</span><div class="fmain"><b>${esc(fName(f))}</b>
+    return `<div class="frow"><span class="fav" style="background:${fColor(o,l&&l.at)}">${esc(initials(fName(f)))}</span><div class="fmain"><b>${esc(fName(f))}</b>
       <small>${they?`udostępnia Ci lokalizację${l?` · ${esc(ageText(l.at))}`:" · teraz nie wysyła"}`:"nie udostępnia Ci lokalizacji"}</small>
       <label class="check"><input type="checkbox" data-fsh="${esc(f.id)}"${sh?" checked":""}> Udostępniaj moją lokalizację</label>
       <label class="check"><input type="checkbox" data-frv="${esc(o)}"${recvOn(o)?" checked":""}${they?"":" disabled"}> Pokazuj na mapie i orbicie</label></div>

@@ -110,9 +110,9 @@ Panel Konto pokazuje e-mail i etykiety: rola, stan konta, klucz (końcówka i sk
 
 **📣 Ogłoszenia** od administratora (czerwona kropka = nowe) i **🧾 Zużycie użytkownika**: zużycie konta w miesiącu, limit, ile zostało i zestawienia od administratora (monitorowanie, nie rachunek).
 
-**👥 Znajomi i plemię (od 1.13.0, tylko testerzy).** Panel pojawia się, gdy administrator oznaczy konto jako tester.
+**👥 Ekipa: znajomi, lokalizacja, plemię i czat (od 1.13.0, tylko testerzy).** Panel pojawia się, gdy administrator oznaczy konto jako tester.
 - **Dodaj znajomego:** „+ Dodaj znajomego” → e-mail (znajomy zobaczy zaproszenie w tym panelu po zalogowaniu; aplikacja nie wysyła e-maili) albo kod od znajomego; „Mój kod i link” → „Wyślij link” (np. SMS-em). Kto otworzy link albo wpisze kod, od razu jest Twoim znajomym.
-- **Lokalizacja:** zaznacz przy znajomym „Udostępniaj moją lokalizację”. U góry pojawi się pasek „📡 Udostępniasz lokalizację” z przyciskiem „Wyłącz”. Pozycja idzie tylko przy otwartej aplikacji (co 15 s w jeździe, co 10 min na postoju). Po 8 h aplikacja zapyta, czy dalej udostępniać. Znajomi, którzy udostępniają Tobie, są fioletowymi kółkami na mapie i na orbicie (szare: pozycja starsza niż 5 min).
+- **Lokalizacja:** zaznacz przy znajomym „Udostępniaj moją lokalizację”. U góry pojawi się pasek „📡 Udostępniasz lokalizację” z przyciskiem „Wyłącz”. Pozycja idzie tylko przy otwartej aplikacji (co 15 s w jeździe, co 10 min na postoju). Po 8 h aplikacja zapyta, czy dalej udostępniać. Znajomi, którzy udostępniają Tobie, są kółkami z inicjałami na mapie i na orbicie: każdy w swoim kolorze, tym ciemniejszym, im dłużej nie było nowej pozycji (do 30 min).
 - **Plemię:** „+ Załóż plemię” (nazwa, znak ze zdjęcia) albo „Lista plemion” → „Poproś o dołączenie”. Administrator plemienia przyjmuje prośby, zaprasza e-mailem albo spośród znajomych, nadaje rolę administratora i usuwa członków. Jedno plemię na osobę, do 50 członków.
 - **Czat:** 💬 przy znajomym albo „🏕 Czat plemienia”. Wiadomości znikają po 30 dniach. „Zgłoś” wysyła wiadomość do administratora.
 - **Moja lokalizacja:** niebieska kropka na mapie i „◎ Do mnie” nad warstwami (dla wszystkich).

@@ -141,6 +141,9 @@ const click=async(el,ms=250)=>{ el.click(); await sleep(ms); };
   const rv=B.d.querySelector('[data-frv="aa1"]'); rv.checked=false; rv.dispatchEvent(new B.w.Event('change')); await sleep(50);
   ok(!B.d.querySelector('#orbit .orb-f')&&!B.w.eval('friendsLayer'),'„Pokazuj na mapie” wyłączone: znika z mapy i orbity');
   rv.checked=true; rv.dispatchEvent(new B.w.Event('change')); await sleep(50);
+  const c0=B.w.eval('fColor("aa1",Date.now())'), c1=B.w.eval('fColor("aa1",Date.now()-20*60000)'), c2=B.w.eval('fColor("bb2",Date.now())');
+  ok(/60%\)$/.test(c0)&&/35%\)$/.test(c1)&&c0!==c2&&B.d.querySelector('#orbit .orb-f span').style.background,'kolor znajomego: własny odcień, ciemniejszy z wiekiem pozycji ('+c0+' → '+c1+'; inny znajomy '+c2+')');
+  ok(/Ekipa/.test(B.d.querySelector('#socPane summary').textContent),'panel nazywa się „Ekipa”');
   // przypomnienie po 8 h (bez wyłączania)
   A.w.localStorage.setItem('shareStart',String(A.T()-9*3600000)); A.w.eval('paintShareBar()');
   ok($(A,'shareBar').classList.contains('ask')&&/ponad 8 godzin/.test($(A,'shareBar').textContent)&&A.w.localStorage.getItem('shareOn')==='1','po 8 h pytanie, udostępnianie dalej włączone');
