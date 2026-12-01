@@ -213,7 +213,7 @@ Cel: od razu widać, ile kosztuje miesiąc, skąd to się bierze i jak wygląda 
 
 ## 4. Korki na ulicach: co już mamy i co można dodać (D6)
 
-**Już mamy:** każde „Sprawdź teraz” liczy trasy Google z aktualnymi korkami (tryb z ruchem drogowym). To najdokładniejsza informacja dla naszych 8 kierunków.
+**Już mamy:** każde „Sprawdź najszybszą trasę” liczy trasy Google z aktualnymi korkami (tryb z ruchem drogowym). To najdokładniejsza informacja dla naszych 8 kierunków.
 
 **Można dodać bez kosztów:** warstwę korków Google na mapie aplikacji. Wszystkie ulice dostają kolory (zielony, pomarańczowy, czerwony), a Google odświeża je automatycznie. Według zasad rozliczeń Google interakcje z mapą, w tym przełączanie warstw, nie generują dodatkowych wczytań mapy, więc warstwa nie zmienia kosztów. Propozycja: przełącznik „Korki na ulicach” w legendzie.
 
@@ -344,7 +344,7 @@ A otwiera link → „Akceptuję” → aplikacja pokazuje „Spotkanie ustalone
 ```
 
 - Prywatność: położenie trafia tylko do osoby, której sam wysyłasz link; jest zaokrąglone; nic nie jest przechowywane na serwerze; link wygasa.
-- Koszt: ok. 6 tras na spotkanie (mniej niż jedno „Sprawdź teraz”).
+- Koszt: ok. 6 tras na spotkanie (mniej niż jedno „Sprawdź najszybszą trasę”).
 - Ograniczenia: nie ma automatycznych powiadomień ani czatu (rolę czatu pełni komunikator, którym wysyłacie linki); grupy tylko ręcznie.
 - Pracochłonność: mała do średniej, nowa wersja 1.x.
 
@@ -507,15 +507,7 @@ Konto daje trzy nowe możliwości: dane wracają po latach na dowolnym urządzen
 
 ### K1. Ostatnie trasy i porównanie „wtedy → teraz” (wdrożone w 1.12.0; dawniej „zapisane róże”)
 
-Wdrożenie różni się od propozycji: każdy pomiar zapisuje się sam (do 20), bez nazwy; porównanie nie tworzy nowego zapisu. Zostaje na później: nazwy pomiarów i przypomnienie o godzinie.
-
-
-- **Zapisz wynik:** przycisk „Zapisz różę” po pomiarze; nazwa (np. „Dworzec, przed zmianą”), miejsce pomiaru, godzina, odległość i dla każdego kierunku: czas, korek, prędkość, dystans, osiedle, ulica, punkt docelowy. Bez śladów tras (mniej danych, ok. 2 KB na zapis). W koncie: `users/{uid}/roses/{id}`.
-- **Wróć i sprawdź ponownie:** lista „Zapisane róże” (w 👤 albo osobny panel); „Sprawdź ponownie” mierzy z tego samego miejsca i do tych samych punktów (8 tras, jak „Sprawdź teraz”).
-- **Porównanie:** karta z różnicą dla każdego kierunku (pasek wtedy / pasek teraz, −3′ na zielono, +2′ na czerwono), średnia zmiana, „najlepszy kierunek 5 → 3”; zapis porównania jako nowej róży.
-- **Planowanie:** zapis wieczorem („jutro 7:30 z domu”) i rano jedno stuknięcie z porównaniem; później przypomnienie o godzinie.
-- **Koszt:** zapis 1 zapis Firestore; ponowne sprawdzenie = 8 tras (jak zwykły pomiar). Limit np. 50 zapisanych róż na konto.
-- **Prywatność:** zapis zawiera miejsce pomiaru, więc tylko na wyraźne „Zapisz”, z możliwością usunięcia; widzi tylko właściciel (zasady Firestore).
+Zapis przyciskiem „💾 Zapisz pomiar” (automatycznie poprzedni pomiar przy nowym miejscu pomiaru i przed wyszukaniem miejsc), nazwa, „▶ Odtwórz i porównaj z teraz” z kartą różnic, usuwanie; do 20 zapisów w telefonie i w koncie. Zostaje na później: przypomnienie o godzinie („jutro 7:30 z domu”) i statystyki (K8).
 
 ### K2–K10. Inne funkcje związane z kontami
 
@@ -533,3 +525,32 @@ Wdrożenie różni się od propozycji: każdy pomiar zapisuje się sam (do 20), 
 
 **Nowe w 1.12.0:** tryb „Najbliższe miejsca z Google Maps” (słowo kluczowe i filtry). **Dalej (Claude):** kolejne tryby wyszukiwania (kategorie Google, zapamiętane wyszukiwania), K8 (statystyki najlepszych kierunków o danej godzinie z Ostatnich tras), nazwy pomiarów w Ostatnich trasach, moderacja zgłoszeń (zgłoś nadużycie). Przed szerszym udostępnieniem: regulamin i polityka prywatności (punkt 9).
 
+
+---
+
+## Następny etap (zgłoszone 01.12.2026 ok. 16:00, do wdrożenia w kolejnej rozmowie)
+
+Stan: **zaakceptowane do realizacji, niewdrożone.** Bez serwera, na Firebase (plan Spark), bez AI.
+
+### N1. Moja lokalizacja na żywo na mapie
+- Niebieska, pulsująca mała kropka w miejscu, gdzie jest telefon (`navigator.geolocation.watchPosition`), aktualizowana co kilka sekund, tylko przy otwartej aplikacji. 0 zł (GPS telefonu, nic nie trafia do Google ani do bazy).
+- Do ustalenia: czy kropka ma się pojawiać zawsze, czy tylko przy włączonej warstwie „Moja lokalizacja” (domyślnie włączona?).
+
+### N2. Znajomi i udostępnianie lokalizacji
+- Nowa rozwijana sekcja **„👥 Znajomi”**: lista znajomych, zaproszenia (wyślij po e-mailu albo z plemienia, przyjmij / odrzuć).
+- **Profil znajomego:** wyraźny stan „udostępnia Ci lokalizację: tak / nie”; przełączniki **„Udostępniaj moją lokalizację temu znajomemu”** i **„Odbieraj lokalizację znajomego na mapie”** (drugi aktywny tylko, gdy znajomy udostępnia).
+- Znajomi na **orbicie** (jak Moje miejsca: kierunek wobec miejsca pomiaru, odległość, wiek pozycji) i na mapie.
+- Technicznie: `friends/{para}` (zaproszenie, akceptacja), `locations/{uid}` (ostatnia pozycja, czas; zapis najwyżej co 30–60 s przy otwartej aplikacji, tylko gdy ktoś ma udostępnianie), zasady: pozycję czyta tylko znajomy, któremu udostępniono. Koszt: zapisy i odczyty w limicie Spark (do policzenia przy N osobach).
+- Do ustalenia: częstotliwość wysyłania pozycji, automatyczne wyłączenie udostępniania po czasie (np. 8 h), czy pokazywać znajomych tylko z udostępnieniem obustronnym. RODO: lokalizacja na żywo to dane wrażliwe w praktyce: zgoda w aplikacji, wpis w polityce prywatności.
+
+### N3. Plemiona
+- Każdy może **założyć plemię** i zapraszać członków (jak w grze plemiona.pl): założyciel (i ewentualnie zastępcy) przyjmuje i usuwa członków.
+- Z listy członków plemienia można **zaprosić do znajomych** (dodanie po akceptacji drugiej strony).
+- Technicznie: `tribes/{id}` (nazwa, założyciel, członkowie, role), zaproszenia i prośby o dołączenie.
+- Do ustalenia: czy jedna osoba może być w kilku plemionach, limit członków, role (założyciel, zastępca, członek), nazwa i znak plemienia.
+
+### N4. Czat
+- **Czat między znajomymi** (1 na 1) i **czat plemienny**, w sekcji „Znajomi”.
+- Technicznie: `chats/{id}/messages` (tekst, autor, czas), odczyt tylko uczestników; nasłuch na żywo przy otwartym czacie; liczba nieprzeczytanych na przycisku.
+- Koszt: każda wiadomość = 1 zapis; każde wczytanie = odczyty wiadomości (limit Spark 50 000 odczytów dziennie dla całego projektu: przy aktywnych czatach trzeba ograniczyć historię, np. 50 ostatnich).
+- Do ustalenia: zdjęcia w czacie (tak/nie), usuwanie wiadomości, moderacja i zgłaszanie nadużyć (regulamin), powiadomienia (bez serwera tylko przy otwartej aplikacji).

@@ -2,19 +2,18 @@
 
 **Aktualna wersja: 1.12.0** · stan na 2026-12-01
 
-> Główna, aktualna dokumentacja jest w repozytorium `dolnyslask-tech/TAXI-MAPA-WROCLAW` (folder `dokumentacja`). Aplikacja działa pod dwoma adresami: Netlify (https://peppy-fox-ecfa2a.netlify.app, wgrywanie ręczne folderu `strona`) i GitHub Pages (https://dolnyslask-tech.github.io/TAXI-MAPA-WROCLAW/, automatycznie po scaleniu do `main`). Folder `strona` na komputerze = wersja **1.12.0** (dostęp po zalogowaniu, stan konta i limity, Ostatnie trasy, Moje miejsca, zgłoszenia z drogi, popyt od kierowców, ogłoszenia, rozliczenia), **do wgrania na Netlify**. Na Netlify działa 1.11.0 z kontami (wgrana ok. 12:15). Zasady Firestore dla 1.12.0 już opublikowane (zgodne z 1.11.0). Projekt Firebase `roza-konta` (konto dolnyslask.tech, plan Spark). Repozytorium: pull request #5 z wersją 1.10.0 czeka na scalenie do `main` (po scaleniu GitHub Pages zaktualizuje się sam); 1.11.0 trafi tam kolejnym pull requestem. Kopia w repozytorium: bez adresów e-mail i danych prywatnych kont.
+> Aplikacja: **https://peppy-fox-ecfa2a.netlify.app** (Netlify, ręczne wgrywanie folderu `strona`). Repozytorium `dolnyslask-tech/TAXI-MAPA-WROCLAW` (pull request #6 z wersją 1.12.0 czeka na scalenie); GitHub Pages bez tras, bo klucz Map jest ograniczony do Netlify. Firebase: projekt `roza-konta` (konto dolnyslask.tech, plan Spark). Kopia w repozytorium: bez adresów e-mail i danych prywatnych kont.
 
 > Ten plik zawsze opisuje **aktualną** wersję narzędzia. Historia zmian jest w `CHANGELOG.md`.
 > Dokumentacja jest prowadzona wyłącznie w plikach .md (od 2026-11-29). Większe pomysły i propozycje z researchem są w `POMYSLY.md`.
 
 ---
 
-
-> **Przewodnik dla użytkowników i administratora:** `nawigacja.md` (szybki start, mapa ekranu, kafelek, konto, panel administratora, koszty).
+> **Przewodnik dla użytkowników i administratora:** `nawigacja.md` (szybki start, ekran, konto, panel administratora, koszty, wgrywanie na Netlify). Szkic regulaminu i polityki prywatności: `regulamin-i-prywatnosc-SZKIC.md`.
 
 ## 1. Do czego służy
 
-**Taxi Radar** (nazwa ujednolicona w 1.12.0: napis u góry, tytuł, nazwa pod ikoną, stopka i dokumentacja; wcześniej „Róża kierunków”, „Róża Taxi”, „Taxi”) to aplikacja na telefon dla kierowcy taxi i przewozu osób, np. Ubera, a także dla kierowców dostaw. Po naciśnięciu jednego przycisku pokazuje, ile minut zajmie dojazd w każdym z 8 kierunków (jak na róży wiatrów) i gdzie są korki. Dzięki temu w 10 sekund na przyjęcie kursu kierowca wie, czy dany kierunek jest płynny.
+**Taxi Radar** (do 1.11.0 „Róża kierunków”) to aplikacja na telefon dla kierowcy taxi i przewozu osób, np. Ubera, a także dla kierowców dostaw. Po naciśnięciu jednego przycisku pokazuje, ile minut zajmie dojazd w każdym z 8 kierunków (jak na róży wiatrów) i gdzie są korki; może też znaleźć najbliższe miejsca z Google Maps (np. warsztat) w każdym kierunku. Dzięki temu w 10 sekund na przyjęcie kursu kierowca wie, czy dany kierunek jest płynny.
 
 Decyzję podejmuje się na podstawie **kafelków**. Mapa jest tylko poglądowa.
 
@@ -22,42 +21,42 @@ Narzędzie może też obsługiwać osoba z boku, np. dyspozytor: miejsce pomiaru
 
 ### Zasada: narzędzie autonomiczne
 
-- Aplikacja działa **samodzielnie**. Na co dzień korzysta tylko z usług na kontach administratora: Netlify albo GitHub Pages (plik aplikacji), Google Maps Platform (trasy, adresy, mapa), od 1.11.0 Firebase (konta i zapis danych, po dodaniu konfiguracji), a w planach Apps Script z Arkuszem Google (dziennik zużycia). Przy włączonej warstwie „Zamknięte rogatki” także z bezpłatnej, otwartej usługi bez klucza: Transitous (pociągi). Tory i przejazdy z OpenStreetMap są w pliku aplikacji.
-- **Bez sztucznej inteligencji:** żaden element codziennego działania nie używa modelu AI ani Claude. Wszystkie obliczenia (kierunki, przycinanie tras, wybór najlepszych, osiedla, strefy popytu, rogatki, katalog utrudnień, koszty) wykonuje kod w telefonie.
-- **Administrator** (właściciel) zarządza kluczami, limitami, kosztami i od 1.11.0 kontami użytkowników (rola, przydzielony klucz) w panelu Konto.
+- Aplikacja działa **samodzielnie**. Na co dzień korzysta tylko z usług na kontach administratora: Netlify (plik aplikacji), Google Maps Platform (trasy, adresy, mapa, wyszukiwanie miejsc), Firebase (konta i dane kont), a w planach Apps Script z Arkuszem Google (dziennik zużycia). Przy włączonej warstwie „Zamknięte rogatki” także z bezpłatnej, otwartej usługi bez klucza: Transitous (pociągi). Tory i przejazdy z OpenStreetMap są w pliku aplikacji.
+- **Bez sztucznej inteligencji:** żaden element codziennego działania nie używa modelu AI ani Claude. Wszystkie obliczenia (kierunki, przycinanie tras, wybór najlepszych, osiedla, strefy popytu, rogatki, katalog utrudnień, orbita, porównania, koszty) wykonuje kod w telefonie.
+- **Administrator** (właściciel) zarządza kluczami, limitami, kosztami i kontami (rola, klucz, stan konta, limity), ogłoszeniami i danymi popytu od kierowców w aplikacji.
 - **Claude** służy wyłącznie do rozwoju: nowe wersje, poprawki, dokumentacja.
 - **Jawność kosztów:** każdy koszt i każdy limit jest opisany w panelu „Koszty i zużycie” (sekcja 8).
 
 ## 2. Co widzi użytkownik
 
+Ekran od góry do dołu (telefon; na szerokim ekranie mapa jest z boku).
+
 | Element | Co pokazuje |
 | --- | --- |
-| 8 kafelków (siatka 3×3) | kierunek z numerem 1–8, czas dojazdu z dopiskiem „min”, **najpierw osiedle** (z naszych granic 48 osiedli Wrocławia; poza Wrocławiem nazwa z Google), **pod nim ulica** w punkcie docelowym, pełne nazwy w dwóch liniach, dystans; na dole po lewej procent pozostałej trasy, po prawej średnia prędkość w km/h. Wszystkie napisy białe z cieniem (od 1.9.0) |
-| Kolor kafelka | do wyboru w Ustawieniach: **wg korków** (zielony = płynnie, żółty = wolniej, czerwony = korek, względem normalnego ruchu) albo **wg prędkości** (zielony ≥ 45 km/h, pomarańczowy 30–45 km/h, czerwony < 30 km/h) |
-| Gwiazdka ★ i złota ramka | kierunek z **najwyższą średnią prędkością**, także gdy ma korek (od 1.9.0); od 1.10.0 ten kafelek ma też złotą ramkę, żeby nie mylił się z białym podświetleniem kompasu |
-| Biała ramka | najlepsze kierunki: bez korka i co najmniej 85% prędkości najszybszego z nich (może być kilka) |
-| Plakietki u góry kafelka | **„korek +4′”** od +3 min korka (pomarańczowa, od +8 min ciemnoczerwona) oraz plakietka rogatek (niżej); czasu i kolejności kafelków nie zmieniają |
-| Stuknięcie w kafelek | panel szczegółów kierunku: wybrana trasa jako karta z czasem, dystansem, prędkością i korkiem, a **w tej samej karcie przyciski Google Maps i Waze** (na Androidzie także „Inna aplikacja”; od 1.11.0 przy trasie, bez osobnego bloku „Nawiguj” i bez opisów drobnym drukiem) oraz **katalog utrudnień** (niżej); przycisk „Szczegółowe trasy” (2 dodatkowe punkty po obu stronach, numerowane kolejnymi wolnymi numerami, np. 9 i 10; każdy wariant ma własne przyciski nawigacji); stuknięcie wariantu wybiera go: pogrubia trasę na mapie i pokazuje jego katalog; pobrane szczegóły są zapamiętane do następnego „Sprawdź teraz”; od 1.11.0 bez pola własnego adresu (jest tylko pod kafelkami) |
-| Katalog utrudnień (od 1.11.0) | w karcie wybranej trasy, w kolejności jazdy (km od miejsca pomiaru): **przejazdy kolejowe** na trasie ze stanem przy dojeździe (otwarty: brak pociągów osobowych w prognozie / możliwe zamknięcie / prawdopodobnie zamknięty z czasem czekania i pociągiem / poza zakresem prognozy) z dopiskiem, że prognoza dotyczy tylko zarejestrowanych pociągów osobowych, oraz **korki na odcinkach** z Google po naciśnięciu przycisku „Sprawdź korki na odcinkach” (na przycisku: 1 zapytanie i ile zostało z 1000 darmowych w miesiącu; wynik: Korek albo Wolniej, ulica, długość odcinka; odcinki pogrubione na mapie na czerwono i pomarańczowo); w nagłówku łączny korek trasy |
-| Środek siatki kierunków | „Pomiar z”, źródło (GPS albo wybrany punkt), adres i godzina pomiaru; po ponownym otwarciu aplikacji „sprzed X min”. Przycisk **🧭 kompas** (od 1.9.0): strzałka pokazuje, w którą stronę patrzy telefon, a kafelek w tym kierunku się podświetla |
-| Stuknięcie w środek | panel „Miejsce pomiaru”: GPS, wyszukanie adresu albo wskazanie punktu na mapie (z potwierdzeniem: pinezka, adres, Zapisz / Anuluj) |
-| Przycisk „Sprawdź najszybszą trasę” (zielony, od 1.12.0; wcześniej „Sprawdź teraz”) | pobiera aktualne dane dla miejsca pomiaru według trybu z listy „Co sprawdzać” pod nim: 8 kierunków + własne adresy albo najbliższe miejsca z Google |
-| Przycisk 👤 u góry (od 1.11.0) | „Zaloguj” albo nazwa konta; otwiera panel **Konto**: logowanie kontem Google albo e-mailem z hasłem, zakładanie konta, reset hasła; po zalogowaniu rola, przydzielony klucz i stan zapisu; administrator widzi listę użytkowników (rola, klucz, zużycie w miesiącu). Bez konfiguracji Firebase panel to wyjaśnia i pozwala wkleić konfigurację do testu |
-| Kafelki wariantów (od 1.10.0) | po „Szczegółowych trasach” pod siatką kierunków (za własnymi adresami) 2 tymczasowe kafelki wariantów z numerami jak na mapie, w kolorze kafelka głównego; stuknięcie pokazuje szczegóły wariantu i pogrubia go na mapie; od 1.11.0 każdy ma ✕, które usuwa tylko ten kafelek (bez zapytań); znikają też przy następnym „Sprawdź teraz” albo po szczegółach innego kafelka |
-| Kafelki własnych adresów pod siatką kierunków (od 1.9.0) | **własne adresy docelowe** (do 15 od 1.11.0, wcześniej 3; numery od 9): trasa do samego adresu (bez przycinania), kolor, popyt, plakietki, szczegóły i „Nawiguj” jak przy kierunkach; ✕ usuwa adres. Nie biorą udziału w ★ i ramkach |
-| Pole „Własny adres docelowy” (pod kafelkami, jedyne od 1.11.0) | wpisz adres (dyktowanie 🎤 usunięte w 1.11.0; mikrofon klawiatury działa jak zwykle): „Dodaj” tworzy kafelek, a przyciski Google Maps i Waze od razu otwierają nawigację do wpisanego adresu (bez kosztów) |
-| Pasek popytu na kafelku (po prawej) | prognozowany popyt w punkcie docelowym w bieżącej godzinie, skala 1–4: 1 segment czerwony = niski, 2 pomarańczowe = umiarkowany, 3 żółte = wysoki, 4 zielone = bardzo wysoki, puste = brak prognozy |
-| Mapa | miejsce pomiaru (mała biała kropka), trasy w swoich kolorach z numerami na końcu (wiązka o stałej szerokości na wspólnych odcinkach; stuknięcie trasy otwiera jej kafelek, od 1.10.0), subtelne nazwy osiedli w miejscach, których dotyczą (pod trasami; z daleka tylko największe osiedla, od 1.10.0) |
-| Warstwy mapy (pod mapą) | przełączniki: **Korki na ulicach** (kolory ruchu na wszystkich ulicach, odświeżane przez Google; trasy robią się wtedy cienkie i przygaszone), **Strefy popytu** (4 strefy, im wyższy popyt w tej godzinie, tym mniej przezroczysta; kolor do wyboru w Ustawieniach, domyślnie fiolet; domyślnie włączone), **Nazwy osiedli** (domyślnie włączone), **Nazwy ulic** (od 1.11.0, domyślnie włączone: nazwy ulic Google na ciemnej mapie, jaśniejsze dla głównych ulic; 0 zł, to tylko styl mapy), **Trasy rowerowe**, **Widok satelitarny**, **Tory i przejazdy** (tory i znaki 63 przejazdów kolejowych na drogach, od 1.10.0 w kolorach stanu: zielony / żółty / czerwony / szary, z legendą; domyślnie włączone), **Pociągi na żywo** (pociągi pasażerskie ze strzałką kierunku i skrótem przewoźnika), **Zamknięte rogatki** (prognoza zamknięć, panel i plakietki na kafelkach; sekcja 6). Pod mapą rozwijana sekcja **„🚧 Przejazdy”** (od 1.11.0, gdy pobierane są pociągi): w nagłówku jedno zdanie (np. „Przejazdy: 16:44 zamknięcie Awicenny (+2 w 30 min)”), po rozwinięciu jedna linia na każde szacowane zamknięcie: godziny rogatek, przejazd, oznaczenie „trasa N”, gdy leży na trasie kafelka, za ile minut i pociąg. Na narysowanych trasach przejazdy mają znak w kolorze stanu przy dojeździe z godzinami zamknięcia. Gdy w nocy nie jeżdżą pociągi, sekcja to wyjaśnia. Pod przełącznikami opis popytu: bieżący przedział godzin i data danych („popyt: wtorek, 17:00–18:00 (czas polski) · dane popytu z: …”). Wybory są zapamiętane; warstwy Google są w cenie jednego wczytania mapy |
-| Plakietka rogatek na kafelku (u góry) | gdy warstwa „Zamknięte rogatki” jest włączona, a trasa kafelka przechodzi przez przejazd: czerwona „✕ rogatki +3′” = przy dojeździe przejazd prawdopodobnie zamknięty (możliwe czekanie ok. 3 min), żółta „✕ rogatki?” = możliwe zamknięcie, szara „✕ przejazd” = przejazd na trasie bez pociągów w prognozie; przy kilku przejazdach najważniejszy |
-| Panele pod mapą (od 1.7.0) | 4 osobne, zwijane panele; otwarcie jednego zamyka pozostałe. W nagłówku każdego krótki stan. **⚙ Ustawienia**: suwak odległości 1–100 km, kolor kafelków, odświeżanie, ulice i adres pomiaru, czcionka, kolor stref popytu, „Zapisz”, „Pokaż demo”. **🔑 Klucze API**: klucz Google Maps (pokaż / ukryj, „Zapisz klucz”), końcówka klucza w nagłówku, link do kluczy w Google Cloud. **💰 Koszty i zużycie**: zestawienie kosztów (sekcja 8), po zalogowaniu także suma wszystkich urządzeń konta, w nagłówku kwota miesiąca i % puli tras. **📈 Dane popytu**: obecne dane i ich data, wgrywanie pliku z tabelą (CSV), pobranie nowego `popyt.json`, zdjęcia (odczyt przez AI wkrótce), inny adres harmonogramu |
-| Stopka (na samym dole) | „Taxi Radar · wersja X.Y.Z” |
-| Nagłówek (od 1.12.0) | karta z napisem „Taxi Radar” i przyciskiem 👤, bez godziny pomiaru (godzina jest w środkowym kafelku); opisy pod mapą i „Powered by Google” usunięte (atrybucja Google jest na samej mapie) |
-| Komunikat „Zaloguj się” (od 1.12.0) | nad kafelkami, gdy nikt nie jest zalogowany (przycisk otwiera 👤), albo „Dostęp wstrzymany”, gdy administrator zawiesił lub zablokował konto (z powodem). Przycisk „Sprawdź teraz” jest wtedy wyłączony, a aplikacja nie wysyła zapytań |
-| Orbita Moich miejsc (od 1.12.0) | małe kółka (zdjęcie albo pierwsza litera) na obrzeżu siatki 3×3, w kierunku, w którym miejsce leży od miejsca pomiaru; stuknięcie: karta ze zdjęciem, opisem, odległością, „Nawiguj” i „Na mapie”. Wyłączane w panelu „Moje miejsca” |
-| Nowe panele (od 1.12.0) | **📣 Ogłoszenia** (kafelki administratora; czerwona kropka przy nowych), **🕘 Ostatnie trasy**, **⚠ Zgłoszenia z drogi**, **🚖 Popyt od kierowców**, **📍 Moje miejsca** (nad Ustawieniami) i **🧾 Zużycie użytkownika** (pod „Koszty i zużycie”) |
-| Nowe warstwy (od 1.12.0) | **Trasy na mapie** (wszystkie trasy; pojedyncze okiem na kafelku), **Zgłoszenia kierowców** (domyślnie włączona: emoji z wiekiem zgłoszenia), **Popyt od kierowców** (domyślnie wyłączona: osiedla w kolorach skali 1–4), **Moje miejsca** (domyślnie włączona) |
-| Komunikat pod przyciskiem | ostrzeżenie, gdy zużycie w miesiącu przekroczy 80% darmowej puli, i informacja o koszcie, gdy pula się skończy; bez internetu (od 1.10.0): „Brak internetu… Na ekranie ostatni wynik z …” |
+| Nagłówek | karta z napisem „Taxi Radar” i przyciskiem 👤 („Zaloguj” albo nazwa konta) |
+| Komunikat „Zaloguj się” / „Dostęp wstrzymany” | nad kafelkami, gdy nikt nie jest zalogowany (przycisk otwiera logowanie) albo gdy administrator zawiesił lub zablokował konto (z powodem); przycisk pomiaru jest wtedy wyłączony, aplikacja nie wysyła zapytań |
+| Przypomnienie administratora | tylko dla administratora, po zablokowaniu konta z przydzielonym kluczem: „🔔 Usuń klucz „kierowca-N” (…abcd)”, przycisk „Otwórz Dane logowania” i „Zrobione” |
+| 8 kafelków (siatka 3×3) | kierunek z numerem 1–8, czas w minutach, osiedle (z granic 48 osiedli Wrocławia; poza Wrocławiem nazwa z Google) i ulica w punkcie docelowym, dystans; na dole oko (trasa na mapie), procent pozostałej trasy i średnia prędkość. W trybie miejsc zamiast osiedla nazwa i ulica znalezionego miejsca, a pusty kierunek ma „brak w tym kierunku” |
+| Kolor kafelka | wg korków (zielony płynnie, żółty wolniej, czerwony korek) albo wg prędkości (zielony ≥ 45 km/h, pomarańczowy 30–45, czerwony < 30); wybór w Ustawieniach |
+| ★ i złota ramka | najwyższa średnia prędkość; biała ramka = najlepsze kierunki bez korka (co najmniej 85% prędkości najszybszego) |
+| Plakietki u góry kafelka | „korek +4′” (od +3 min; od +8 min ciemnoczerwona) i rogatki: czerwona „✕ rogatki +3′” (prawdopodobnie zamknięte przy dojeździe), żółta „✕ rogatki?”, szara „✕ przejazd” (przejazd na trasie bez pociągów w prognozie) |
+| Pasek popytu (prawa krawędź kafelka) | prognoza z harmonogramu w bieżącej godzinie, 1–4 segmenty (czerwony niski … zielony bardzo wysoki) |
+| Oko (lewy dolny róg kafelka) | chowa albo pokazuje tę jedną trasę i jej numer na mapie (0 zapytań) |
+| Środek siatki | „Pomiar z”, źródło (GPS albo wybrany punkt), adres i godzina (po ponownym otwarciu „sprzed X min”); 🧭 kompas podświetla kafelek w kierunku, w który patrzy telefon. Stuknięcie: okienko „Skąd mierzyć?” na siatce (GPS, adres, punkt na mapie) |
+| Orbita | kółka na obrzeżu siatki, w kierunku od miejsca pomiaru: kafelki od 9 (własne adresy) z liczbą minut w kolorze kafelka oraz Moje miejsca (ikona z kadru zdjęcia albo litera; pod ikoną minuty w kolorze filtra, jeśli miejsce jest zaznaczone do liczenia). Stuknięcie: kafelek adresu albo karta miejsca |
+| Kafelki od 9 | własne adresy docelowe (do 15, trasa do samego adresu, ✕ usuwa) oraz tymczasowe warianty „Szczegółowych tras” (linia przerywana, ✕ usuwa) |
+| Zielony przycisk „Sprawdź najszybszą trasę” | nowy pomiar według trybu „Co sprawdzać”; pod napisem liczba zapytań tego naciśnięcia i szacowany koszt („0 zł, w darmowej puli (zostało …)” albo cena na pomarańczowym tle). W trybie miejsc napis „Szukaj: …” |
+| „💾 Zapisz pomiar w „Ostatnich trasach”” | zapis bieżącego pomiaru (po zapisie „✓ Pomiar zapisany”) |
+| „Co sprawdzać” (rozwijana lista) | „Różne kierunki na określonym dystansie” (suwak 1–100 km) albo „Miejsca z Google Maps w różnych kierunkach” (słowo kluczowe, ocena od, promień, tylko otwarte teraz) |
+| Komunikat pod przyciskiem | ostrzeżenia o puli (od 80%), brak internetu, błędy („Błąd aplikacji: …” do zgłoszenia) |
+| Legenda | kolory kafelków, znaczenie ramek |
+| „Wpisz punkt docelowy” | pole adresu, zielone „Dodaj” (kafelek od 9 otwiera się sam) i przyciski Google Maps / Waze do nawigacji bez dodawania |
+| Stuknięcie kafelka | karta trasy: czas, dystans, prędkość, korek, przyciski Google Maps i Waze, katalog utrudnień (przejazdy od razu, „Sprawdź korki na odcinkach” na przycisk), „Szczegółowe trasy” (2 warianty ±22,5°) |
+| Mapa | miejsce pomiaru, trasy z numerami, nazwy osiedli i ulic, przejazdy w kolorach stanu, Moje miejsca (ikona 32 px z nazwą i minutami), zgłoszenia kierowców (emoji z wiekiem) |
+| Warstwy mapy | Trasy na mapie, Korki na ulicach, Strefy popytu, Nazwy osiedli, Nazwy ulic, Trasy rowerowe, Widok satelitarny, Tory i przejazdy, Pociągi na żywo, Zamknięte rogatki, Zgłoszenia kierowców, Popyt od kierowców, Moje miejsca. Domyślnie włączone: trasy, strefy popytu, osiedla, ulice, tory i przejazdy, zamknięte rogatki, zgłoszenia, Moje miejsca; wybór zapamiętuje konto |
+| „🚧 Przejazdy kolejowe” (rozwijana sekcja pod mapą) | najbliższe szacowane zamknięcia: godziny, przejazd, „trasa N”, pociąg |
+| Panele (otwarty jest jeden naraz) | 📣 Ogłoszenia · 🕘 Ostatnie trasy · ⚠ Zgłoszenia z drogi · 🚖 Popyt od kierowców · 📍 Moje miejsca · ⚙ Ustawienia · 🔑 Klucze API · 💰 Koszty i zużycie · 🧾 Zużycie użytkownika · 📈 Dane popytu |
+| Stopka | „Taxi Radar · wersja X.Y.Z” |
 
 **Numeracja kierunków** (zgodnie z ruchem wskazówek zegara od północy):
 
@@ -71,43 +70,45 @@ Narzędzie może też obsługiwać osoba z boku, np. dyspozytor: miejsce pomiaru
 | 6 | Pd-Zach | 225° | `#f48fb1` różowy |
 | 7 | Zachód | 270° | `#4db6ac` morski |
 | 8 | Pn-Zach | 315° | `#9fa8da` lawendowy |
-| 9–11 | własne adresy | do adresu | `#f5f5f5` biały, `#ffab40` pomarańczowy, `#18ffff` cyjan |
+| 9–23 | własne adresy | do adresu | 15 kolorów `DEST_COLORS` (pierwszy biały, potem pomarańczowy, cyjan …) |
 
-Warianty szczegółowych tras mają kolejne wolne numery (8 kierunków + liczba własnych adresów + 1 i + 2), w kolorze kafelka, linią przerywaną.
+Warianty szczegółowych tras mają kolejne wolne numery, kolor kafelka głównego i linię przerywaną.
 
 ## 3. Jak używać
 
-0. **Instalacja (raz):** otwórz https://peppy-fox-ecfa2a.netlify.app (albo https://dolnyslask-tech.github.io/TAXI-MAPA-WROCLAW/, wielkimi literami) w przeglądarce telefonu i dodaj aplikację do ekranu głównego. Android (Chrome): menu ⋮ → „Zainstaluj aplikację” albo „Dodaj do ekranu głównego”. iPhone (Safari): przycisk Udostępnij → „Do ekranu początk.”. Aplikacja otwiera się wtedy jak zwykła aplikacja, na pełnym ekranie, z ikoną róży z napisem TAXI i nazwą „Taxi”. Jeśli na ekranie jest sama litera „R”, ikonę dodano przed wersją z ikonami albo jako zwykły skrót: usuń ją i dodaj aplikację ponownie.
-1. Otwórz aplikację z ikony na ekranie głównym telefonu. Przy otwarciu aplikacja **nie pobiera** danych sama, żeby nie zużywać zapytań, ale od 1.9.0 pokazuje **ostatni wynik** z pamięci telefonu (kafelki, mapa i szczegóły, z dopiskiem „sprzed X min”, do 12 h). Wyjątek: włączone odświeżanie automatyczne, gdy od ostatniego pomiaru minął wybrany czas.
-2. Na postoju albo po zakończeniu kursu naciśnij **Sprawdź teraz**.
-3. Po 2–5 sekundach odczytaj kafelki. Przy nowym zleceniu spójrz na kafelek w kierunku kursu.
-4. Wynik jest aktualny przez około 5–10 minut albo do momentu, gdy odjedziesz ponad kilometr. Godzina w środku siatki kierunków mówi, jak świeży jest wynik.
-5. **Szczegóły kierunku:** stuknij kafelek. W karcie trasy są przyciski Google Maps i Waze oraz katalog utrudnień w kolejności jazdy: przejazdy kolejowe od razu, a korki na odcinkach po naciśnięciu „Sprawdź korki na odcinkach” (1 droższe zapytanie do Google, z osobnej puli 1000 w miesiącu; wynik zapamiętany do następnego „Sprawdź teraz”). Potem możesz nacisnąć „Szczegółowe trasy”. Pod różą pojawią się 3 warianty: główny kierunek oraz punkty w połowie drogi do sąsiednich kierunków róży (obrót o 22,5° w lewo i w prawo), z kolejnymi wolnymi numerami tras (np. 9 i 10), a na mapie ich trasy. Pozostałe trasy zostaną przygaszone. Każdy wariant ma własne przyciski nawigacji. Stuknięcie wariantu pogrubia jego trasę na mapie i pokazuje jego katalog utrudnień. Ponowne stuknięcie kafelka albo „Zamknij” chowa szczegóły. Szczegóły są zapamiętane: ponowne otwarcie kafelka pokazuje je bez nowych zapytań, aż do następnego „Sprawdź teraz”.
-6. **Inne miejsce pomiaru:** stuknij środek siatki kierunków. Wpisz adres i naciśnij „Szukaj” (aplikacja od razu policzy trasy) albo wybierz „Wskaż punkt na mapie”: przesuń mapę, stuknij miejsce, sprawdź adres przy pinezce i naciśnij „Zapisz” (albo „Anuluj” i wskaż inny punkt). Wybór obowiązuje do zamknięcia aplikacji, a „Moja lokalizacja (GPS)” przywraca GPS.
-7. **Własny adres docelowy:** pod kafelkami wpisz adres i naciśnij „Dodaj”. Powstaje kafelek 9 (do 15 adresów, kolejne numery) z trasą do adresu; działa jak inne kafelki (szczegóły, „Nawiguj”). ✕ na kafelku usuwa adres. Same przyciski Google Maps i Waze pod polem otwierają nawigację do wpisanego adresu bez dodawania kafelka.
-8. **Kompas:** stuknij 🧭 w środku siatki kierunków (iPhone zapyta o zgodę na czujniki ruchu). Strzałka pokazuje, w którą stronę patrzy góra telefonu, a kafelek w tym kierunku świeci. Najdokładniej poza autem albo na postoju.
-9. **Konto (od 1.11.0):** stuknij 👤 u góry. Zaloguj się kontem Google albo wpisz e-mail i hasło (pierwszy raz: „Załóż konto”, potem potwierdź e-mail z linku). Po zalogowaniu aplikacja sama użyje klucza przydzielonego przez administratora, a ustawienia i liczniki zapisują się w koncie i wracają na każdym telefonie. „Wyloguj” usuwa klucz z konta z tego telefonu. Na iPhonie w aplikacji z ekranu głównego okno Google bywa blokowane: wtedy zaloguj się e-mailem.
-10. **Nowe dane popytu:** otwórz panel „Dane popytu”, wybierz plik CSV z tabelą (z Excela: „Zapisz jako” → CSV). Aplikacja sprawdzi strefy, dni, godziny i wartości 1–4. „Użyj na tym telefonie” działa od razu na tym telefonie. „Pobierz popyt.json” daje plik do podmiany w folderze `strona`; po wgraniu na Netlify nowe dane zobaczą wszyscy.
+0. **Instalacja (raz):** otwórz https://peppy-fox-ecfa2a.netlify.app w przeglądarce telefonu i dodaj do ekranu głównego (Android: ⋮ → „Zainstaluj aplikację”; iPhone, Safari: Udostępnij → „Do ekranu początk.”). Pod ikoną: „Taxi Radar”.
+1. **Zaloguj się** (👤 albo przycisk w komunikacie): kontem Google albo e-mailem z hasłem. Konto działa od razu. Potrzebny jest klucz API: własny (🔑 Klucze API) albo przydzielony przez administratora.
+2. Przy otwarciu aplikacja nie pobiera danych sama: pokazuje ostatni wynik z pamięci telefonu („sprzed X min”, do 12 h). Wyjątek: włączone odświeżanie automatyczne.
+3. Na postoju naciśnij **„Sprawdź najszybszą trasę”** (koszt widać na przycisku). Po 2–5 s odczytaj kafelki; wynik jest aktualny ok. 5–10 min albo do odjechania ok. 1 km.
+4. **Szczegóły:** stuknij kafelek: nawigacja Google Maps / Waze, katalog utrudnień, „Sprawdź korki na odcinkach” (droższe zapytanie z osobnej puli 1000), „Szczegółowe trasy”.
+5. **Inne miejsce pomiaru:** stuknij środek siatki → „Skąd mierzyć?”: GPS, adres („Szukaj” od razu mierzy) albo punkt na mapie (pinezka → „Zapisz”). Poprzedni pomiar z innego miejsca zapisuje się sam w „Ostatnich trasach”.
+6. **Miejsca z Google:** „Co sprawdzać” → „Miejsca z Google Maps w różnych kierunkach” → np. „mechanik”, filtry → „Szukaj: mechanik”. Na każdym kafelku kierunku najbliższe takie miejsce.
+7. **Własny adres:** „Wpisz punkt docelowy” → „Dodaj”: kafelek od 9 (otwiera się sam) i kółko z minutami na orbicie.
+8. **Ostatnie trasy:** „💾 Zapisz pomiar”; w panelu: nazwa, „▶ Odtwórz i porównaj z teraz”, „🗑 Usuń”.
+9. **Moje miejsca:** panel 📍 → „+ Dodaj miejsce” (nazwa, kategoria, adres, opis, zdjęcie z kadrem ikony). Zaznacz miejsca, do których liczyć minuty (każde = 1 trasa na pomiar).
+10. **Zgłoszenia:** panel ⚠ albo znak przejazdu na mapie → „Zamknięty teraz / Otwarty teraz”.
+11. **Kompas:** 🧭 w środku siatki (iPhone pyta o zgodę na czujniki).
 
 Zasada bezpieczeństwa: podczas jazdy nie bierz telefonu do ręki. Naciskaj przycisk tylko na postoju.
 
 ## 4. Architektura
 
-Aplikacja nie ma własnego serwera ani bazy danych. Cała logika działa w przeglądarce telefonu.
+Aplikacja nie ma własnego serwera. Cała logika działa w przeglądarce telefonu; dane kont są w Firebase.
 
 ```
  Telefon kierowcy (przeglądarka, plik index.html)
    ├─ GPS telefonu ─────────────────────────────> pozycja
-   ├─ raz, przy otwarciu ───> Netlify albo GitHub Pages (index.html i pliki danych)
+   ├─ raz, przy otwarciu ───> Netlify (index.html i pliki danych)
    ├─ przy każdym „Sprawdź” ─> Google Maps Platform
-   │                             ├─ Routes API ........ 8 tras z korkami (+2 przy szczegółach, +1 z ruchem na odcinkach na przycisk w kafelku)
+   │                             ├─ Routes API ........ 8 tras z korkami (+ własne adresy, + zaznaczone Moje miejsca; +2 przy szczegółach, +1 z ruchem na odcinkach na przycisk)
+   │                             ├─ Places API (New) .. tryb „Miejsca z Google Maps” (1 wyszukanie)
    │                             ├─ Geocoding API ..... adres pomiaru, ulice, osiedla, wyszukiwanie adresu
    │                             └─ Maps JavaScript API  mapa
    ├─ raz, przy otwarciu ───> Google Fonts (krój Oswald do nazw osiedli; wybrana czcionka aplikacji, jeśli nie systemowa)
    ├─ najwyżej co godzinę ──> Arkusz Google opublikowany jako CSV (harmonogram popytu, jeśli ustawiony)
    ├─ co 2 min (warstwy kolejowe) ─> Transitous (pociągi na żywo, bez klucza)
-   ├─ po zalogowaniu (od 1.11.0) ──> Firebase: Authentication (logowanie) i Firestore (profil, klucz, ustawienia, liczniki)
-   ├─ przy włączonych warstwach torów lub rogatek ─> przejazdy.json z hostingu (stałe miejsca przejazdów i tory z OpenStreetMap)
+   ├─ po zalogowaniu (wymagane) ──> Firebase: Authentication i Firestore (profil, stan konta, klucz, ustawienia, liczniki, Ostatnie trasy, Moje miejsca, zgłoszenia, popyt, ogłoszenia)
+   ├─ przy włączonych warstwach torów lub rogatek ─> przejazdy.json i tory-pociagi.json z hostingu
    └─ service worker ───────> kopia aplikacji w telefonie (działa jako PWA, ekran bez internetu)
  Google Cloud: klucz API, limity dzienne, alert budżetu
 ```
@@ -115,7 +116,7 @@ Aplikacja nie ma własnego serwera ani bazy danych. Cała logika działa w przeg
 | Składnik | Rola | Gdzie |
 | --- | --- | --- |
 | `index.html` | cała aplikacja (HTML, CSS, JavaScript w jednym pliku) | Netlify + kopia na komputerze |
-| Netlify / GitHub Pages | hosting strony pod adresem https | https://peppy-fox-ecfa2a.netlify.app · https://dolnyslask-tech.github.io/TAXI-MAPA-WROCLAW/ |
+| Netlify | hosting strony pod adresem https | https://peppy-fox-ecfa2a.netlify.app (GitHub Pages z repozytorium: bez tras, klucz tylko dla Netlify) |
 | Google Maps Platform | dane: trasy, czasy, korki, adresy, mapa | projekt Google Cloud „Roza kierunkow” |
 | Pamięć przeglądarki (localStorage) | ustawienia, klucz API, liczniki zużycia i historia kosztów, tylko na danym urządzeniu (opis niżej) | telefon |
 | Pamięć robocza (zmienne JavaScript) | ostatni pomiar i zapamiętane szczegółowe trasy, do zamknięcia lub odświeżenia aplikacji | telefon |
@@ -126,8 +127,10 @@ Aplikacja nie ma własnego serwera ani bazy danych. Cała logika działa w przeg
 | `popyt.json` | harmonogram popytu 1–4 dla każdej strefy, dnia i godziny oraz data aktualizacji | folder `strona` |
 | `osiedla-granice.json` (od 1.9.0) | uproszczone granice 48 osiedli (ok. 50 KB, dokładność ok. 10 m) do nazwy osiedla na kafelkach | folder `strona` |
 | Transitous | pociągi pasażerskie na żywo (rozkład + opóźnienia) | api.transitous.org, bez klucza |
-| Firebase (od 1.11.0) | konta: logowanie (Authentication), profil, rola, przydzielony klucz, ustawienia i liczniki urządzeń (Firestore, region UE); biblioteka z `www.gstatic.com/firebasejs/13.4.0`, wczytywana tylko przy konfiguracji | osobny projekt Firebase administratora (plan Spark, bez płatności) |
+| Firebase (od 1.11.0) | konta i dane kont (Authentication, Firestore w regionie UE; mapa danych niżej); biblioteka z `www.gstatic.com/firebasejs/13.4.0`, wczytywana tylko przy konfiguracji | osobny projekt Firebase administratora (plan Spark, bez płatności) |
 | `firebase-config.json` (od 1.11.0) | konfiguracja projektu Firebase (dane publiczne: apiKey, projectId, appId); bez niej konta są wyłączone | folder `strona` (tworzy administrator) |
+| `tory-pociagi.json` (od 1.12.0) | tory, po których jeżdżą pociągi osobowe (25 linii z Transitous, ok. 2,4 KB) | folder `strona` |
+| `_redirects` (od 1.11.0) | Netlify: logowanie Google przez adres aplikacji (`/__/auth/`) | folder `strona` |
 | `przejazdy.json` (od 1.9.0) | 63 przejazdy kolejowe na drogach dla aut i uproszczone tory we Wrocławiu (ok. 15 KB, z OpenStreetMap; odświeżany skryptem `przejazdy2json.py`) | folder `strona` |
 
 ### PWA: czym jest i jak działa (od 1.5.0)
@@ -157,13 +160,13 @@ PWA (Progressive Web App) to strona internetowa, którą telefon może zainstalo
 | Ogłoszenia | w pamięci | `announcements/{id}` | zalogowani; pisze administrator | odczyt = liczba ogłoszeń, najwyżej co 10 min |
 | Powiadomienia administratora | nie | `adminTodo/{id}` | administrator | zapis 1 przy blokadzie, usunięcie przy „Zrobione” |
 
-### Gdzie aplikacja przechowuje dane (stan 1.9.0)
+### Pamięć telefonu
 
 Aplikacja **nie ma własnego serwera**. Bez logowania niczego nie wysyła poza zapytaniami do Google Maps (oraz, przy warstwach kolejowych, zapytaniami o pociągi dla obszaru Wrocławia); po zalogowaniu (od 1.11.0) zapisuje dane konta w Firebase (niżej). Na telefonie dane są w trzech miejscach:
 
 | Miejsce | Co tam jest | Jak długo | Czego nie przetrwa |
 | --- | --- | --- | --- |
-| **Pamięć robocza** (zmienne JavaScript, np. `last`, `last.fans`) | wynik ostatniego „Sprawdź teraz”, zapamiętane szczegółowe trasy kafelków | do zamknięcia karty lub odświeżenia strony; od 1.9.0 kopia w `lastResult` przywraca je po ponownym otwarciu (do 12 h) | nowego pomiaru (szczegóły są wtedy czyszczone celowo, bo dotyczą starego pomiaru) |
+| **Pamięć robocza** (zmienne JavaScript, np. `last`, `last.fans`) | wynik ostatniego „Sprawdź najszybszą trasę”, zapamiętane szczegółowe trasy kafelków | do zamknięcia karty lub odświeżenia strony; od 1.9.0 kopia w `lastResult` przywraca je po ponownym otwarciu (do 12 h) | nowego pomiaru (szczegóły są wtedy czyszczone celowo, bo dotyczą starego pomiaru) |
 | **Pamięć przeglądarki** (localStorage) | ustawienia, klucz API, liczniki: doba (`usage`), miesiąc z przyczynami zużycia (`usageMonth`), historia miesięcy z kosztem (`usageHist`), kopia harmonogramu popytu (`demandCache`), od 1.9.0: ostatni wynik (`lastResult`), własne adresy (`customDest`) | na stałe, także po zamknięciu i restarcie telefonu | wyczyszczenia danych przeglądarki, zmiany przeglądarki lub telefonu, trybu prywatnego |
 | **Pamięć service workera** (Cache Storage) | kopia plików aplikacji (PWA) | do następnej wersji | wyczyszczenia danych przeglądarki |
 
@@ -171,11 +174,11 @@ Wnioski:
 
 - **Zestawienie kosztów nie resetuje się po restarcie aplikacji** i nie jest pobierane z Google. Każde zapytanie do Google zwiększa licznik zapisany w pamięci przeglądarki.
 - Liczniki dotyczą **urządzenia i przeglądarki**, nie osoby. Dwie osoby na dwóch telefonach mają osobne liczniki, ale aplikacja nie wie, kim są, i nie widzi ich razem.
-- Ostatni wynik i jego szczegółowe trasy są ważne tylko dla tamtego pomiaru (korki szybko się zmieniają), dlatego po przywróceniu mają dopisek „sprzed X min”, a kafelki starsze niż 10 min są lekko przygaszone. Nowe „Sprawdź teraz” je zastępuje.
+- Ostatni wynik i jego szczegółowe trasy są ważne tylko dla tamtego pomiaru (korki szybko się zmieniają), dlatego po przywróceniu mają dopisek „sprzed X min”, a kafelki starsze niż 10 min są lekko przygaszone. Nowe „Sprawdź najszybszą trasę” je zastępuje.
 - Klucz API i liczniki nie znikają po odświeżeniu strony. Znikają tylko po wyczyszczeniu danych przeglądarki albo w trybie prywatnym (incognito), który niczego nie zapamiętuje.
 - Od 1.11.0 po zalogowaniu dochodzi **Firestore** (Firebase): profil, rola, przydzielony klucz, ustawienia (`settings`) i liczniki każdego urządzenia w bieżącym miesiącu (`users/{uid}/devices/{urządzenie}`). Bez logowania wszystko zostaje tylko w telefonie, jak wcześniej. Lokalizacja, adresy i trasy nie trafiają do Firebase.
 
-## 5. Konfiguracja infrastruktury (stan dla wersji 1.9.0)
+## 5. Konfiguracja infrastruktury (stan 01.12.2026)
 
 ### Google Cloud
 
@@ -184,9 +187,9 @@ Wnioski:
 | Konto | prywatne konto Google (nie konto organizacji) |
 | Projekt | „Roza kierunkow” (ID `roza-kierunkow`) |
 | Konto rozliczeniowe | osoba prywatna, przedpłata 120 zł zapisana jako saldo (zwracana przy zamknięciu konta) |
-| Włączone usługi | Maps JavaScript API, Routes API, Geocoding API; **Places API (New)** (tryb „Najbliższe miejsca”, 1.12.0): włączone i dopisane do klucza „google mapsy” 01.12.2026 ok. 14:38, test z adresu Netlify OK (wyszukanie „mechanik” zwraca wyniki) |
-| Klucz API: ograniczenie stron | `https://peppy-fox-ecfa2a.netlify.app/*`; aplikacja działa też na GitHub Pages (test 01.12.2026), więc ograniczenie obejmuje albo ten adres, albo jest szersze: dokładną listę sprawdź w konsoli (lista kontrolna, punkt 47) i dopisz tutaj |
-| Klucz API: ograniczenie usług | 3 usługi powyżej (+ Places API (New) od 1.12.0, jeśli używasz wyszukiwania miejsc) |
+| Włączone usługi | Maps JavaScript API, Routes API, Geocoding API, Places API (New) (od 01.12.2026, tryb „Miejsca z Google Maps”) |
+| Klucz API „google mapsy”: ograniczenie stron | tylko `https://peppy-fox-ecfa2a.netlify.app/*` (decyzja 01.12.2026; GitHub Pages bez tras) |
+| Klucz API: ograniczenie usług | 4 usługi powyżej |
 | Limit Routes API | „Directions - ComputeRoutes per request quota per day” = **400** (od 2026-11-28, podniesiony na potrzeby pracy). **Granica darmowa: 160** (5000 ÷ 31, sekcja 8); zmiana: https://console.cloud.google.com/apis/api/routes.googleapis.com/quotas?project=roza-kierunkow |
 | Limit Geocoding API | „v3 requests per day” = **500** (od 2026-11-28, wcześniej 360; do 9 adresów na sprawdzenie, część z pamięci). **Granica darmowa: 320** (10 000 ÷ 31, sekcja 8); zmiana: https://console.cloud.google.com/apis/api/geocoding-backend.googleapis.com/quotas?project=roza-kierunkow |
 | Budżet | „Roza limit”, 10 zł miesięcznie, alerty mailowe przy 50%, 80%, 100% (tylko powiadamia, nie blokuje) |
@@ -205,7 +208,7 @@ Klucz API nie jest zapisany w tej dokumentacji ani w pliku `index.html`. Przecho
 
 ### Firebase: konta (od 1.11.0; projekt `roza-konta` założony 01.12.2026)
 
-Kod kont jest gotowy, ale działa dopiero po założeniu projektu Firebase (decyzja F1-A: osobny projekt **bez płatności**, plan Spark, 0 zł gwarantowane technicznie). Kroki (ok. 15 min, konto Google administratora):
+Projekt założony 01.12.2026 (decyzja F1-A: osobny projekt **bez płatności**, plan Spark, 0 zł gwarantowane technicznie). Kroki na wypadek zakładania od nowa (ok. 15 min, konto Google administratora):
 
 1. https://console.firebase.google.com → „Utwórz projekt”, np. `roza-konta`. **Nie** wybieraj projektu Google Cloud z kluczami Map (ma płatności, więc Firebase przeszedłby na płatny plan Blaze). Google Analytics: niepotrzebne.
 2. Authentication → „Rozpocznij” → Sign-in method: włącz **Google** i **E-mail/hasło**. Settings → Authorized domains: dopisz `peppy-fox-ecfa2a.netlify.app` i `dolnyslask-tech.github.io`.
@@ -223,7 +226,7 @@ Kod kont jest gotowy, ale działa dopiero po założeniu projektu Firebase (decy
 | Dozwolone domeny | localhost, roza-konta.firebaseapp.com, roza-konta.web.app, peppy-fox-ecfa2a.netlify.app, dolnyslask-tech.github.io |
 | Logowanie Google na Netlify | przez adres aplikacji: plik `strona/_redirects` przekazuje `/__/auth/*` i `/__/firebase/*` do `roza-konta.firebaseapp.com`, a aplikacja na `*.netlify.app` ustawia `authDomain` na własny adres. Powód: przeglądarki (i panel przeglądarki Claude) blokują okno logowania albo dane z domeny firebaseapp.com, więc Google wracało do aplikacji niezalogowane (test 01.12.2026). W Google Cloud projektu `roza-konta` → Dane logowania → „Web client (auto created by Google Service)” dopisane: źródło `https://peppy-fox-ecfa2a.netlify.app` i przekierowanie `https://peppy-fox-ecfa2a.netlify.app/__/auth/handler` (zmiana działa po 5 min do kilku godzin). Na GitHub Pages zostaje firebaseapp.com (tylko okno logowania) |
 | Logowanie | Google, e-mail z hasłem (Apple wymaga płatnego konta deweloperskiego, odłożone) |
-| Baza | Firestore (default), wersja Standard, europe-central2 (Warszawa), tryb produkcyjny, zasady z `firestore.rules` opublikowane 01.12.2026; kopie zapasowe wyłączone (wymagają planu Blaze) |
+| Baza | Firestore (default), wersja Standard, europe-central2 (Warszawa), tryb produkcyjny, zasady z `firestore.rules` (wersja 1.12.0, ostatnio opublikowane 01.12.2026 ok. 15:55); kopie zapasowe wyłączone (wymagają planu Blaze) |
 | Konfiguracja w aplikacji | `strona\firebase-config.json` (dane publiczne; bezpieczeństwo zapewniają zasady Firestore i lista domen) |
 
 ## 6. Jak działa obliczanie (algorytm)
@@ -262,12 +265,12 @@ Rozwiązanie, bez dodatkowych zapytań:
 
 ### Szczegółowe trasy
 
-Po stuknięciu kafelka i „Szczegółowe trasy” aplikacja obraca wybrany kierunek (przy własnym adresie: kierunek do adresu i jego odległość) wokół miejsca pomiaru o 22,5° w lewo i 22,5° w prawo (stała `FAN_DEG`, od 1.3.0; wcześniej 15°) i wyznacza w tych kierunkach 2 dodatkowe punkty w tej samej odległości. Kierunki róży są co 45°, więc dodatkowe punkty leżą w połowie drogi do sąsiednich kierunków. Przykład dla kierunku 2 (45°): dodatkowe kierunki 22,5° i 67,5°. Każdy jest liczony dokładnie tak jak punkt główny: trasa z korkami, przycinanie według własnego kierunku (zasada 70% i 300 m), proporcjonalne przeliczenie dystansu i czasu, procent pozostałej trasy, ulica i osiedle. Panel pokazuje 3 warianty z czasem, dystansem, prędkością, korkiem i procentem trasy, a najszybszy dostaje ★. Na mapie warianty są liniami przerywanymi w kolorze kierunku, z kolejnymi wolnymi numerami tras (od 1.9.0; np. przy 8 kierunkach 9 i 10, przy jednym własnym adresie 10 i 11). Stuknięcie wiersza w panelu pogrubia trasę na mapie (bez przesuwania widoku). Te same numery są w „Nawiguj”. Od 1.10.0 warianty są też tymczasowymi kafelkami pod siatką kierunków (`last.temp`, decyzja E1): bez nowych zapytań, do następnego „Sprawdź teraz” albo szczegółów innego kafelka; na mapie nadal linia przerywana. Wynik jest zapisany w pamięci (`last.fans`) do następnego pomiaru; zmiana nakładki kolorów przelicza kolory bez nowych zapytań. Jeśli w trakcie pobierania szczegółów wykonano nowy pomiar, stare szczegóły są odrzucane.
+Po stuknięciu kafelka i „Szczegółowe trasy” aplikacja obraca wybrany kierunek (przy własnym adresie: kierunek do adresu i jego odległość) wokół miejsca pomiaru o 22,5° w lewo i 22,5° w prawo (stała `FAN_DEG`, od 1.3.0; wcześniej 15°) i wyznacza w tych kierunkach 2 dodatkowe punkty w tej samej odległości. Kierunki róży są co 45°, więc dodatkowe punkty leżą w połowie drogi do sąsiednich kierunków. Przykład dla kierunku 2 (45°): dodatkowe kierunki 22,5° i 67,5°. Każdy jest liczony dokładnie tak jak punkt główny: trasa z korkami, przycinanie według własnego kierunku (zasada 70% i 300 m), proporcjonalne przeliczenie dystansu i czasu, procent pozostałej trasy, ulica i osiedle. Panel pokazuje 3 warianty z czasem, dystansem, prędkością, korkiem i procentem trasy, a najszybszy dostaje ★. Na mapie warianty są liniami przerywanymi w kolorze kierunku, z kolejnymi wolnymi numerami tras (od 1.9.0; np. przy 8 kierunkach 9 i 10, przy jednym własnym adresie 10 i 11). Stuknięcie wiersza w panelu pogrubia trasę na mapie (bez przesuwania widoku). Te same numery są w „Nawiguj”. Od 1.10.0 warianty są też tymczasowymi kafelkami pod siatką kierunków (`last.temp`, decyzja E1): bez nowych zapytań, do następnego „Sprawdź najszybszą trasę” albo szczegółów innego kafelka; na mapie nadal linia przerywana. Wynik jest zapisany w pamięci (`last.fans`) do następnego pomiaru; zmiana nakładki kolorów przelicza kolory bez nowych zapytań. Jeśli w trakcie pobierania szczegółów wykonano nowy pomiar, stare szczegóły są odrzucane.
 
 ### Własne adresy docelowe (od 1.9.0)
 
-1. Pole pod kafelkami (od 1.11.0 tylko tam). Wyszukiwanie (tu i w „Miejscu pomiaru”) domyślnie we Wrocławiu (od 1.11.0): obszar miasta jest podpowiedzią dla Google (`bounds`, stała `SEARCH_BOUNDS`), tylko w Polsce; „Legnicka 50” znajdzie ulicę we Wrocławiu, a wpisane inne miasto („Rynek 1, Oława”) znajdzie tamto miasto. Przyciski Google Maps / Waze pod polem przekazują tekst bez zmian (te aplikacje same podpowiadają okolicę). „Dodaj” wyszukuje adres (1 zapytanie Geocoding) i zapisuje go w telefonie (`customDest`, do 15 adresów od 1.11.0, stała `DEST_MAX`; 15 kolorów tras w `DEST_COLORS`). Uwaga na koszty: każdy adres to 1 trasa więcej przy każdym „Sprawdź teraz”, więc przy 15 adresach jedno sprawdzenie zużywa 23 trasy zamiast 8.
-2. Jeśli jest już pomiar, aplikacja od razu liczy trasę z miejsca pomiaru do adresu (1 trasa). Potem każdy „Sprawdź teraz” liczy 8 kierunków + po 1 trasie na adres.
+1. Pole pod kafelkami (od 1.11.0 tylko tam). Wyszukiwanie (tu i w „Miejscu pomiaru”) domyślnie we Wrocławiu (od 1.11.0): obszar miasta jest podpowiedzią dla Google (`bounds`, stała `SEARCH_BOUNDS`), tylko w Polsce; „Legnicka 50” znajdzie ulicę we Wrocławiu, a wpisane inne miasto („Rynek 1, Oława”) znajdzie tamto miasto. Przyciski Google Maps / Waze pod polem przekazują tekst bez zmian (te aplikacje same podpowiadają okolicę). „Dodaj” wyszukuje adres (1 zapytanie Geocoding) i zapisuje go w telefonie (`customDest`, do 15 adresów od 1.11.0, stała `DEST_MAX`; 15 kolorów tras w `DEST_COLORS`). Uwaga na koszty: każdy adres to 1 trasa więcej przy każdym „Sprawdź najszybszą trasę”, więc przy 15 adresach jedno sprawdzenie zużywa 23 trasy zamiast 8.
+2. Jeśli jest już pomiar, aplikacja od razu liczy trasę z miejsca pomiaru do adresu (1 trasa). Potem każdy „Sprawdź najszybszą trasę” liczy 8 kierunków + po 1 trasie na adres.
 3. Trasa do własnego adresu nie jest przycinana (procent = 100%); osiedle, ulica, popyt, plakietki korka i rogatek liczone jak przy kierunkach. Kafelek ma numer od 9 i własny kolor.
 4. ✕ na kafelku usuwa adres (bez zapytań). Przyciski Google Maps i Waze pod polem otwierają nawigację do wpisanego tekstu bez dodawania kafelka (zwykłe linki, 0 zł).
 5. **Dyktowanie (🎤): usunięte w 1.11.0** (decyzja właściciela). Wcześniej: rozpoznawanie mowy przeglądarki (`SpeechRecognition`, język polski). Działa w Chrome na Androidzie. Na iPhonie w teście 1.9.0 przycisk był, zgoda została udzielona, ale wynik nie przyszedł (ograniczenie Safari w aplikacji z ekranu głównego). Od 1.10.0 (decyzja E4, próba naprawy): jeden końcowy wynik zamiast wyników pośrednich, koniec po 9 s, komunikat z kodem przyczyny i otwarcie klawiatury, której mikrofon działa zawsze.
@@ -287,7 +290,7 @@ Od 1.11.0 przyciski są w karcie każdej trasy (głównej i wariantów), bez oso
 1. **Gdzie:** w karcie wybranej trasy w szczegółach kafelka (trasa główna, wariant ze „Szczegółowych tras”, własny adres). Pozycje w kolejności jazdy, z odległością od miejsca pomiaru.
 2. **Przejazdy kolejowe:** każdy przejazd z `przejazdy.json` (i Awicenny), do którego trasa zbliża się na 30 m (`XING_ROUTE_NEAR`). Czas dojazdu = teraz + część trasy × czas trasy. Stan przy dojeździe z pociągów Transitous (sekcja niżej), krótko i zawsze z godzinami: „**zamknięty** przy dojeździe (16:46): rogatki 16:44–16:48, czekanie ok. 2 min · KD D6”, „**może być zamknięty**: rogatki 16:47–16:51, dojazd 16:46”, „otwarty przy dojeździe (16:46): brak pociągów osobowych”, „dojazd 16:50, poza prognozą (30 min)”, „brak danych” albo „włącz warstwę Tory i przejazdy”. Działa niezależnie od warstwy „Zamknięte rogatki”, jeśli pociągi są pobierane (domyślnie robi to warstwa „Tory i przejazdy”). Dopisek: prognoza dotyczy tylko zarejestrowanych pociągów osobowych (rozkład i opóźnienia), bez towarowych i manewrów. Słowo „otwarty” dotyczy tej prognozy, a nie gwarancji (decyzja właściciela 01.12.2026; wcześniej aplikacja nie używała tego słowa).
 3. **Korki na odcinkach:** tylko po naciśnięciu przycisku „Sprawdź korki na odcinkach” w karcie trasy (decyzja właściciela 01.12.2026: osobna, ograniczona pula) aplikacja raz pyta Google o tę trasę (z miejsca pomiaru do końca trasy na mapie) z ruchem na każdym odcinku: `extraComputations: ["TRAFFIC_ON_POLYLINE"]`, pole `speedPaths` (odcinki NORMAL, SLOW, TRAFFIC_JAM). Kolejne odcinki tego samego rodzaju z przerwą płynnego ruchu krótszą niż 150 m są łączone (`JAM_GAP_M`), odcinki krótsze niż 80 m pomijane (`JAM_MIN_M`), najwyżej 6 pozycji (`JAM_MAX`). Nazwa ulicy z Geocoding dla środka odcinka (z pamięcią ok. 100 m). Na mapie odcinki są pogrubione: korek czerwony, zwolnienie pomarańczowe.
-4. **Koszt:** zapytanie z ruchem na odcinkach Google rozlicza w taryfie **Compute Routes Enterprise**: 1000 miesięcznie gratis (osobna pula, niezależna od 5000 tras Pro), potem 15 USD za 1000. Jedno naciśnięcie przycisku = 1 zapytanie (+ do 6 adresów ulic). Otwarcie kafelka i wybór wariantu nic nie kosztują. Na przycisku widać, ile zostało z 1000 darmowych w tym miesiącu (po wyczerpaniu: cena za zapytanie, przycisk szary). Wynik zapamiętany do następnego „Sprawdź teraz” (klucz: czas pomiaru + koniec trasy). Zużycie monitoruje pozycja 4 w „Koszty i zużycie” (przyczyna „korki na odcinkach”, procent puli, ostrzeżenie od 80%), a po zalogowaniu także liczniki konta i panel administratora. Główne 8 tras zostaje w taryfie Pro.
+4. **Koszt:** zapytanie z ruchem na odcinkach Google rozlicza w taryfie **Compute Routes Enterprise**: 1000 miesięcznie gratis (osobna pula, niezależna od 5000 tras Pro), potem 15 USD za 1000. Jedno naciśnięcie przycisku = 1 zapytanie (+ do 6 adresów ulic). Otwarcie kafelka i wybór wariantu nic nie kosztują. Na przycisku widać, ile zostało z 1000 darmowych w tym miesiącu (po wyczerpaniu: cena za zapytanie, przycisk szary). Wynik zapamiętany do następnego „Sprawdź najszybszą trasę” (klucz: czas pomiaru + koniec trasy). Zużycie monitoruje pozycja 4 w „Koszty i zużycie” (przyczyna „korki na odcinkach”, procent puli, ostrzeżenie od 80%), a po zalogowaniu także liczniki konta i panel administratora. Główne 8 tras zostaje w taryfie Pro.
 5. **Ograniczenia:** trasa w zapytaniu o odcinki prowadzi do końca trasy na mapie i zwykle jest identyczna z trasą kafelka, ale Google może ją poprowadzić nieco inaczej. Długość korka i jego nazwa to przybliżenie; Google nie podaje minut korka dla odcinka (łączny korek trasy jest w nagłówku katalogu).
 
 ### Konta użytkowników (od 1.11.0)
@@ -295,69 +298,57 @@ Od 1.11.0 przyciski są w karcie każdej trasy (głównej i wariantów), bez oso
 1. **Logowanie:** Firebase Authentication: kontem Google (okno logowania, przy blokadzie przekierowanie) albo e-mailem z hasłem (zakładanie konta z linkiem potwierdzającym, reset hasła). Komunikaty błędów po polsku.
 2. **Profil** (`users/{uid}` w Firestore): e-mail, nazwa, rola (`user` albo `admin`), przydzielony klucz (`key`, `keyLabel`), ustawienia (`settings`, `settingsAt`), czas założenia i ostatniej wizyty. Nowe konto zawsze dostaje rolę `user` i nie może nadać sobie klucza ani roli (zasady Firestore).
 3. **Klucz w koncie:** dwa pola w profilu. `ownKey` = własny klucz użytkownika: zapisywany z panelu „🔑 Klucze API” (po zalogowaniu „Zapisz klucz” zapisuje go w telefonie i w koncie), a klucz wpisany wcześniej tylko w telefonie trafia do konta przy logowaniu; na innym urządzeniu pojawia się sam. `key` = klucz przydzielony przez administratora (używany, gdy nie ma własnego, `keyFrom = acct`). Kolejność: własny, potem przydzielony. Zmiana roli albo klucza przez administratora działa po otwarciu 👤 (odświeżenie profilu, 1 odczyt), bez ponownego logowania. „Wyloguj” usuwa z telefonu klucz od administratora (własny zostaje).
-4. **Ustawienia:** 14 ustawień (odległość, kolory, odświeżanie, ulice, czcionka, kolor stref, wszystkie warstwy) zapisuje się w koncie 3 s po zmianie. Przy logowaniu wygrywa nowsza wersja (z konta albo z telefonu). Własne adresy, klucz własny i dane popytu zostają tylko w telefonie.
+4. **Ustawienia:** wszystkie ustawienia (odległość, kolory, odświeżanie, czcionka, kolor stref, warstwy, tryb wyszukiwania i jego filtry, orbita) zapisują się w koncie 3 s po zmianie; przy logowaniu wygrywa nowsza wersja (z konta albo z telefonu). Własne adresy docelowe i dane popytu z panelu „Dane popytu” zostają w telefonie.
 5. **Liczniki:** każde urządzenie zapisuje swoje zużycie w bieżącym miesiącu (`users/{uid}/devices/{id}`: trasy, korki na odcinkach, adresy, mapa, otwarcia, przyczyny, 3 poprzednie miesiące) najwyżej co 20 s po zmianie. Panel „Koszty i zużycie” pokazuje sumę wszystkich urządzeń konta i jej wartość według cennika.
-6. **Panel administratora** (rola `admin`, w 👤): lista użytkowników z liczbą urządzeń i zużyciem w miesiącu, wartość według cennika i **udział w rzeczywistym koszcie** (koszt projektu po wspólnej darmowej puli dzielony proporcjonalnie do wartości zużycia; przelicznik zaakceptowany 30.11.2026), zmiana roli, przydział klucza i jego nazwy.
-7. **Koszt:** 0 zł (plan Spark). Jedno logowanie to ok. 2–3 odczyty i 2–3 zapisy (od 1.12.0 plus odczyt Ostatnich tras, Moich miejsc, ogłoszeń i sumy konta), jedno „Sprawdź teraz” 1 zapis Ostatnich tras i najwyżej 1 zapis liczników. Od 1.12.0 panel „Koszty i zużycie” liczy każdą operację na bazie z przyczyną (odczyty, zapisy, usunięcia) oraz e-maile z konta.
-8. **Od 1.12.0:** stan konta (`status`, `statusWhy`), limity (`limit_r`, `limit_re`, `limit_g`) i rozliczenia (`bills`) zmienia tylko administrator; synchronizowane ustawienia obejmują też nowe warstwy i orbitę (18 ustawień). Szczegóły: „Dostęp, stan konta i limity”.
+6. **Panel administratora** (rola `admin`, w 👤): tabela użytkowników ze zużyciem w miesiącu, wartością wg cennika i **udziałem w rzeczywistym koszcie** (koszt po wspólnej darmowej puli dzielony proporcjonalnie do wartości zużycia; przelicznik zaakceptowany 30.11.2026); szczegóły w „Panel Konto i panel administratora”.
+7. **Koszt:** 0 zł (plan Spark). Każda operacja na bazie jest liczona w „Koszty i zużycie” z przyczyną (odczyty, zapisy, usunięcia) oraz e-maile z konta. Logowanie to kilka odczytów (profil, Ostatnie trasy, Moje miejsca, ogłoszenia, suma konta).
+8. **Pola tylko dla administratora:** rola, klucz przydzielony, stan konta (`status`, `statusWhy`), limity (`limit_r`, `limit_re`, `limit_g`), zestawienia zużycia (`bills`).
 
-### Dostęp, stan konta i limity (od 1.12.0, decyzja właściciela 01.12.2026)
+### Dostęp, stan konta i limity (od 1.12.0)
 
-1. **Bez logowania aplikacja nie działa.** Komunikat nad kafelkami, wyłączony „Sprawdź teraz”, zero zapytań (również odświeżanie automatyczne i mapa ostatniego wyniku). „Pokaż demo” działa (0 zapytań). Wyjątek techniczny: kopia aplikacji bez `firebase-config.json` (np. test lokalny) działa bez kont.
-2. **Bez zatwierdzania kont:** po rejestracji konto działa od razu; do pracy potrzebny działający klucz API (własny w „🔑 Klucze API” albo przydzielony).
-3. **Stan konta** (pole `status`, tylko administrator): `active` (domyślnie, brak pola), `suspended` (zawieszone: brak dostępu, klucz zostaje), `blocked` (zablokowane: brak dostępu, przydzielony klucz odebrany w bazie i usuwany z telefonu, a administrator dostaje powiadomienie z linkiem, żeby usunąć klucz w Google Cloud, bo kopia klucza działałaby dalej). Powód (`statusWhy`) widzi użytkownik. Profil odświeża się przy otwarciu 👤 i co 15 min (1 odczyt).
-4. **Limity na osobę** (miesiąc kalendarzowy, wszystkie urządzenia konta): domyślnie 2000 tras, 150 sprawdzeń korków na odcinkach, 3000 adresów (`limit_r`, `limit_re`, `limit_g`; puste = domyślne) oraz 300 tras dziennie na urządzenie. Uzasadnienie: jedna osoba nie zużyje sama darmowej puli tras (5000 dla wszystkich), a ok. 8 „Sprawdź teraz” dziennie przez cały miesiąc się mieści. Administratorów limit nie dotyczy. Zużycie innych urządzeń pochodzi z ostatniego odczytu sumy konta (przy logowaniu i otwarciu kosztów), tego urządzenia na bieżąco.
-5. Limity i blokady działają w aplikacji; prawdziwą granicę kosztów nadal wyznaczają limity dzienne kluczy w Google Cloud.
+1. **Bez logowania aplikacja nie działa:** komunikat nad kafelkami, wyłączony przycisk pomiaru, zero zapytań (także odświeżanie automatyczne i mapa ostatniego wyniku). „Pokaż demo” działa (0 zapytań). Wyjątek techniczny: kopia aplikacji bez `firebase-config.json` działa bez kont.
+2. **Bez zatwierdzania kont:** konto działa od razu po rejestracji; do pracy potrzebny jest działający klucz API (własny albo przydzielony).
+3. **Stan konta** (`status`, tylko administrator): `active` (domyślnie, brak pola), `suspended` (brak dostępu, klucz zostaje), `blocked` (brak dostępu, przydzielony klucz odebrany w bazie i usuwany z telefonu, administrator dostaje przypomnienie `adminTodo` z nazwą klucza i linkiem do Danych logowania w projekcie „Roza kierunkow”, bo kopia klucza działałaby dalej). Powód (`statusWhy`) widzi użytkownik. Profil odświeża się przy otwarciu 👤 i co 15 min (1 odczyt). Administrator nie zawiesi własnego konta.
+4. **Limity na osobę** (miesiąc, wszystkie urządzenia konta): domyślnie 2000 tras, 150 sprawdzeń korków na odcinkach, 3000 adresów (`limit_r`, `limit_re`, `limit_g`; puste = domyślne) oraz 300 tras dziennie na urządzenie. Jedna osoba nie zużyje sama darmowej puli tras (5000 dla wszystkich), a ok. 8 pomiarów dziennie się mieści. Administratorów limit nie dotyczy. Zużycie innych urządzeń pochodzi z ostatniego odczytu sumy konta, tego urządzenia na bieżąco.
+5. **Koszt przed kliknięciem:** pod napisem przycisku pomiaru liczba zapytań i szacowany koszt: (zużycie konta + zapytania − pula, tylko część ponad pulę) ÷ 1000 × cena. Darmowa pula Google jest wspólna dla projektu, więc to szacunek dolny. Ten sam koszt jest przy „▶ Odtwórz i porównaj”.
+
+### Panel Konto i panel administratora (od 1.12.0)
+
+- **Konto:** karta z e-mailem i etykietami (rola, stan konta, klucz: końcówka i źródło), „Wyloguj”, czas synchronizacji; przy niepotwierdzonym e-mailu link „wyślij link ponownie”.
+- **Administrator:** tabela „Użytkownicy” (e-mail z rolą i kluczem, stan, trasy w miesiącu / limit). ⏸ zawiesza, ▶ odwiesza od razu; ✎ otwiera pod wierszem edycję: rola, nazwa klucza, klucz przydzielony, stan i powód, limity, „Zapisz”. Pod tabelą zwinięte „Narzędzia administratora”: „Zapisz zużycie w kontach” (każdy widzi swoje w „🧾 Zużycie użytkownika”), „Pobierz CSV”, „Zgodność prognozy rogatek” (ile zgłoszeń kierowców potwierdziło prognozę), „Usuń wygasłe zgłoszenia” (porządki w bazie).
+- **Logowanie Google:** na komputerze okno; na iPhonie, iPadzie i w aplikacji z ekranu głównego od razu przekierowanie na stronę Google i powrót przez `/__/auth/` na adresie aplikacji (plik `_redirects`).
+
+### Tryby wyszukiwania (od 1.12.0)
+
+1. **Różne kierunki na określonym dystansie** (domyślnie): 8 kierunków + własne adresy; suwak dystansu = ustawienie „Odległość” w Ustawieniach.
+2. **Miejsca z Google Maps w różnych kierunkach:** 1 zapytanie Google Places API (New) „Text Search” (do 20 miejsc; pola: nazwa, adres, położenie = taryfa Text Search Pro, 5000 gratis w miesiącu, potem 32 USD za 1000). Filtry `minRating` i `isOpenNow` liczy Google bez dopłaty; ocen ani godzin nie pobieramy (pola taryfy Enterprise, 1000 gratis). Dla każdego z 8 kierunków (oktant azymutu) aplikacja wybiera najbliższe miejsce w linii prostej i liczy do niego trasę (do 8 tras). Wynik zastępuje pomiar na kafelkach kierunków (nazwa i ulica miejsca), pusty kierunek: „brak w tym kierunku”. Poprzedni niezapisany pomiar trafia sam do „Ostatnich tras”. Wymaga Places API (New) przy kluczu (włączone 01.12.2026).
 
 ### Ostatnie trasy (od 1.12.0)
 
-Każde udane „Sprawdź teraz” zapisuje skrót pomiaru: miejsce, adres, godzinę i dla każdego kafelka punkt końcowy, czas, czas bez korków, km i osiedle (bez przebiegu trasy). Do 20 pomiarów w telefonie (`routeHist`) i w koncie (`users/{uid}/data/history`, 1 dokument, zapis 5 s po pomiarze). Pomiar z tego samego miejsca (do 200 m) w ciągu 10 min zastępuje poprzedni (auto-odświeżanie nie zapycha listy). „Porównaj z teraz” liczy trasy z tego samego miejsca do tych samych punktów końcowych (1 trasa na kafelek, przyczyna „porównanie z ostatnią trasą”) i pokazuje kartę: paski wtedy/teraz, różnica minut (zielona szybciej, czerwona wolniej), średnia, najszybszy kierunek i największa poprawa. Uwaga: czas „wtedy” dla przyciętych tras jest proporcjonalnym szacunkiem, „teraz” to prawdziwa trasa do punktu, więc różnice ±1 min są w granicach błędu.
+Zapis przyciskiem „💾 Zapisz pomiar” (automatycznie tylko poprzedni pomiar przy nowym miejscu pomiaru dalej niż 300 m albo przed wyszukaniem miejsc). Zapis: miejsce, adres, godzina, tryb i dla każdego kafelka punkt końcowy, czas, czas bez korków, km, osiedle (bez przebiegu trasy). Do 20 w telefonie (`routeHist`) i w koncie (`users/{uid}/data/history`, 1 dokument). W panelu: nazwa („Zapisz nazwę”), „▶ Odtwórz i porównaj z teraz” (trasy z tego samego miejsca do tych samych punktów, 1 trasa na kafelek; karta z paskami wtedy/teraz, różnicą minut, średnią, najszybszym kierunkiem), „Pokaż na mapie”, „🗑 Usuń”. Czas „wtedy” przyciętych tras jest proporcjonalnym szacunkiem, więc ±1 min to granica błędu.
 
 ### Moje miejsca (od 1.12.0)
 
-Do 12 punktów odniesienia w koncie (`users/{uid}/places/{id}`: nazwa, adres, punkt, opis, zdjęcie). Adres wyszukuje Google (1 zapytanie, przyczyna „Moje miejsca: adres”) albo bierze się obecne miejsce pomiaru (0 zapytań). Zdjęcie zmniejsza telefon (do 640 px, JPEG, ok. 90 KB) i zapisuje w dokumencie, bo Firebase Storage wymaga planu Blaze. Na ekranie: orbita wokół siatki (kierunek = azymut od miejsca pomiaru do miejsca; kółka bliżej niż 26 px są rozsuwane o 7°), warstwa mapy i karta po stuknięciu. Miejsca nie liczą tras. Wylogowanie usuwa je z pamięci telefonu (zostają w koncie).
+Do 30 punktów odniesienia w koncie (`users/{uid}/places/{id}`: nazwa, kategoria `cat`, adres, punkt, opis, zdjęcie ok. 90 KB, ikona `icon` 160×160 px ok. 10 KB, zaznaczenie `on`). Adres wyszukuje Google (1 zapytanie) albo bierze się obecne miejsce pomiaru (0). Zdjęcie zmniejsza telefon i zapisuje w dokumencie (Firebase Storage wymaga planu Blaze). Po wybraniu zdjęcia **kadr ikony**: przesuwanie palcem i suwak „Przybliżenie” w kółku; „Zmień kadr ikony” przy edycji. Panel grupuje miejsca w kategorie z polem zaznaczenia przy kategorii i przy miejscu: **zaznaczone dostają minuty dojazdu przy każdym pomiarze (1 trasa na miejsce, w koszcie na przycisku)**, odznaczone są tylko punktem odniesienia (orbita, mapa). Na górze panelu ostrzeżenie o dodatkowych zapytaniach. Minuty w kolorze wg filtra kafelków pod ikoną na orbicie, przy znaczniku na mapie i w karcie miejsca. Wylogowanie czyści kopię z telefonu.
 
 ### Zgłoszenia z drogi i potwierdzanie prognozy rogatek (od 1.12.0)
 
-Zgłoszenie (`reports`): typ (rogatki zamknięte 15 min, wypadek albo korek 30 min, blokada albo roboty 2 h, rogatki otwarte 10 min), punkt z GPS (5 miejsc po przecinku), czas, czas wygaśnięcia, autor (tylko dla zasad dostępu, nigdzie niepokazywany); przy rogatkach przejazd z listy w promieniu 150 m (bez przejazdu w pobliżu zgłoszenie rogatek jest odrzucane). Najwyżej 1 zgłoszenie na minutę z urządzenia. Odczyt tylko niewygasłych (`exp > teraz`), najwyżej co 3 min przy włączonej warstwie lub otwartym panelu. W dymku przejazdu: ostatnie zgłoszenia kierowców i przyciski „Zamknięty teraz / Otwarty teraz”. Każde takie zgłoszenie zapisuje też potwierdzenie prognozy (`xfeedback`: prognoza w tej chwili `closed`/`soon`/`free` i czy się zgadzała); administrator widzi zgodność w panelu (do kalibracji: pociągi towarowe, czas opuszczania rogatek). Wygasłe wpisy usuwa administrator przyciskiem „Usuń wygasłe zgłoszenia” (usunięcia są liczone).
+Zgłoszenie (`reports`): rogatki zamknięte (15 min), wypadek albo korek (30 min), blokada albo roboty (2 h), rogatki otwarte (10 min); punkt z GPS, czas, wygaśnięcie `exp`, autor tylko dla zasad dostępu (niepokazywany). Rogatki przypinają się do przejazdu z listy w promieniu 150 m. Najwyżej 1 zgłoszenie na minutę z urządzenia. Odczyt tylko aktywnych, najwyżej co 3 min przy włączonej warstwie lub otwartym panelu. W dymku przejazdu: ostatnie zgłoszenia i „Zamknięty teraz / Otwarty teraz”; każde takie zgłoszenie zapisuje też potwierdzenie prognozy (`xfeedback`), widoczne w „Zgodność prognozy rogatek”.
 
-### Popyt od kierowców na żywo (od 1.12.0; zasada zmieniona 01.12.2026 ok. 13:45)
+### Popyt od kierowców (od 1.12.0)
 
-Liczą się **wyłącznie dane wgrane przez administratora**: jeden komplet „osiedle → poziom 1–4” w dokumencie `live/demand` (`levels`, `at`, `by`, `src`). Kierowcy nie oceniają. Administrator w panelu „🚖 Popyt od kierowców” wkleja dane albo wczytuje CSV (`Osiedle;Poziom`, nazwy jak na mapie, wielkość liter i ogonki bez znaczenia, puste albo 0 = brak danych), aplikacja sprawdza nazwy i poziomy, a „Opublikuj dla wszystkich” zastępuje poprzedni komplet (1 zapis). Telefony pobierają go po zalogowaniu i najwyżej co 3 min przy włączonej warstwie albo otwartym panelu (1 odczyt). Widok: lista osiedli od najwyższego poziomu, data danych (ostrzeżenie, gdy starsze niż 3 h), warstwa „Popyt od kierowców” (osiedla z `osiedla-granice.json` w kolorach 1–4). Bez AI. To inna skala niż prognoza z harmonogramu (`popyt.json`, pasek na kafelku).
-
-### Tryb wyszukiwania i najbliższe miejsca z Google (od 1.12.0)
-
-Pod zielonym przyciskiem „Sprawdź najszybszą trasę” rozwijana lista „Co sprawdzać”:
-1. **Różne kierunki na określonym dystansie** (domyślnie): 8 kierunków jak dotąd; suwak dystansu to to samo ustawienie co w Ustawieniach.
-2. **Najbliższe miejsca z Google Maps:** słowo kluczowe (np. mechanik, apteka, stacja paliw), filtry: ocena od (3,5 / 4,0 / 4,5), liczba miejsc (3, 5, 8), promień (3–25 km), tylko otwarte teraz. Aplikacja wysyła 1 zapytanie Google Places API (New) „Text Search” z polami nazwa, adres i położenie (taryfa **Text Search Pro**: 5000 gratis w miesiącu, potem 32 USD za 1000), z preferencją odległości; filtry `minRating` i `isOpenNow` działają po stronie Google bez dopłaty. Oceny ani godzin otwarcia nie pobieramy (te pola włączają droższą taryfę Enterprise, 1000 gratis). Potem 1 trasa do każdego miejsca. Wyniki: kafelki od 9 posortowane wg czasu dojazdu i kółka na orbicie z przerywaną ramką; kierunki 1–8 zostają z poprzedniego pomiaru w tym samym miejscu (do 300 m, do 30 min), inaczej są puste. Znalezione miejsca nie trafiają do stałych adresów (✕ usuwa je z wyniku). Wymaga włączenia Places API (New) przy kluczu (sekcja 5); bez tego aplikacja pokazuje jasny komunikat.
-
-**Koszt przed kliknięciem:** na przycisku, pod napisem, liczba zapytań jednego naciśnięcia (np. „9 tras”, „1 wyszukanie miejsc + 6 tras”) i szacowany koszt: „0 zł, w darmowej puli (zostało …)” albo cena w zł i USD na pomarańczowym tle, gdy część zapytań wyjdzie poza darmową pulę. Wzór: dla każdej usługi (zużycie konta + zapytania − pula, tylko część ponad pulę) ÷ 1000 × cena. Zużycie konta = inne urządzenia z ostatniego odczytu + to urządzenie na bieżąco; darmowa pula Google jest wspólna dla całego projektu, więc to szacunek dolny.
-
-Możliwe kolejne tryby (do decyzji): miejsca z kategorii Google (np. `includedType`), kilka słów naraz, zapamiętane wyszukiwania.
-
-### Zmiany po przeglądzie 01.12.2026 ok. 15:18
-
-- **Tryb miejsc zastępuje pomiar:** 1 zapytanie Text Search (do 20 miejsc), dla każdego z 8 kierunków (oktant azymutu od miejsca pomiaru) najbliższe miejsce w linii prostej, trasa tylko do tych miejsc (do 8). Kafelek kierunku pokazuje nazwę i ulicę miejsca; pusty kierunek: „brak w tym kierunku”. Poprzedni pomiar, jeśli nie był zapisany, trafia do „Ostatnich tras” z nazwą „przed wyszukaniem „…””.
-- **Moje miejsca z minutami i kategoriami (decyzja ok. 15:30):** do 30 miejsc w kategoriach (pole `cat`, wpisywane albo wybierane z listy). Przy miejscu i przy kategorii pole zaznaczenia (`on`, zapamiętane w koncie, 1 zapis na zmienione miejsce). Każdy pomiar liczy trasę tylko do zaznaczonych (przyczyna „Moje miejsca: trasy”, w koszcie na przycisku), wynik w `last.placeT`; pod kółkiem orbity minuty w kolorze wg filtra kafelków, w karcie miejsca także km drogą. Na górze sekcji ostrzeżenie: każde zaznaczone miejsce = 1 dodatkowe zapytanie na pomiar. Odznaczone zostają punktem odniesienia (orbita, mapa) bez kosztów.
-- **Ikona Mojego miejsca:** po wybraniu zdjęcia pojawia się kadr (kółko na podglądzie 240 px): przesuwanie palcem, suwak „Przybliżenie”. Zapis tworzy ikonę 160×160 px JPEG (pole `icon`, ok. 10 KB, limit w zasadach 60 KB) i pełne zdjęcie (`photo`, ok. 90 KB). Ikona jest na orbicie i na mapie (znacznik 32 px z nazwą i minutami), zdjęcie w karcie miejsca.
-- **Nowe miejsce pomiaru** (dalej niż 300 m od poprzedniego): poprzedni niezapisany pomiar trafia sam do „Ostatnich tras”, nowy zastępuje go na kafelkach. Mapa rysuje tylko najnowszy wynik (licznik `drawGen`).
-- **Narzędzia administratora:** jedna zwinięta sekcja pod tabelą użytkowników: „Zapisz zużycie w kontach”, „Pobierz CSV”, „Zgodność prognozy rogatek”, „Usuń wygasłe zgłoszenia”.
-- **Ostatnie trasy:** zapis przyciskiem „💾 Zapisz pomiar” pod zielonym przyciskiem (aktywny po pomiarze, po zapisie „✓”), nazwa (pole + „Zapisz nazwę”), „▶ Odtwórz i porównaj z teraz” z kosztem, „🗑 Usuń”.
-- **Miejsce pomiaru:** okienko „Skąd mierzyć?” na środku siatki; stuknięcie obok albo ✕ zamyka.
-- **Konto:** karta z e-mailem i etykietami; administrator: tabela użytkowników z szybkim zawieszeniem i odwieszeniem, edycja pod wierszem.
-- **Domyślne warstwy:** trasy, nazwy osiedli, nazwy ulic, tory i przejazdy, zamknięte rogatki (ta warstwa pobiera pociągi z Transitous: ok. 0,5 MB co 2 min przy otwartej aplikacji), Moje miejsca. Wybór zapamiętuje konto (ustawienia synchronizowane).
-
-### Orbita, trasy na mapie i tory (od 1.12.0)
-
-- **Orbita:** wokół siatki 3×3 kółka w kierunku od miejsca pomiaru: kafelki od 9 (własny adres: pełna ramka, znalezione miejsce: przerywana) z liczbą minut w kolorze kafelka; Moje miejsca (zdjęcie albo litera). Stuknięcie kółka adresu otwiera jego kafelek. Po dodaniu adresu kafelek otwiera się sam.
-- **Trasy na mapie:** warstwa „Trasy na mapie” (wszystkie) i oko w lewym dolnym rogu kafelka (jedna trasa i jej numer). Stan zapamiętany w telefonie (`routesOff`, `lyrRoutes`). 0 zapytań.
-- **Tory:** `tory-pociagi.json` = 25 linii (ok. 145 km) wyliczonych z przebiegów pociągów osobowych Transitous z 18 godzin (01.12.2026): wspólne odcinki połączone, uproszczenie 4 m, przy każdej linii przybliżona liczba kursów. Rysowane jako wyraźny tor (ciemna obwódka, jasna linia z podkładami); tory z OpenStreetMap (`przejazdy.json`, zaokrąglone do ok. 11 m) zostają cienkim tłem (także linie towarowe). Odświeżenie pliku: Claude wylicza go ponownie z Transitous (np. po zmianie rozkładu w grudniu).
+Liczą się wyłącznie dane wgrane przez administratora: komplet „osiedle → poziom 1–4” w `live/demand`. Administrator w panelu 🚖 wkleja dane albo wczytuje CSV (`Osiedle;Poziom`; nazwy jak na mapie, wielkość liter i ogonki bez znaczenia; puste albo 0 = brak danych) i „Opublikuj dla wszystkich” (1 zapis, zastępuje poprzedni komplet; błędna nazwa albo poziom zatrzymują publikację). Telefony pobierają dane po zalogowaniu i najwyżej co 3 min (1 odczyt). Widok: lista osiedli od najwyższego poziomu, data danych (ostrzeżenie po 3 h), warstwa „Popyt od kierowców”. Inna skala niż prognoza z harmonogramu (pasek na kafelku). Bez AI.
 
 ### Ogłoszenia i zużycie użytkownika (od 1.12.0)
 
-- **Ogłoszenia** (`announcements`): administrator publikuje kafelek z tytułem, treścią i zdjęciem (zmniejszanym do ok. 140 KB); widzą je zalogowani z aktywnym kontem. Pobierane po zalogowaniu i przy otwarciu panelu (najwyżej co 10 min). Nowe od ostatniego otwarcia oznacza kropka.
-- **Zużycie użytkownika** (dawniej „Rozliczenia”; cel: monitorowanie zużycia): zużycie konta w miesiącu z wartością wg cennika, limity i ile zostało, oraz zestawienia miesięczne zapisane przez administratora (pole `bills` w profilu: wartość, udział w koszcie po darmowej puli, liczby). Administrator: „Zapisz zużycie w kontach” (1 zapis na osobę) i „Pobierz CSV” (bez zapytań). Aplikacja nie pobiera opłat; ewentualne odpłatne usługi stowarzyszenia wymagałyby uchwały (statut §7, §28).
-- **Powiadomienie po blokadzie:** zablokowanie konta z przydzielonym kluczem zapisuje `adminTodo` (nazwa klucza, 4 ostatnie znaki, e-mail, czas); administrator widzi u góry aplikacji „🔔 Usuń klucz „kierowca-N”” z przyciskiem „Otwórz Dane logowania” (https://console.cloud.google.com/apis/credentials?project=roza-kierunkow, trzeba być zalogowanym na konto z kluczami Map) i „Zrobione”.
+- **Ogłoszenia** (`announcements`): administrator publikuje kafelek z tytułem, treścią i zdjęciem (ok. 140 KB); pobierane po zalogowaniu i przy otwarciu panelu (najwyżej co 10 min); nowe oznacza kropka.
+- **Zużycie użytkownika:** zużycie konta w miesiącu, wartość wg cennika, limity i ile zostało, zestawienia zapisane przez administratora (`bills`). Monitorowanie zużycia, nie rachunek: aplikacja nie pobiera opłat (płatne usługi stowarzyszenia wymagałyby uchwały, statut §7 i §28).
+
+### Orbita, trasy na mapie i tory (od 1.12.0)
+
+- **Orbita:** kółka na obrzeżu siatki w kierunku (azymucie) od miejsca pomiaru; bliższe niż 32 px są rozsuwane o 7°. Kafelki od 9: liczba minut w kolorze kafelka; Moje miejsca: ikona i minuty.
+- **Trasy na mapie:** warstwa „Trasy na mapie” i oko na kafelku (`lyrRoutes`, `routesOff`). Mapa rysuje tylko najnowszy wynik (licznik `drawGen`).
+- **Tory:** `tory-pociagi.json` = 25 linii (ok. 145 km) z przebiegów pociągów osobowych Transitous z 18 godzin (01.12.2026), uproszczenie 4 m, rysowane jako wyraźny tor z podkładami; tory z OpenStreetMap (`przejazdy.json`) zostają cienkim tłem (także linie towarowe). Odświeżenie pliku: Claude wylicza go ponownie z Transitous (np. po zmianie rozkładu).
 
 ### Zamknięte rogatki (od 1.6.0 pilotaż na ul. Ibn Siny Awicenny, od 1.9.0 cały Wrocław)
 
@@ -411,9 +402,9 @@ Możliwe kolejne tryby (do decyzji): miejsca z kategorii Google (np. `includedTy
 
 Wszystkie ustawienia zapisują się w przeglądarce danego urządzenia (localStorage); po zalogowaniu (od 1.11.0) także w koncie Firebase. Nic nie trafia na Netlify.
 
-Zmiany zapisuje przycisk **Zapisz**, a pod nim pojawia się komunikat „Zapisano. Kolor kafelków, czcionka i kolor stref zmieniają się od razu, odległość działa przy najbliższym „Sprawdź teraz””. Wybór czcionki i koloru stref z listy od razu pokazuje podgląd. Numer wersji jest od 1.9.0 na samym dole strony. Zapis **nie** pobiera danych i nie zużywa zapytań: nowa odległość działa przy najbliższym „Sprawdź teraz”, a nowy kolor kafelków od razu przemalowuje ostatni wynik. Jedyne automatyczne zapytania wykonuje odświeżanie automatyczne, jeśli je włączysz.
+Zmiany zapisuje przycisk **Zapisz**, a pod nim pojawia się komunikat „Zapisano. Kolor kafelków, czcionka i kolor stref zmieniają się od razu, odległość działa przy najbliższym „Sprawdź najszybszą trasę””. Wybór czcionki i koloru stref z listy od razu pokazuje podgląd. Numer wersji jest od 1.9.0 na samym dole strony. Zapis **nie** pobiera danych i nie zużywa zapytań: nowa odległość działa przy najbliższym „Sprawdź najszybszą trasę”, a nowy kolor kafelków od razu przemalowuje ostatni wynik. Jedyne automatyczne zapytania wykonuje odświeżanie automatyczne, jeśli je włączysz.
 
-**Odświeżanie automatyczne:** do wyboru co 30 minut, co godzinę, co 3, 6, 12 albo 24 godziny. Aplikacja co minutę sprawdza, czy od ostatniego pomiaru minął wybrany czas, i wtedy pobiera dane. Działa tylko przy otwartej aplikacji: przy zablokowanym ekranie albo zamkniętej aplikacji nic się nie pobiera, a po powrocie zaległe odświeżenie wykonuje się od razu. Każde odświeżenie zużywa 8 zapytań, tak jak „Sprawdź teraz”.
+**Odświeżanie automatyczne:** do wyboru co 30 minut, co godzinę, co 3, 6, 12 albo 24 godziny. Aplikacja co minutę sprawdza, czy od ostatniego pomiaru minął wybrany czas, i wtedy pobiera dane. Działa tylko przy otwartej aplikacji: przy zablokowanym ekranie albo zamkniętej aplikacji nic się nie pobiera, a po powrocie zaległe odświeżenie wykonuje się od razu. Każde odświeżenie zużywa 8 zapytań, tak jak „Sprawdź najszybszą trasę”.
 
 | Klucz w pamięci | Znaczenie | Domyślnie |
 | --- | --- | --- |
@@ -426,9 +417,9 @@ Zmiany zapisuje przycisk **Zapisz**, a pod nim pojawia się komunikat „Zapisan
 | `streets` | pokazywanie ulic, osiedli i adresu pomiaru (1/0) | 1 |
 | `font` | czcionka aplikacji: `system` (systemowa, bez łączenia z Google), `atkinson` (Atkinson Hyperlegible, bardzo czytelna), `inter`, `roboto`; czcionki Google są wczytywane tylko po wybraniu, bez opłat | `system` |
 | `demandUrl` | inny adres harmonogramu popytu (JSON albo CSV); puste = plik `popyt.json` aplikacji | brak |
-| `lyrDemand`, `lyrOs`, `lyrBike`, `lyrSat`, `lyrTrain` | warstwy mapy: strefy popytu, nazwy osiedli (od 1.9.0), trasy rowerowe, widok satelitarny, zamknięte rogatki (1/0); `lyrTransit` (komunikacja) usuwany przy starcie 1.9.0 | `1`, `1`, `0`, `0`, `0` |
+| `lyrDemand`, `lyrOs`, `lyrStreets`, `lyrBike`, `lyrSat`, `lyrTrain`, `lyrRoutes`, `lyrReports`, `lyrLive`, `lyrPlaces` | warstwy mapy (1/0): strefy popytu, nazwy osiedli, nazwy ulic, trasy rowerowe, satelita, zamknięte rogatki (domyślnie 1 od 1.12.0), trasy na mapie, zgłoszenia, popyt od kierowców, Moje miejsca | `1`, `1`, `0`, `0`, `0` |
 | `zoneColor` | kolor stref popytu: `violet`, `teal`, `blue`, `amber` (od 1.9.0) | `violet` |
-| `customDest` | własne adresy docelowe (do 3): nazwa i punkt (od 1.9.0) | brak |
+| `customDest` | własne adresy docelowe (do 15): nazwa i punkt | brak |
 | `lastResult` | ostatni pomiar z trasami i szczegółami, przywracany po otwarciu (do 12 h; od 1.9.0) | — |
 | `lyrRail` | warstwa „Tory i przejazdy” (1/0, od 1.9.0) | `1` |
 | `keyFrom` | skąd jest klucz: `acct` (z konta), `own` (wpisany ręcznie) (od 1.11.0) | — |
@@ -441,8 +432,13 @@ Zmiany zapisuje przycisk **Zapisz**, a pod nim pojawia się komunikat „Zapisan
 | `usage` | zużycie z bieżącej doby Google: trasy `r`, adresy `g`, wczytania mapy `map`, otwarcia aplikacji `open` | — |
 | `usageMonth` | zużycie w bieżącym miesiącu (`mo`), data początku liczenia (`since`) i przyczyny zużycia (`by`, od 1.5.0) | od pierwszego uruchomienia 1.2.0 |
 | `usageHist` | poprzednie miesiące z szacowanym kosztem w USD (do 12) | — |
+| `searchMode`, `plKw`, `plRating`, `plRadius`, `plOpen` | tryb „Co sprawdzać” i filtry wyszukiwania miejsc (od 1.12.0) | `dirs` |
+| `routesOff` | trasy ukryte okiem na kafelku (od 1.12.0) | brak |
+| `placesOrbit` | Moje miejsca na orbicie (1/0, od 1.12.0) | `1` |
+| `routeHist`, `myPlaces` | kopie Ostatnich tras i Moich miejsc z konta (od 1.12.0) | — |
+| `repAt`, `annSeen` | czas ostatniego zgłoszenia (odstęp 1 min) i ostatniego otwarcia ogłoszeń (od 1.12.0) | — |
 
-Wybrane ręcznie miejsce pomiaru **nie** jest zapisywane jako ustawienie: po zamknięciu aplikacji kolejne „Sprawdź teraz” liczy z GPS (przywrócony ostatni wynik pokazuje jednak, skąd był pomiar). To celowe, żeby kierowca nie liczył tras z nieaktualnego miejsca.
+Wybrane ręcznie miejsce pomiaru **nie** jest zapisywane jako ustawienie: po zamknięciu aplikacji kolejne „Sprawdź najszybszą trasę” liczy z GPS (przywrócony ostatni wynik pokazuje jednak, skąd był pomiar). To celowe, żeby kierowca nie liczył tras z nieaktualnego miejsca.
 
 Wyczyszczenie danych przeglądarki usuwa ustawienia. Wtedy trzeba ponownie wkleić klucz.
 
@@ -450,10 +446,11 @@ Wyczyszczenie danych przeglądarki usuwa ustawienia. Wtedy trzeba ponownie wklei
 
 | Usługa | Zużycie | Darmowa pula miesięcznie | Cena ponad pulę |
 | --- | --- | --- | --- |
-| Routes API, z korkami (taryfa Pro) | 8 zapytań na sprawdzenie (+1 na każdy własny adres, do +3), +2 na „Szczegółowe trasy”, +1 przy dodaniu adresu | 5000 | 10 USD za 1000 |
+| Routes API, z korkami (taryfa Pro) | 8 na pomiar (+1 na każdy własny adres, +1 na każde zaznaczone Moje miejsce), w trybie miejsc do 8; +2 na „Szczegółowe trasy”, +1 przy dodaniu adresu, 1 na kafelek przy „Odtwórz i porównaj” | 5000 | 10 USD za 1000 |
 | Geocoding API | do 9 zapytań na sprawdzenie, do 2 na szczegóły, 1 na wyszukanie adresu (mniej dzięki pamięci) | 10 000 | 5 USD za 1000 |
 | Maps JavaScript API (mapa) | 1 wczytanie przy otwarciu aplikacji (przy pierwszym pomiarze albo przy przywróceniu ostatniego wyniku) | 10 000 | 7 USD za 1000 |
 | Routes API, ruch na odcinkach (taryfa Enterprise, od 1.11.0) | 1 zapytanie na naciśnięcie przycisku w szczegółach kafelka (zapamiętane do następnego pomiaru) | 1000 | 15 USD za 1000 |
+| Places API (New), Text Search Pro (od 1.12.0) | 1 na wyszukanie w trybie „Miejsca z Google Maps” | 5000 | 32 USD za 1000 |
 | Google Fonts | krój do nazw osiedli | bez limitu | 0 |
 
 ### Granica darmowej puli (zapamiętaj)
@@ -489,7 +486,7 @@ Ceny i darmowe pule według cennika Google Maps Platform (https://developers.goo
 Co pokazuje panel (od 1.5.0):
 
 1. **Nagłówek:** miesiąc, od kiedy liczy to urządzenie, końcówka używanego klucza (np. „klucz …abcd”), dopisek „szacunek”.
-2. **Google Maps Platform (płaci administrator):** pozycje 1–4: trasy z korkami, adresy, wczytania mapy z warstwą korków, korki na odcinkach w szczegółach kafelka (od 1.11.0, Compute Routes Enterprise). Przy każdej: usługa i taryfa, zużycie, darmowa pula, procent puli z paskiem (zielony; pomarańczowy od 80%; czerwony ponad pulę), ilość płatna × cena, koszt pozycji oraz **„Na co”**: przyczyny zużycia, np. „Sprawdź teraz 120 · odświeżanie automatyczne 40 · szczegółowe trasy 10”.
+2. **Google Maps Platform (płaci administrator):** pozycje 1–5: trasy z korkami, adresy, wczytania mapy, korki na odcinkach (Compute Routes Enterprise), wyszukiwanie miejsc (Places Text Search Pro, od 1.12.0). Przy każdej: usługa i taryfa, zużycie, darmowa pula, procent puli z paskiem (zielony; pomarańczowy od 80%; czerwony ponad pulę), ilość płatna × cena, koszt pozycji oraz **„Na co”**: przyczyny zużycia, np. „Sprawdź teraz 120 · odświeżanie automatyczne 40 · szczegółowe trasy 10”.
 3. **Konta, zapis danych, automaty i hosting (bez opłat w darmowych limitach):** pozycje 5–16 z limitami do pilnowania:
     - 5. Konta: logowanie (Firebase Authentication, projekt `roza-konta`, plan Spark 0 USD): do 50 000 aktywnych użytkowników miesięcznie, e-maile z linkami w cenie, SMS niewłączone; licznik logowań tego urządzenia; administrator widzi link do listy użytkowników w konsoli,
     - 5b. Konta: zapis danych (Firestore, Warszawa, plan Spark): dziennie 50 000 odczytów, 20 000 zapisów, 20 000 usunięć, 1 GiB miejsca, 10 GiB transferu miesięcznie; liczniki tego urządzenia dziś (wobec dziennych limitów projektu) i w miesiącu; administrator widzi link do zużycia projektu w konsoli,
@@ -498,16 +495,16 @@ Co pokazuje panel (od 1.5.0):
     - 7. Hosting aplikacji (Netlify): zużycia nie da się zmierzyć w aplikacji, więc pozycja opisuje limity i pokazuje szacunek dla tego urządzenia (otwarcia aplikacji × ok. 60 KB),
     - 8. Prognoza popytu i strefy na mapie (od 1.6.0): 0 zł; pliki `popyt.json` i `strefy.geojson` (ok. 4,5 KB) pobierane z Netlify najwyżej raz na godzinę, wliczone w hosting; strefę i kolory liczy telefon, strefy nie zwiększają liczby wczytań mapy,
     - 9. Pociągi na żywo i zamknięte rogatki (Transitous, od 1.6.0): 0 zł, bez klucza; licznik pobrań i megabajtów danych komórkowych na tym urządzeniu,
-    - 10. Osiedla na kafelkach, kompas i dyktowanie (od 1.9.0): plik `osiedla-granice.json` i czujniki telefonu, 0 zł,
+    - 10. Osiedla na kafelkach, kompas, orbita, porównania i skala popytu (liczy telefon): plik `osiedla-granice.json` i czujniki telefonu, 0 zł,
     - 11. Tory i przejazdy (OpenStreetMap, od 1.9.0): plik aplikacji `przejazdy.json`, 0 zł, bez zapytań z telefonu,
     - 12. Nawigacja z kafelka i do własnego adresu (od 1.6.0): zwykłe linki do Google Maps i Waze, 0 zł, bez zapytań z klucza aplikacji,
     - 13. Czcionki (Google Fonts, wybrana czcionka),
     - 14. Liczenie zużycia i kosztów (w aplikacji).
 4. **Chmurka „Co to za koszt?”** przy każdej pozycji: rozwijany, drobny opis, kto dostarcza usługę, za co się płaci, ile jest gratis i ile kosztuje ponad pulę. Zbudowana na zwykłym elemencie rozwijanym (`details`), więc działa dotykiem na telefonie i z czytnikiem ekranu.
 5. **Razem w tym miesiącu** w USD i w przybliżeniu w złotych, **prognoza** na koniec miesiąca (zużycie ÷ dni liczenia × dni do końca), zużycie z bieżącej doby z granicą darmową 160 tras, historia 3 ostatnich miesięcy, link do Płatności w Google Cloud.
-6. **„Jak działa ta aplikacja i kto za co płaci”:** rozwijany opis silnika narzędzia: Netlify → telefon → Google Maps Platform → (wkrótce) Firebase i Arkusz, oraz zasady: bez AI, bez reklam, bez sprzedaży danych, jawne koszty.
+6. **„Jak działa ta aplikacja i kto za co płaci”:** rozwijany opis silnika narzędzia: Netlify → telefon → Google Maps Platform → Firebase (konta) → (wkrótce) Arkusz, oraz zasady: bez AI, bez reklam, bez sprzedaży danych, jawne koszty.
 
-**Przyczyny zużycia** (zapisywane przy każdym zapytaniu): korki na odcinkach: „korki na odcinkach”; adresy ulic korków: „ulice korków na trasie”; trasy: „Sprawdź teraz”, „odświeżanie automatyczne”, „szczegółowe trasy”, „pomiar z wyszukanego adresu”, „pomiar z punktu na mapie”, „własny adres docelowy”; adresy: „adres miejsca pomiaru”, „ulice i osiedla na kafelkach”, „wyszukanie adresu”; mapa: „otwarcie mapy”; otwarcia aplikacji: „otwarcie aplikacji”.
+**Przyczyny zużycia** (zapisywane przy każdym zapytaniu): korki na odcinkach: „korki na odcinkach”; adresy ulic korków: „ulice korków na trasie”; trasy: „Sprawdź najszybszą trasę”, „odświeżanie automatyczne”, „szczegółowe trasy”, „pomiar z wyszukanego adresu”, „pomiar z punktu na mapie”, „własny adres docelowy”; adresy: „adres miejsca pomiaru”, „ulice i osiedla na kafelkach”, „wyszukanie adresu”; mapa: „otwarcie mapy”; otwarcia aplikacji: „otwarcie aplikacji”.
 
 **Ostrzeżenia** na ekranie głównym, po każdym sprawdzeniu i szczegółowych trasach:
 
@@ -533,14 +530,14 @@ Wynik pojawia się zwykle 2–5 s po naciśnięciu przycisku (szacunek): GPS 1�
 ## 10. Bezpieczeństwo i prywatność
 
 - Klucz API jest tylko w pamięci przeglądarki telefonu i w menedżerze haseł. Nie wklejaj go na czat, do dokumentów ani do plików.
-- Klucz działa tylko na adresie strony z Netlify i tylko dla 3 usług. Dzienne limity blokują koszty.
-- Lokalizacja nie jest nigdzie zapisywana. Trafia tylko do Google w zapytaniach o trasy i adresy. Przypisanie punktu do strefy popytu odbywa się w telefonie.
+- Klucz Map działa tylko na adresie aplikacji na Netlify i tylko dla 4 usług. Dzienne limity blokują koszty.
+- Aplikacja nie śledzi lokalizacji w tle. Lokalizacja trafia do Google w zapytaniach o trasy i adresy; w koncie zapisuje się tylko to, co użytkownik sam zapisze (niżej).
 - Czcionka systemowa (domyślna) sprawia, że przy otwarciu aplikacji telefon nie łączy się z Google Fonts w sprawie czcionki aplikacji (nazwy osiedli na mapie nadal używają kroju Oswald z Google Fonts).
-- Konta (od 1.11.0): w Firebase są e-mail, rola, przydzielony klucz, ustawienia i liczby zapytań każdego urządzenia; bez lokalizacji, adresów i tras. Klucz z konta widzi tylko jego właściciel i administrator (zasady Firestore). Konfiguracja Firebase w `firebase-config.json` jest publiczna z założenia (tak działa każda aplikacja Firebase); dostęp chronią zasady Firestore i lista dozwolonych domen. Przed udostępnieniem aplikacji szerszemu gronu potrzebna będzie polityka prywatności (`POMYSLY.md`, punkt 9).
+- Konta: w Firebase są e-mail, rola, stan konta, klucz, ustawienia i liczby zapytań każdego urządzenia. Klucz z konta widzi tylko jego właściciel i administrator (zasady Firestore). Konfiguracja Firebase w `firebase-config.json` jest publiczna z założenia (tak działa każda aplikacja Firebase); dostęp chronią zasady Firestore i lista dozwolonych domen. Przed udostępnieniem aplikacji szerszemu gronu potrzebna będzie polityka prywatności (`POMYSLY.md`, punkt 9).
 - Warstwa „Zamknięte rogatki” (gdy włączona) łączy się z Transitous: serwer widzi adres IP telefonu i obszar Wrocławia, ale nie lokalizację użytkownika ani trasy. Tory i przejazdy są w pliku aplikacji.
 - Własne adresy docelowe i ostatni wynik są zapisane tylko w pamięci tego telefonu.
 - Od 1.12.0 w koncie są też dane, które użytkownik sam zapisuje: Ostatnie trasy (miejsce pomiaru i punkty końcowe), Moje miejsca (adresy, opisy, zdjęcia), zgłoszenia z drogi (punkt i czas, widoczne dla innych bez autora) i oceny popytu (tylko osiedle). Aplikacja nie śledzi lokalizacji w tle. To dane osobowe w rozumieniu RODO (zwłaszcza adres domu): **przed zaproszeniem kierowców potrzebne są regulamin i polityka prywatności** (sekcja 17).
-- Klucz przeglądarkowy Firebase działa tylko z adresów aplikacji (Netlify, GitHub Pages, `roza-konta.firebaseapp.com`), od 01.12.2026.
+- Klucz przeglądarkowy Firebase działa tylko z adresów `peppy-fox-ecfa2a.netlify.app`, `dolnyslask-tech.github.io` i `roza-konta.firebaseapp.com` (od 01.12.2026).
 - **Projekt stowarzyszenia** (decyzja właściciela 01.12.2026): Taxi Radar jest traktowany jako narzędzie Dolnośląskiego Laboratorium Nowych Technologii (kompetencje cyfrowe, dane i wdrożenia dla lokalnej społeczności, cel statutowy). Projekt Firebase jest na koncie organizacji. Do formalnego potwierdzenia: uchwała Zarządu, sprawdzenie konfliktu interesów (§27 statutu, bo pomysłodawca jest członkiem stowarzyszenia i sam korzysta z narzędzia) i ewentualne przeniesienie kluczy Map oraz Netlify z konta prywatnego (sekcja 17).
 
 ## 11. Znane ograniczenia
@@ -556,12 +553,14 @@ Wynik pojawia się zwykle 2–5 s po naciśnięciu przycisku (szacunek): GPS 1�
 - Liczniki zużycia i koszty w aplikacji są szacunkiem z jednego urządzenia. Nie widzą zapytań z innych telefonów ani przeglądarek z tym samym kluczem, ani zużycia sprzed wersji 1.2.0 (w listopadzie 2026 liczone od 28.11). Wyczyszczenie danych przeglądarki je zeruje.
 - Kwoty w złotych są przeliczane stałym, przybliżonym kursem (`USD_PLN` = 3,7). Google rozlicza w swojej walucie i kursie.
 - Zużycia Netlify nie da się zmierzyć w aplikacji; panel pokazuje tylko szacunek dla jednego urządzenia.
-- Prognoza popytu to średnia z harmonogramu, a nie popyt na żywo. Wydarzenia (mecze, koncerty) ją zaburzają.
+- Prognoza popytu (pasek na kafelku) to średnia z harmonogramu; popyt na żywo pokazuje warstwa „Popyt od kierowców”, ale tylko tak świeży, jak ostatnie dane administratora.
+- Koszt na przycisku to szacunek dolny: darmowa pula Google jest wspólna dla całego projektu, a aplikacja zna zużycie tylko tego konta.
+- Tryb „Miejsca z Google Maps” bierze najbliższe miejsce w linii prostej w danym kierunku, nie najszybsze; minuty dojazdu są już prawdziwe.
 - Rogatki to szacunek: bez pociągów towarowych i manewrów, z dokładnością kilku minut. Przy przejazdach z OpenStreetMap przejazd pociągu jest wykrywany po odległości toru od przejazdu (40 m), więc przy węzłach kolejowych możliwe są fałszywe alerty. Jakość zależy od danych OSM (nazwy ulic, brakujące przejazdy) i od tego, jak świeży jest plik `przejazdy.json`. Transitous to usługa społecznościowa bez gwarancji dostępności. Pozycje pociągów na mapie są wyliczone, nie z GPS. Przewoźnik jest ustalany z danych albo z numeru linii i może być pusty.
 - Kompas w aucie bywa niedokładny (metal, uchwyt z magnesem); na iPhonie wymaga zgody na czujniki ruchu.
 - Osiedle na kafelku pochodzi z uproszczonych granic (ok. 10 m): punkt tuż przy granicy może trafić do sąsiedniego osiedla.
 - Korki na odcinkach (od 1.11.0) pochodzą z osobnego zapytania do Google, więc mogą minimalnie różnić się od trasy kafelka; nazwy ulic odcinków to przybliżenie (środek odcinka).
-- Logowanie kontem Google w aplikacji z ekranu głównego iPhone'a bywa blokowane przez system (okno logowania); działa logowanie e-mailem albo otwarcie adresu w Safari.
+- Na iPhonie logowanie Google idzie przekierowaniem (bez okna); gdyby nie wróciło zalogowane, działa logowanie e-mailem.
 - Liczniki konta sumują urządzenia tylko od chwili zalogowania na każdym z nich; zużycia z niezalogowanych przeglądarek konto nie widzi.
 - Przełączanie się z aplikacji Uber zajmuje część z 10 sekund. Dlatego lepiej sprawdzać z wyprzedzeniem albo używać podzielonego ekranu (Android).
 
@@ -571,11 +570,15 @@ Wynik pojawia się zwykle 2–5 s po naciśnięciu przycisku (szacunek): GPS 1�
 | --- | --- | --- |
 | „Google odrzucił klucz” | błędny klucz, wyłączona usługa, zły adres w ograniczeniu, świeżo zmienione ograniczenie | wklej sam klucz (od `AIza`), odczekaj 5 min; w konsoli przeglądarki (F12, Console) sprawdź nazwę błędu `…MapError` |
 | „Wyczerpany dzienny limit tras…” albo kafelek „limit dzienny” | zużyty dzienny limit tras ustawiony w Google Cloud (obecnie 400) | poczekaj do resetu ok. 9:00 czasu polskiego albo podnieś limit w Google Cloud (pamiętając o kosztach) |
-| Kafelek „!” i „błąd Google, sprawdź ponownie” | chwilowy błąd po 3 próbach | naciśnij „Sprawdź teraz” ponownie |
+| Kafelek „!” i „błąd Google, sprawdź ponownie” | chwilowy błąd po 3 próbach | naciśnij „Sprawdź najszybszą trasę” ponownie |
 | „Google nie zwrócił tras” | wyłączone Routes API | sprawdź usługę w Google Cloud |
 | Brak własnych nazw osiedli na mapie (widać tylko nazwy z Google) | na Netlify nie ma pliku `osiedla.json` | na Netlify przeciągnij **cały folder** `strona` (oba pliki), a nie sam `index.html` |
 | „Brak zgody na lokalizację” | przeglądarka zablokowała lokalizację | zezwól stronie na lokalizację w ustawieniach przeglądarki |
 | Kafelek ✕ „brak drogi” | punkt bez dojazdu | zmień odległość w Ustawieniach |
+| Kafelek „brak w tym kierunku” | tryb miejsc: Google nie znalazł takiego miejsca w tym kierunku w promieniu | zwiększ promień albo zmień filtry |
+| „Wyszukiwanie miejsc wymaga włączenia „Places API (New)”…” | API wyłączone albo niedopisane do klucza | Google Cloud → projekt „Roza kierunkow” → włącz Places API (New) i dopisz je do klucza (nawigacja 11.3) |
+| „Osiągnięty miesięczny limit … na Twoje konto” | limit konta | administrator zmienia limit w tabeli użytkowników (✎) |
+| „Konto zawieszone / zablokowane” | decyzja administratora | kontakt z administratorem |
 | Brak nazw ulic | Geocoding wyłączony albo wyczerpany limit | sprawdź usługę i limit „v3 requests per day” |
 | „…mapy nie udało się narysować (…)” | błąd rysowania mapy | przepisz tekst z nawiasu i zgłoś przy aktualizacji |
 | „Uwaga: zużyto …% darmowej puli” | w tym miesiącu zużyto ponad 80% darmowej puli | ogranicz sprawdzenia albo przyjmij niewielki koszt; zajrzyj do panelu „Koszty i zużycie” |
@@ -588,13 +591,11 @@ Wynik pojawia się zwykle 2–5 s po naciśnięciu przycisku (szacunek): GPS 1�
 | Brak paska popytu na kafelkach | brak plików `strefy.geojson` lub `popyt.json` na Netlify albo błędny adres w panelu „Dane popytu” | wgraj cały folder `strona`; w panelu „Dane popytu” zostaw puste pole adresu harmonogramu |
 | Na kafelku ogólna nazwa (np. „Fabryczna”) zamiast osiedla | brak pliku `osiedla-granice.json` na serwerze albo punkt poza Wrocławiem | wgraj cały folder `strona` |
 | Ikona na ekranie głównym to litera „R” | ikonę dodano jako zwykły skrót albo przed wersją z ikonami (iPhone zapamiętuje ikonę przy dodaniu) | usuń ikonę i dodaj aplikację ponownie (Android: ⋮ → „Zainstaluj aplikację”; iPhone: Udostępnij → „Do ekranu początk.”) |
-| (do 1.10.0) Dyktowanie (🎤) nie wpisuje adresu | iPhone często nie pozwala aplikacji z ekranu głównego na rozpoznawanie mowy; kod przyczyny jest w komunikacie | użyj mikrofonu na klawiaturze (aplikacja sama ją otwiera); sprawdź Ustawienia → Siri oraz Ogólne → Klawiatura → Dyktowanie |
-| Brak przycisku 🎤 przy adresie | przeglądarka nie obsługuje rozpoznawania mowy (częste na iPhonie) | użyj mikrofonu na klawiaturze telefonu |
 | Kompas nie reaguje albo pokazuje zły kierunek | brak zgody na czujniki (iPhone), brak czujnika albo zakłócenia w aucie | iPhone: Ustawienia → Safari → Ruch i orientacja; skalibruj kompas ruchem „ósemki”; sprawdzaj poza autem |
 | Panel rogatek: „Brak pliku przejazdy.json…” | plik nie trafił na serwer | wgraj cały folder `strona`; do tego czasu działa przejazd Awicenny |
 | Brak przejazdu, który znam, albo stary przejazd na mapie | plik `przejazdy.json` z nieaktualnych danych OSM | uruchom `python przejazdy2json.py ..\strona\przejazdy.json` w folderze `dokumentacja` i wgraj folder `strona` |
 | Znaki przejazdów szare | brak danych o pociągach (Transitous nie odpowiada albo brak internetu) | poczekaj 2 min albo sprawdź internet |
-| Po otwarciu widać stary wynik | to celowe (od 1.9.0): ostatni pomiar z godziną „sprzed X min” | naciśnij „Sprawdź teraz”, żeby pobrać świeże dane |
+| Po otwarciu widać stary wynik | to celowe (od 1.9.0): ostatni pomiar z godziną „sprzed X min” | naciśnij „Sprawdź najszybszą trasę”, żeby pobrać świeże dane |
 | „dane popytu z: … (starsze niż 8 dni)” | harmonogram nie był aktualizowany od ponad tygodnia | prześlij nowe zdjęcia lub CSV harmonogramu do aktualizacji |
 | Kafelek ma inny popyt, niż się spodziewasz | punkt docelowy leży blisko granicy stref (granice z dokładnością ok. 1 km) | włącz warstwę „Strefy popytu” i sprawdź, gdzie leży koniec trasy; granice można poprawić w `popyt2json.py` |
 | Na satelicie trasy i strefy słabiej widać | zdjęcia są jasne i kolorowe | wyłącz „Widok satelitarny”, gdy nie jest potrzebny |
@@ -614,7 +615,7 @@ Wynik pojawia się zwykle 2–5 s po naciśnięciu przycisku (szacunek): GPS 1�
 | „Ten adres aplikacji nie jest dopisany w Firebase” | domena nie jest na liście Authorized domains | Firebase → Authentication → Settings → Authorized domains: dopisz adres Netlify i `dolnyslask-tech.github.io` |
 | „Ta metoda logowania jest wyłączona w Firebase” | nie włączono Google albo E-mail/hasło | Firebase → Authentication → Sign-in method |
 | „brak uprawnień (sprawdź zasady Firestore…)” | nie wklejono `firestore.rules` albo konto nie ma roli `admin` (panel użytkowników) | wklej zasady i opublikuj; rolę ustaw w Firestore → `users` → dokument → `role` |
-| Okno Google się nie otwiera (iPhone, ikona na ekranie) | system blokuje okno logowania w aplikacji z ekranu głównego | zaloguj się e-mailem albo otwórz adres w Safari |
+| Logowanie Google na iPhonie nie wraca zalogowane | przekierowanie przerwane albo blokada danych witryny | zaloguj się e-mailem; sprawdź, czy w Safari nie jest włączone „Blokuj wszystkie pliki cookie” |
 | Po wgraniu nowej wersji telefon pokazuje starą | aplikacja była otwarta bez internetu albo nie zamknięta | zamknij aplikację całkowicie i otwórz ponownie z internetem |
 
 ## 13. Pliki projektu i ich stałe miejsce
@@ -641,6 +642,9 @@ Pulpit\roza-kierunkow\
    ├─ DOKUMENTACJA.md      ta dokumentacja, zawsze aktualna
    ├─ CHANGELOG.md         historia wszystkich zmian
    ├─ POMYSLY.md           większe pomysły i propozycje z researchem
+   ├─ nawigacja.md         przewodnik dla użytkowników i administratora
+   ├─ firestore.rules      zasady dostępu do bazy (wklejane w konsoli Firebase)
+   ├─ regulamin-i-prywatnosc-SZKIC.md  szkic regulaminu i polityki prywatności
    ├─ popyt2json.py        skrypt: strefy i harmonogram popytu
    ├─ ikony.py             skrypt: ikony aplikacji
    ├─ osiedla2json.py      skrypt: granice osiedli → osiedla.json i osiedla-granice.json
@@ -692,13 +696,13 @@ Każda zmiana przechodzi przez te kroki:
 4. **DOKUMENTACJA.md:** aktualizacja wszystkich sekcji, których dotyczy zmiana, oraz numeru wersji i daty w nagłówku.
 5. **POMYSLY.md:** aktualizacja, jeśli zmiana dotyczy pomysłu (np. wdrożenie albo nowa decyzja).
 6. **Wdrożenie:** na Netlify „Drop new files” i przeciągnięcie folderu `roza-kierunkow\strona` (krok po kroku: `nawigacja.md`, rozdział 11); na GitHub Pages przez repozytorium `dolnyslask-tech/TAXI-MAPA-WROCLAW`.
-7. **Test:** na telefonie zamknij i otwórz aplikację, w Ustawieniach sprawdź numer wersji i naciśnij „Sprawdź teraz”.
+7. **Test:** na telefonie zamknij i otwórz aplikację, w Ustawieniach sprawdź numer wersji i naciśnij „Sprawdź najszybszą trasę”.
 
 Przy zleceniu zmiany Claude'owi napisz: „Aktualizacja Taxi Radar: [opis]. Zaktualizuj kod, wersję, CHANGELOG i dokumentację”. Claude zapisze wszystkie pliki w ich stałych miejscach (sekcja 13). Jeśli nie ma dostępu do folderu, dołącz pliki `index.html`, `DOKUMENTACJA.md` i `CHANGELOG.md`.
 
 ## 15. Pomysły i ich stan
 
-Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.11.0). Szczegóły i research większych pomysłów: `POMYSLY.md`.
+Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.12.0). Szczegóły i research większych pomysłów: `POMYSLY.md`.
 
 | Pomysł | Stan | Uwagi |
 | --- | --- | --- |
@@ -738,7 +742,7 @@ Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.11.0
 | Parkingi w legendzie: oficjalne (dane miasta) i polecane przez moderatorów, znak białe „P” w niebieskim kółku | odłożone (decyzja 01.12.2026) | `POMYSLY.md`, punkt 5 |
 | Fotoradary CANARD | odłożone | plik CSV z dane.gov.pl, aktualizacja co pół roku |
 | Dodatkowe warstwy mapy: komunikacja miejska, trasy rowerowe, widok satelitarny | wdrożone (1.6.0) | bez dodatkowych kosztów |
-| Ikona z napisem TAXI, nazwa „Róża Taxi” | wdrożone (1.6.0) | |
+| Nazwa „Taxi Radar” w aplikacji i dokumentacji | wdrożone (1.12.0) | wcześniej „Róża kierunków”, „Róża Taxi” |
 | Ceny paliw | odłożone | brak darmowego, legalnego źródła cen na stacjach; `POMYSLY.md`, punkt 6 |
 | Prognoza popytu: pasek 1–4 na kafelku, 4 strefy, harmonogram z datą | wdrożone (1.5.0 mechanizm, 1.6.0 dane i skala 1–4) | 0 zł |
 | Strefy popytu na mapie, przezroczystość wg popytu, plakietki stref | wdrożone (1.6.0) | 0 zł; granice do sprawdzenia na mapie Google po wgraniu |
@@ -749,21 +753,28 @@ Wszystkie pomysły, które padły podczas tworzenia narzędzia (do wersji 1.11.0
 | Pozycje autobusów i tramwajów MPK na żywo | odłożone | otwarte dane Wrocławia, wymaga pośrednika |
 | Warstwa „Komunikacja miejska” (Google) | usunięta (1.9.0) | ciemny styl mapy ukrywał linie; decyzja D9 |
 | Znajomi obok i spotkania (akceptacje 0/2 → 2/2, czat, grupy) | propozycja: plan minimum „zaproszenie linkiem” bez serwera (D8) | pełna wersja wymaga kont i aplikacji natywnej; `POMYSLY.md`, punkt 8 |
-| Wspólny licznik dla kilku urządzeń | propozycja | rozwiązuje go wariant B w `POMYSLY.md`, punkt 1 |
+| Wspólny licznik dla kilku urządzeń | wdrożone (1.11.0) | suma urządzeń konta |
 | Układ na pół ekranu (Android, podzielony ekran z Uberem) | pomysł | dopasowanie kafelków do połowy wysokości ekranu |
 | Ostatni wynik po ponownym otwarciu (z godziną, bez zapytań) | wdrożone (1.9.0) | D1 |
-| Własne adresy docelowe (do 3 kafelków), dyktowanie głosowe, nawigacja do wpisanego adresu | wdrożone (1.9.0) | D5, D6 |
+| Własne adresy docelowe (do 15 kafelków od 1.11.0), nawigacja do wpisanego adresu | wdrożone (1.9.0); dyktowanie usunięte w 1.11.0 | D5, D6 |
 | Osiedla na kafelkach z naszych granic, warstwa „Nazwy osiedli” | wdrożone (1.9.0) | 0 zł |
 | Kompas w środku siatki kierunków | wdrożone (1.9.0) | D13 |
 | Plakietka korka, ★ przy najwyższej prędkości, „min”, białe napisy, numer wersji na dole | wdrożone (1.9.0) | D3, D4 |
 | Stała szerokość wiązki tras, przygaszone trasy przy korkach | wdrożone (1.9.0) | D7, D8 |
 | Wybór koloru stref popytu | wdrożone (1.9.0) | D14 |
 | Wybór środka transportu: auto albo rower (trasy rowerowe Google) | odłożone (D10) | `POMYSLY.md` |
-| Historia pomiarów do podejrzenia | pomysł (01.12.2026) | `POMYSLY.md` |
+| Ostatnie trasy: zapis pomiaru, nazwa, odtworzenie z porównaniem | wdrożone (1.12.0) | K1 |
+| Dostęp po zalogowaniu, stan konta, limity, powiadomienie po blokadzie | wdrożone (1.12.0) | K2, K3 |
+| Zgłoszenia z drogi, potwierdzanie prognozy rogatek | wdrożone (1.12.0) | K4, K5 |
+| Popyt od kierowców (dane administratora) | wdrożone (1.12.0) | K6 |
+| Moje miejsca: kategorie, orbita, minuty do zaznaczonych, kadr ikony | wdrożone (1.12.0) | K7 |
+| Ogłoszenia, zużycie użytkownika | wdrożone (1.12.0) | K9, K10 |
+| Tryb „Miejsca z Google Maps w różnych kierunkach”, koszt na przycisku | wdrożone (1.12.0) | Places API (New) |
+| Statystyki najlepszych kierunków o danej godzinie z Ostatnich tras | pomysł | K8 |
 | Przyciski nawigacji przy każdej trasie w szczegółach (bez osobnego bloku i opisów) | wdrożone (1.11.0) | decyzja 01.12.2026 |
 | Katalog utrudnień: przejazdy z prognozą i korki na odcinkach w kolejności jazdy | wdrożone (1.11.0) | decyzja 01.12.2026 |
 | Historia płynności ruchu (zapis pomiarów do arkusza, wnioski: kierunek × godzina × dzień tygodnia) | pomysł | pierwotna idea; Google Apps Script i Arkusz Google, analiza BI |
-| Mapa płynności ruchu Wrocławia jako projekt organizacji pozarządowej | pomysł, niezatwierdzony | wymagałby decyzji zarządu organizacji, osobnego konta i celu statutowego; Google for Nonprofits oferuje kredyty na mapy |
+| Mapa płynności ruchu Wrocławia jako projekt organizacji pozarządowej | pomysł, niezatwierdzony (Taxi Radar ma być projektem stowarzyszenia, uchwała do podjęcia) | wymagałby decyzji zarządu organizacji, osobnego konta i celu statutowego; Google for Nonprofits oferuje kredyty na mapy |
 
 ### Analiza pomysłu: alert „strefa zielona” (niewdrożone)
 
@@ -1003,50 +1014,93 @@ Symulowana przeglądarka (jsdom) z podstawionym Google i Transitous oraz zrzuty 
 
 ### Test wersji 1.12.0 przed wdrożeniem (2026-12-01)
 
-Symulowana przeglądarka (jsdom) z podstawionym Google, Transitous i Firebase (baza w pamięci): 67 z 67 nowych sprawdzeń OK (po uzupełnieniu ok. 14:00: tryb miejsc, oko, orbita adresu, dane popytu od administratora, powiadomienie po blokadzie) i 85 z 85 sprawdzeń z 1.11.0 OK. Wygląd sprawdzony zrzutami (Chromium, ekran telefonu 390 px): komunikat logowania, orbita, karta miejsca, Ostatnie trasy z porównaniem, popyt, zgłoszenia, ogłoszenia.
+Symulowana przeglądarka (jsdom) z podstawionym Google, Transitous i Firebase (baza w pamięci): **81 z 81** sprawdzeń 1.12.0 i **85 z 85** sprawdzeń z 1.11.0 OK (stan 01.12.2026 ok. 16:00; testy w repozytorium: `narzedzia/testy/`). Wygląd sprawdzony zrzutami (Chromium, ekran 390 px): logowanie, orbita z minutami, okienko miejsca pomiaru, Ostatnie trasy, tabela administratora, kadr ikony, popyt, zgłoszenia, ogłoszenia. Na wersji z Netlify (komputer, przeglądarka testowa): logowanie e-mailem i Google, wyszukiwanie miejsc (Places API), jeden zestaw tras po zmianie miejsca pomiaru.
 
 | Obszar | Wynik |
 | --- | --- |
 | Niezalogowany: komunikat, wyłączony przycisk, 0 zapytań; przycisk otwiera logowanie; nowe konto działa od razu | OK |
-| Ostatnie trasy: zapis sam, zapis w koncie po 5 s, lista, porównanie 8 tras do tych samych punktów, karta z wynikiem, koszt z przyczyną | OK |
+| Ostatnie trasy: zapis przyciskiem, zapis w koncie, nazwa, odtworzenie z porównaniem (8 tras do tych samych punktów, koszt), usuwanie | OK |
 | Moje miejsca: zapis w koncie, adres w kosztach, kółko na obrzeżu siatki we właściwym kierunku, karta po stuknięciu | OK |
 | Zgłoszenia: zapis z wygaśnięciem, lista, odstęp 1 min, wygasłe niepobierane, przyciski w dymku przejazdu, przypisanie do przejazdu, potwierdzenie prognozy | OK |
-| Popyt od kierowców: 1 głos na osobę i osiedle, skala ważona świeżością, warstwa z legendą | OK |
+| Popyt od kierowców: tylko dane administratora (publikacja, błędna nazwa zatrzymuje, komplet zastępuje poprzedni), lista, warstwa | OK |
+| Tryb miejsc: filtry ocena i otwarte (bez pola oceny), najbliższe miejsce w kierunku na kafelku, „brak w tym kierunku”, bez kafelków 10+, koszt na przycisku | OK |
+| Moje miejsca: minuty do zaznaczonych, odznaczenie i kategoria zapamiętane w koncie, koszt na przycisku; okienko „Skąd mierzyć?” | OK |
 | Administrator: ogłoszenie, stan konta i limity, zawieszenie zostawia klucz, brak samoblokady, rozliczenia w kontach | OK |
 | Zawieszony: komunikat z powodem, 0 zapytań, widzi rozliczenie; odwieszenie po odświeżeniu profilu; limit miesięczny zatrzymuje pomiar; blokada usuwa klucz od administratora | OK |
 | Koszty: odczyty, zapisy i usunięcia bazy z przyczynami | OK |
 | Zasady Firestore opublikowane w konsoli 01.12.2026 (sprawdzone po przeładowaniu) | OK |
 
-Nie testowano na prawdziwym telefonie: zdjęcia z aparatu (zmniejszanie przez canvas), GPS w zgłoszeniach, zasady Firestore na żywej bazie dla nowych zbiorów.
+Nie testowano na prawdziwym telefonie: kadrowanie zdjęcia palcem, GPS w zgłoszeniach, zasady Firestore na żywej bazie dla nowych zbiorów (lista kontrolna).
 
-### Lista kontrolna po wdrożeniu wersji 1.12.0
+### Lista kontrolna po wdrożeniu wersji 1.12.0 (do nowej rozmowy)
 
-Jak wgrać: `nawigacja.md`, rozdział 11. Zaznaczaj [x] po sprawdzeniu.
+Jak wgrać: `nawigacja.md`, rozdział 11. Zaznaczaj [x] i dopisuj uwagi przy punkcie.
 
-**Start i wygląd**
-- [ ] Na dole „Taxi Radar · wersja 1.12.0” (jeśli stara wersja: zamknij aplikację całkowicie i otwórz ponownie).
-- [ ] Nagłówek wyraźny, bez godziny; przycisk zielony „Sprawdź najszybszą trasę”; brak napisów „Powered by Google”, „pasek po prawej…”, „wszystkie warstwy…”, „Biała kropka…”.
-- [ ] Po wylogowaniu: komunikat „Zaloguj się”, przycisk wyłączony; po zalogowaniu działa (Google i e-mail).
+**A. Start i konto**
+- [ ] A1. Na dole „Taxi Radar · wersja 1.12.0” (jeśli stara: zamknij aplikację całkowicie i otwórz ponownie).
+- [ ] A2. Wylogowany: komunikat „Zaloguj się”, przycisk pomiaru wyłączony, przycisk w komunikacie otwiera logowanie z kursorem w polu e-mail.
+- [ ] A3. iPhone, aplikacja z ekranu głównego: „Zaloguj kontem Google” przechodzi na stronę Google i wraca zalogowany. Logowanie e-mailem działa.
+- [ ] A4. Panel Konto: karta z e-mailem i etykietami (rola, stan, klucz), bez długich opisów.
 
-**Pomiar, orbita, mapa**
-- [ ] „Co sprawdzać” → różne kierunki, zmiana dystansu suwakiem; pomiar działa.
-- [ ] „Wpisz punkt docelowy” → np. „Dworzec Główny” → Dodaj: kafelek 9 otwiera się sam, na orbicie kółko z minutami w kolorze kafelka.
-- [ ] Oko na kafelku ukrywa i pokazuje trasę na mapie; warstwa „Trasy na mapie” ukrywa wszystkie.
-- [ ] Warstwa „Tory i przejazdy”: wyraźne tory pokrywające się z mapą; pociągi jadą po nich.
+**B. Ekran główny i pomiar**
+- [ ] B1. Nagłówek wyraźny, bez godziny; brak napisów „Powered by Google”, „pasek po prawej…”, „wszystkie warstwy…”, „Biała kropka…”.
+- [ ] B2. Zielony „Sprawdź najszybszą trasę”, pod napisem liczba tras i „0 zł, w darmowej puli (zostało …)”.
+- [ ] B3. „Co sprawdzać” → różne kierunki, suwak dystansu; pomiar działa.
+- [ ] B4. Środkowy kafelek → okienko „Skąd mierzyć?” na siatce: GPS, adres, punkt na mapie; stuknięcie obok zamyka.
+- [ ] B5. Nowy adres pomiaru: kafelki zastępują poprzedni wynik (bez drugiej „róży”), poprzedni pomiar jest w „Ostatnich trasach”.
+- [ ] B6. „Wpisz punkt docelowy” → „Dodaj”: kafelek 9 otwiera się sam, na orbicie kółko z minutami w kolorze kafelka.
+- [ ] B7. Oko na kafelku chowa i pokazuje trasę; warstwa „Trasy na mapie” chowa wszystkie.
 
-**Najbliższe miejsca** (Places API (New) włączone 01.12.2026)
-- [ ] „Co sprawdzać” → „Najbliższe miejsca” → „mechanik”, ocena od 4,0 → przycisk: kafelki od 9 z nazwami, kółka z przerywaną ramką; w kosztach pozycja „Wyszukiwanie miejsc” = 1.
+**C. Miejsca z Google**
+- [ ] C1. „Co sprawdzać” → „Miejsca z Google Maps…” → „mechanik”, ocena od 4,0: na przycisku „Szukaj: mechanik” i koszt (1 wyszukanie + do 8 tras).
+- [ ] C2. Po kliknięciu: na kafelkach kierunków nazwy i ulice warsztatów, puste kierunki „brak w tym kierunku”, bez kafelków 10, 11 …
+- [ ] C3. „Koszty i zużycie”: pozycja „Wyszukiwanie miejsc” = 1.
 
-**Konto i dane**
-- [ ] „🕘 Ostatnie trasy” → pomiar → „Porównaj z teraz”: karta z różnicami.
-- [ ] „📍 Moje miejsca”: dodaj „Dom” ze zdjęciem z aparatu; kółko na orbicie, karta ze zdjęciem.
-- [ ] „⚠ Zgłoszenia z drogi”: zgłoś blokadę (GPS), widać na mapie; usuń.
-- [ ] Administrator: „🚖 Popyt od kierowców” → wpisz 2–3 osiedla z poziomem → Opublikuj; warstwa koloruje osiedla.
-- [ ] Administrator: ogłoszenie ze zdjęciem; konto testowe: zawieś → komunikat na drugim telefonie → odwieś.
-- [ ] Administrator: zablokuj konto testowe z przydzielonym (testowym) kluczem → u góry „🔔 Usuń klucz…” z linkiem → „Zrobione”.
-- [ ] „🧾 Zużycie użytkownika”: zużycie i limit; „Zapisz zużycie w kontach”.
-- [ ] „💰 Koszty i zużycie”: przy bazie „Odczyty / Zapisy na co”.
-- [ ] Ikona: usuń i dodaj aplikację ponownie, pod ikoną „Taxi Radar”.
+**D. Funkcje konta**
+- [ ] D1. „💾 Zapisz pomiar” → „🕘 Ostatnie trasy”: nadaj nazwę, „▶ Odtwórz i porównaj z teraz” (koszt na przycisku), karta z różnicami, „🗑 Usuń”.
+- [ ] D2. „📍 Moje miejsca”: dodaj miejsce z kategorią i zdjęciem z aparatu; kadr ikony palcem i suwakiem działa; ikona na orbicie i na mapie (32 px, nazwa).
+- [ ] D3. Zaznacz miejsce do liczenia: pod ikoną minuty w kolorze, koszt na przycisku +1 trasa; odznacz kategorię: minuty i koszt znikają; po ponownym otwarciu aplikacji zaznaczenia zostają.
+- [ ] D4. „Zmień kadr ikony” przy istniejącym miejscu.
+- [ ] D5. „⚠ Zgłoszenia z drogi”: zgłoś blokadę (GPS), widać na mapie; usuń. Znak przejazdu → „Zamknięty teraz”.
+- [ ] D6. „🧾 Zużycie użytkownika”: zużycie i limit.
+
+**E. Administrator**
+- [ ] E1. Tabela użytkowników: ⏸ zawieś konto testowe → komunikat na drugim telefonie (najpóźniej po otwarciu 👤 albo 15 min) → ▶ odwieś.
+- [ ] E2. ✎ edycja: limit tras, nazwa klucza, „Zapisz”.
+- [ ] E3. Zablokuj konto testowe z testowym kluczem → u góry „🔔 Usuń klucz …” z linkiem → „Zrobione”.
+- [ ] E4. „🚖 Popyt od kierowców”: wpisz 2–3 osiedla z poziomem → „Opublikuj dla wszystkich”; warstwa „Popyt od kierowców” koloruje osiedla.
+- [ ] E5. „📣 Ogłoszenia”: opublikuj ogłoszenie ze zdjęciem; na drugim telefonie kropka przy panelu.
+- [ ] E6. „Narzędzia administratora”: „Zapisz zużycie w kontach”, „Pobierz CSV”, „Zgodność prognozy rogatek”.
+
+**F. Mapa, koszty, instalacja**
+- [ ] F1. Warstwa „Tory i przejazdy”: wyraźne tory zgodne z mapą, pociągi jadą po nich; „Zamknięte rogatki” włączone domyślnie.
+- [ ] F2. „💰 Koszty i zużycie”: przy bazie „Odczyty / Zapisy na co”.
+- [ ] F3. Ikona: usuń i dodaj aplikację ponownie, pod ikoną „Taxi Radar”.
+
+### Punkty kontrolne: sprawy otwarte (stan 01.12.2026, 16:00)
+
+**Do decyzji i formalności**
+- [ ] Uchwała Zarządu o projekcie Taxi Radar (dwóch członków Zarządu) i sprawdzenie konfliktu interesów (§27); decyzja o przeniesieniu kluczy Map i Netlify z konta prywatnego (zadanie na później).
+- [ ] Regulamin i polityka prywatności: szkic `regulamin-i-prywatnosc-SZKIC.md`; uzupełnić KRS, adres, kontakt, skonsultować RODO, przyjąć uchwałą, potem link w aplikacji. Do tego czasu bez zapraszania kierowców spoza testów.
+- [ ] Repozytorium: scalić pull request #6 (1.12.0), zamknąć #5; zdecydować o #3 i #4. GitHub Pages bez tras (klucz Map tylko dla Netlify, decyzja 01.12.2026).
+
+**Do sprawdzenia w terenie**
+- [ ] Prognoza rogatek a rzeczywistość (zgłoszenia „Zamknięty / Otwarty teraz” i „Zgodność prognozy”).
+- [ ] Korki na odcinkach w godzinach szczytu.
+- [ ] Rejestracja kierowcy na jego telefonie i przydział klucza (`nawigacja.md`, 6.1 i 7.2).
+
+**Bezpieczeństwo i koszty**
+- [ ] Limity dzienne kluczy Map w Google Cloud (trasy 400, adresy 500) oraz dzienny limit Places API (New) Text Search (np. 150).
+- [ ] Osobne klucze dla kierowców z limitami.
+- [ ] Brak kopii zapasowych Firestore (plan Spark): raz w miesiącu CSV z „Narzędzi administratora”.
+- [ ] Netlify: łączyć zmiany w paczki (każde wgranie 15 z 300 kredytów).
+
+**Zaplanowane**
+- [ ] Dziennik zużycia kluczy w Arkuszu (Apps Script + Cloud Monitoring), `POMYSLY.md` punkt 1.
+- [ ] Klucz API PKP PLK (oficjalne rozkłady), `POMYSLY.md` punkt 4.
+- [ ] Parkingi i popyt ze zdjęć (odłożone 01.12.2026).
+- [ ] **Następny etap (zaakceptowany 01.12.2026 ok. 16:00, `POMYSLY.md`, „Następny etap”):** N1 moja lokalizacja na żywo (niebieska pulsująca kropka), N2 znajomi z udostępnianiem lokalizacji (profil znajomego, przełączniki, znajomi na orbicie), N3 plemiona (zakładanie, członkowie, zaproszenia do znajomych), N4 czat znajomych i czat plemienny.
+- [ ] Kolejne tryby wyszukiwania (kategorie Google, zapamiętane wyszukiwania), statystyki z Ostatnich tras (K8).
 
 ### Test wersji 1.11.0 przed wdrożeniem (2026-12-01, ok. 3:00)
 
@@ -1066,52 +1120,6 @@ Symulowana przeglądarka (jsdom) z podstawionym Google, Transitous i Firebase (b
 | Konfiguracja wklejona jako fragment z konsoli Firebase | OK |
 | Poprawki po przeglądzie (ok. 3:20): sekcja „Przejazdy” rozwijana i zwinięta, krótki nagłówek, wiersz z godzinami rogatek, przejazdem, „trasa N” i pociągiem, stan zostaje przy odświeżaniu, czerwony znak z godzinami na trasie, katalog z godziną dojazdu, wyszukiwanie adresu z obszarem Wrocławia | OK (razem 75 z 75) |
 | Poprawki po przeglądzie (ok. 3:10): napis „Taxi Radar”, brak mikrofonu, pole adresu tylko pod kafelkami, ✕ na kafelkach wariantów (usuwa jeden, bez zapytań, pozostały działa), 4 adresy (limit 15), dymek przejazdu z szacowanym zamknięciem i dopiskiem, ✕ zamyka | OK (razem 68 z 68) |
-
-### Lista kontrolna po wdrożeniu wersji 1.11.0
-
-Wgrana na Netlify 01.12.2026 ok. 3:34.
-
-- [ ] Na dole „Róża kierunków · wersja 1.11.0”.
-- [ ] Stuknij kafelek: przyciski Google Maps i Waze w karcie trasy, bez osobnego „Nawiguj” i bez drobnych opisów.
-- [ ] Katalog utrudnień: przejazdy na trasie ze stanem i dopiskiem od razu; przycisk „Sprawdź korki na odcinkach” z pulą; po naciśnięciu korki z ulicami (w godzinach ruchu) i odcinki na mapie.
-- [ ] „Szczegółowe trasy”: każdy wariant z przyciskami; stuknięcie wariantu pokazuje jego katalog; kafelki 9 i 10 mają ✕.
-- [ ] U góry „Taxi Radar”; pole własnego adresu tylko pod kafelkami, bez 🎤; można dodać ponad 3 adresy (do 15).
-- [ ] Stuknięcie znaku przejazdu na mapie (w dzień): dymek z szacowanym zamknięciem.
-- [ ] Pod mapą zwinięta sekcja „🚧 Przejazdy”: nagłówek z najbliższym zamknięciem, po rozwinięciu godziny rogatek i „trasa N”; na trasach znaki przejazdów w kolorach z godzinami.
-- [ ] Własny adres i miejsce pomiaru: „Legnicka 50” znajduje Wrocław, „Rynek 1, Oława” znajduje Oławę.
-- [ ] Koszty i zużycie: pozycja 4 „Korki na odcinkach” liczy tylko naciśnięcia przycisku; liczba na przycisku zgadza się z panelem.
-- [ ] Po założeniu projektu Firebase: logowanie e-mailem i Google, rola `admin`, przydział klucza kierowcy, logowanie kierowcy na drugim telefonie.
-
-### Punkty kontrolne: sprawy otwarte i niepewne (przegląd 01.12.2026 ok. 12:50)
-
-**Do decyzji właściciela**
-- [x] **Konto organizacji a projekt prywatny:** właściciel zdecydował 01.12.2026 ok. 12:57: projekt stowarzyszenia (sekcje 10 i 16).
-- [ ] **Uchwała Zarządu** (decyzja 01.12.2026: zadanie na później) o projekcie Taxi Radar (dwóch członków Zarządu), sprawdzenie konfliktu interesów (§27), decyzja o przeniesieniu kluczy Map i Netlify na konto organizacji oraz o ewentualnych rozliczeniach z kierowcami (płatne usługi tylko po uchwale, §7 i §28).
-- [ ] **Regulamin i polityka prywatności** przed udostępnieniem kont kierowcom (zbieramy e-maile, a przy K1/K4 także miejsca). `POMYSLY.md`, punkt 9. Warto skonsultować RODO.
-- [x] **Nazwa:** ujednolicona jako „Taxi Radar” w 1.12.0 (folder na komputerze i repozytorium zostają pod starymi nazwami; po instalacji z ekranu głównego nazwa zmieni się po ponownym dodaniu aplikacji).
-- [ ] **Repozytorium GitHub:** pull request **#6** (wersja 1.12.0, zawiera też 1.10 i 1.11; dokumentacja bez e-maili) czeka na scalenie przez właściciela; po scaleniu zamknij #5. Na GitHub Pages trasy nie działają, bo klucz Map „google mapsy” jest ograniczony do Netlify (decyzja 01.12.2026: na razie tylko Netlify); logowanie Google na Pages tylko oknem.
-
-**Do sprawdzenia w terenie albo w dzień**
-- [ ] Prognoza zamknięć rogatek a rzeczywistość (kilka przejazdów, różne pory). Dane płyną (10:30: 9 pociągów, 104 okna zamknięć w 30 min).
-- [ ] Korki na odcinkach w godzinach szczytu: API działa (test 12:45, pola `speedPaths` poprawne, ruch był płynny), brak testu z prawdziwym korkiem.
-- [ ] Logowanie Google na iPhonie w aplikacji z ekranu głównego i na Androidzie.
-- [ ] Rejestracja kierowcy e-mailem na jego telefonie + przydział klucza (`nawigacja.md`, 6.1 i 7.2).
-- [ ] Test w trasie przy prawdziwych kursach.
-
-**Bezpieczeństwo i koszty**
-- [x] Klucz przeglądarkowy Firebase ograniczony 01.12.2026 do `https://peppy-fox-ecfa2a.netlify.app/*`, `https://dolnyslask-tech.github.io/*`, `https://roza-konta.firebaseapp.com/*`. Jeśli logowanie przestanie działać pod nowym adresem, dopisz go tam (Google Cloud → projekt roza-konta → Dane logowania).
-- [ ] Limity dzienne kluczy Map w Google Cloud (trasy 400, adresy 500) i lista API w ograniczeniu klucza: niesprawdzone (wymaga hasła).
-- [ ] Osobne klucze dla kierowców z limitami (punkt 12 listy Firebase).
-- [ ] E-mail niepotwierdzony nie blokuje konta (decyzja: bez zatwierdzania kont); nadużycia zatrzymuje zawieszenie lub blokada i limity.
-- [ ] Polityka prywatności i regulamin przed zaproszeniem kierowców: **szkic gotowy** (`regulamin-i-prywatnosc-SZKIC.md`, 01.12.2026); do uzupełnienia (KRS, adres, kontakt), konsultacji RODO i przyjęcia przez Zarząd, potem link w aplikacji.
-- [ ] Netlify: dziś ok. 5 wgrań (75 z 300 kredytów); łączyć zmiany w paczki.
-- [ ] Brak kopii zapasowych Firestore (plan Spark); dane kont da się odtworzyć, ale role i klucze trzeba by nadać ponownie. Raz w miesiącu eksport listy użytkowników z panelu (K10) albo ręcznie.
-
-**Zaplanowane, niezrobione**
-- [ ] Dziennik zużycia kluczy w Arkuszu (Apps Script + Cloud Monitoring), `POMYSLY.md`, punkt 1.
-- [ ] Klucz API PKP PLK (oficjalne dane rozkładu), punkt 4 w `POMYSLY.md`.
-- [ ] Parkingi i popyt ze zdjęć (odłożone 01.12.2026).
-- [x] Funkcje kont z listy K wdrożone w 1.12.0 (Ostatnie trasy, limity, zgłoszenia, potwierdzanie rogatek, popyt od kierowców, Moje miejsca, ogłoszenia, rozliczenia); pozostałe w `POMYSLY.md`.
 
 ### Lista kontrolna: założenie Firebase (01.12.2026)
 
@@ -1133,57 +1141,12 @@ Szczegóły każdego kroku: sekcja 5, „Firebase: konta”. Kroki 1–8 wykona�
 - [ ] 12. Dla kierowcy: osobny klucz w Google Cloud (projekt „Roza kierunkow”, te same ograniczenia), wklejony przy jego koncie w panelu „Użytkownicy”.
 
 
-### Lista kontrolna po wdrożeniu wersji 1.10.0
-
-Wyniki od właściciela (01.12.2026, ok. 2:45): wersja 1.10.0 wgrana na Netlify; kolory przejazdów działają (zielone, gdy nie jadą pociągi); pociągi w dzień do sprawdzenia.
-
-- [x] Na dole „Róża kierunków · wersja 1.10.0” (wgrana 01.12.2026).
-- [ ] Szczegółowe trasy: pod siatką kierunków 2 kafelki wariantów z numerami jak na mapie; stuknięcie pokazuje szczegóły i pogrubia wariant; po „Sprawdź teraz” znikają.
-- [ ] Stuknięcie trasy na mapie otwiera jej kafelek.
-- [ ] Najszybszy kafelek w złotej ramce; kompas podświetla na biało.
-- [x] Znaki przejazdów: zielone, gdy nie jadą pociągi (potwierdzone 01.12.2026); żółte i czerwone w dzień do sprawdzenia.
-- [ ] Nazwy osiedli: z daleka kilka największych, przy przybliżaniu więcej, bez nakładania.
-- [ ] 🎤 na iPhonie: wpisuje adres albo pokazuje przyczynę i otwiera klawiaturę.
-- [ ] Tryb samolotowy: komunikat „Brak internetu… ostatni wynik z …”.
-- [ ] Pociągi na żywo i Zamknięte rogatki w dzień (punkty 20–21 listy 1.9.0).
-- [ ] Nowy miesiąc w kosztach (po 9:00), test w trasie.
-
-### Lista kontrolna po wdrożeniu wersji 1.9.0 (wyniki: tabela wyżej)
-
-
-Na telefonie, z internetem (pełna lista z miejscem na wyniki: arkusz w Claude, zakładka „Lista kontrolna 1.9.0”):
-
-- [x] Na dole strony „Róża kierunków · wersja 1.9.0” (sprawdzone 01.12.2026 ok. 1:15).
-- [ ] Ikona: usuń starą (litera „R”) i dodaj aplikację ponownie; ikona róży z napisem TAXI.
-- [ ] „Sprawdź teraz”: czas z „min”, najpierw osiedle (nazwy z mapy osiedli), pod nim ulica, pełne nazwy; białe napisy.
-- [ ] ★ przy kafelku z najwyższym km/h; plakietka „korek +X′” przy korku od 3 min.
-- [ ] Zamknij aplikację całkowicie i otwórz: ostatni wynik z „sprzed X min”, licznik tras bez zmian.
-- [ ] Własny adres: wpisz, „Dodaj”, kafelek 9 z trasą; szczegóły i „Nawiguj” na tym kafelku; ✕ usuwa; przyciski Google Maps / Waze pod polem otwierają adres.
-- [ ] 🎤 przy polu adresu (na iPhonie może go nie być: wtedy mikrofon klawiatury).
-- [ ] Szczegółowe trasy: numery 9 i 10 (przy własnym adresie dalej), stuknięcie wiersza pogrubia trasę, „Nawiguj” z tymi numerami.
-- [ ] „Wskaż punkt na mapie”: podpowiedź, pinezka z adresem, „Anuluj” i ponowne wskazanie, „Zapisz” liczy trasy.
-- [ ] 🧭 Kompas: zgoda na czujniki (iPhone), strzałka i podświetlony kafelek zgodne z kierunkiem telefonu.
-- [ ] Warstwy: „Korki na ulicach” (trasy cienkie i przygaszone), „Nazwy osiedli” wł./wył., opis popytu pod warstwami, brak „Komunikacji miejskiej” i „Odśwież popyt”.
-- [ ] Wiązka tras przy miejscu pomiaru nie szersza niż ulica.
-- [ ] Ustawienia: kolor stref popytu (np. turkus), „Zapisz”, kolor zostaje po ponownym otwarciu.
-- [ ] Warstwa „Tory i przejazdy”: tory i białe znaki przejazdów z czerwonym ✕ (nazwy ulic przy dużym przybliżeniu); wyłączanie.
-- [ ] Pociągi na żywo (w dzień): pociągi ze strzałką kierunku i skrótem przewoźnika; w nocy komunikat o braku pociągów.
-- [ ] Zamknięte rogatki (w dzień): ✕ z godzinami przy zbliżającym się pociągu, panel tylko z przejazdami z pociągiem.
-- [ ] Plakietka rogatek tylko na kafelkach z przejazdem na trasie.
-- [ ] Koszty i zużycie: 14 pozycji, „liczone od 28.11” (do 1.12), końcówka klucza, chmurki rozwijane dotykiem, nowe pozycje osiedli i OpenStreetMap.
-- [ ] 1 grudnia po ok. 9:00 panel pokazuje grudzień od zera, a listopad w historii.
-- [ ] Google Cloud: limity tras (400) i adresów (500), zużycie w „Wskaźnikach” nie mniejsze niż w aplikacji, lista adresów w ograniczeniu klucza.
-- [ ] Tryb samolotowy: aplikacja się otwiera.
-- [ ] Test w trasie przy prawdziwych kursach.
-
 ## 18. Kontynuacja pracy w nowej rozmowie
 
 Na początku nowej rozmowy z Claude:
 
-1. Dołącz pliki `DOKUMENTACJA.md`, `CHANGELOG.md` i w razie potrzeby `POMYSLY.md` z folderu `roza-kierunkow\dokumentacja` (przy zmianach w kodzie także `strona\index.html`), albo udostępnij Claude'owi folder `roza-kierunkow`.
-2. Napisz: „Kontynuujemy projekt Taxi Radar, wersja 1.12.0. Dokumentacja i changelog w załączniku. Chcę: [opis zmiany]. Zaktualizuj kod, wersję, CHANGELOG i dokumentację (pliki .md) i zapisz pliki w ich stałych miejscach.”
-3. Po zmianach wgraj folder `strona` na Netlify i sprawdź numer wersji w Ustawieniach.
+1. Udostępnij folder `roza-kierunkow` (albo dołącz `DOKUMENTACJA.md`, `CHANGELOG.md`, `nawigacja.md`, przy zmianach w kodzie także `strona\index.html`).
+2. Napisz: „Kontynuujemy Taxi Radar 1.12.0, wgrane na Netlify, przechodzimy listę kontrolną (sekcja 17), potem nowe zmiany: [opis]”.
+3. Po zmianach wgraj folder `strona` na Netlify (`nawigacja.md`, rozdział 11) i sprawdź wersję w stopce.
 
-**Stan na zamknięcie rozmowy 01.12.2026 ok. 15:45:** wersja 1.12.0 gotowa w folderze `strona` (testy: 85 + 81 OK), zasady Firestore opublikowane (z polami `cat`, `on`, `icon` dla Moich miejsc, ok. 15:55), Places API (New) włączone i dopisane do klucza „google mapsy”, klucz przeglądarkowy Firebase ograniczony do adresów aplikacji, pull request #6 w repozytorium. **Następny krok w nowej rozmowie:** wgrać folder `strona` na Netlify i przejść „Listę kontrolną po wdrożeniu wersji 1.12.0” (sekcja 17). Otwarte: uchwała Zarządu (§27), regulamin i polityka prywatności (szkic), scalenie PR #6.
-
-Instrukcja pierwszego wdrożenia (Google Cloud, Netlify, telefon) jest w dokumencie „Róża kierunków: wdrożenie krok po kroku” (dawna nazwa) w Claude: https://claude.ai/artifact/1ddiXeH3o3CCjvZrVnZ4zd . Opisuje stan z wersji 1.0. Aktualny sposób wdrażania (tylko folder `strona`) opisują sekcje 13 i 14 tej dokumentacji.
+**Stan na zamknięcie rozmowy 01.12.2026 ok. 16:00:** wersja 1.12.0 gotowa w folderze `strona` (testy 81 + 85 OK), zasady Firestore opublikowane (z polami `cat`, `on`, `icon` dla Moich miejsc), Places API (New) włączone i dopisane do klucza „google mapsy”, klucz przeglądarkowy Firebase ograniczony do adresów aplikacji, pull request #6 w repozytorium. Otwarte sprawy: sekcja 17, „Punkty kontrolne”. Następne funkcje: `POMYSLY.md`, „Następny etap” (N1–N4).
