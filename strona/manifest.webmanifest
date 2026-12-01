@@ -1,6 +1,6 @@
 {
   "name": "Róża kierunków Taxi",
-  "short_name": "Róża Taxi",
+  "short_name": "Taxi",
   "description": "Dla kierowców taxi i dostaw: czas przejazdu z korkami w 8 kierunkach, prognoza popytu i warstwy mapy we Wrocławiu.",
   "lang": "pl",
   "start_url": "./",

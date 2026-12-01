@@ -15,6 +15,91 @@ Szablon wpisu:
 
 ---
 
+## [1.10.0] - 2026-12-01
+
+Zmiany po teście wersji 1.9.0 na telefonie właściciela (01.12.2026, ok. 1:30–2:10; decyzje E1–E6 w arkuszu, zakładka „Decyzje i zmiany”). Wgrana na Netlify 01.12.2026, na GitHub Pages przez repozytorium.
+
+### Dodano
+- Warianty „Szczegółowych tras” jako tymczasowe kafelki pod różą (np. 9 i 10, przy własnych adresach dalej), w kolorze kafelka głównego, do następnego „Sprawdź teraz”; stuknięcie pokazuje szczegóły i pogrubia wariant na mapie (decyzja E1, 0 zapytań więcej).
+- Stuknięcie trasy na mapie otwiera jej kafelek (szeroka, niewidoczna linia do stukania).
+- Kolory znaków przejazdów według stanu (decyzja E2): zielony = w ciągu 30 min brak pociągów pasażerskich, żółty = pociąg w ciągu 30 min, czerwony = zamknięcie trwa albo zacznie się w ciągu 5 min, szary = brak danych; legenda pod warstwami. Warstwa „Tory i przejazdy” sama pobiera pociągi z Transitous (0 zł, dane komórkowe jak przy rogatkach).
+- Osobna warstwa „Pociągi na żywo” (dodana po wgraniu 1.9.0); „Zamknięte rogatki” pokazują zamknięcia, panel i plakietki. Komunikat w panelu, gdy w nocy nie jeżdżą pociągi.
+- Komunikat bez internetu: „Brak internetu… Na ekranie ostatni wynik z …” zamiast „sprawdź internet”; po powrocie internetu podpowiedź.
+
+### Zmieniono
+- Najszybszy kafelek w złotej ramce (jak gwiazdka), żeby nie mylił się z białym podświetleniem kompasu.
+- Nazwy osiedli na mapie według wielkości osiedla: z daleka najwyżej 8 (przybliżenie 11), 16 (12), 30 (13), dalej wszystkie; napisy nie nachodzą na siebie (decyzja E3).
+- Dyktowanie: na iPhonie jeden końcowy wynik zamiast wyników pośrednich, koniec po 9 s bez odpowiedzi, komunikat z przyczyną i otwarcie klawiatury z jej mikrofonem, gdy się nie uda (decyzja E4: próba naprawy).
+- Nazwa pod ikoną dla nowych instalacji: „Taxi” (manifest i iPhone, decyzja E5).
+- `sw.js`: pamięć `roza-v1.10.0`.
+
+### Dokumentacja
+- Wyniki testu 1.9.0 na telefonie, test 1.10.0 i lista kontrolna 1.10.0 w `DOKUMENTACJA.md`, sekcja 17.
+
+---
+
+## [1.9.0] - 2026-12-01
+
+Wgrana na Netlify 01.12.2026 ok. 1:15 (pliki i wersja sprawdzone; GitHub Pages zaktualizowane razem z 1.10.0). Zmiany po przeglądzie listy kontrolnej 1.8.0 z właścicielem (30.11–01.12.2026; decyzje D1–D16 w arkuszu „Róża kierunków 1.8.0: lista kontrolna”).
+
+### Dodano
+- Ostatni wynik zapamiętany w telefonie: po ponownym otwarciu aplikacji kafelki, mapa i szczegółowe trasy wracają z godziną pomiaru („sprzed 12 min”), bez nowych zapytań o trasy (do 12 h).
+- Własne adresy docelowe: pole pod kafelkami i w szczegółach kierunku, do 3 adresów. Każdy dostaje kafelek 9–11 z trasą, kolorami, popytem, plakietkami, szczegółowymi trasami i „Nawiguj”; ✕ usuwa adres. Przyciski Google Maps i Waze otwierają wpisany adres od razu, bez kosztów.
+- Dyktowanie adresu przyciskiem 🎤 (rozpoznawanie mowy przeglądarki; gdzie niedostępne, przycisk się chowa).
+- Nazwy osiedli na kafelkach i w szczegółach z naszych granic 48 osiedli (nowy plik `osiedla-granice.json`, liczone w telefonie, 0 zł) zamiast ogólnych nazw z Google; poza Wrocławiem nazwa z Google.
+- Plakietka korka u góry kafelka od +3 min (od +8 min ciemnoczerwona), w tym samym miejscu co plakietka rogatek.
+- Szczegółowe trasy: stuknięcie wiersza pogrubia jego trasę na mapie.
+- Wskazanie punktu na mapie z potwierdzeniem: podpowiedź „przesuń mapę i stuknij”, pinezka z animacją, adres i przyciski Zapisz / Anuluj.
+- Kompas: przycisk 🧭 w środku róży; strzałka pokazuje, w którą stronę patrzy telefon, a kafelek w tym kierunku się podświetla.
+- Warstwa „Nazwy osiedli” (włącz / wyłącz).
+- Wybór koloru stref popytu w Ustawieniach: fiolet (domyślny), turkus, błękit, bursztyn.
+- Warstwa „Tory i przejazdy” (domyślnie włączona): tory i 63 przejazdy kolejowe na drogach dla aut we Wrocławiu (białe znaki z czerwonym ✕, nazwa ulicy przy przybliżeniu 15+). Stałe miejsca w nowym pliku `przejazdy.json` (ok. 15 KB, z OpenStreetMap, bez bocznic, dróg polnych, przejazdów tramwajowych, prywatnych i wojskowych).
+- Zamknięte rogatki dla całego Wrocławia: zamknięcia liczone na żywo z pociągów Transitous dla wszystkich przejazdów z pliku; ✕ z godzinami przy przewidywanym zamknięciu. Sprawdzone na prawdziwym rozkładzie: tory pociągów mijają punkty przejazdów o 0–6 m.
+- Skrypt `przejazdy2json.py` (dokumentacja) do odświeżania `przejazdy.json` raz na kilka miesięcy.
+- Pociągi na mapie: strzałka kierunku jazdy i skrót przewoźnika (KD, IC, PR), bez logo firm.
+- Pozycje „Osiedla na kafelkach, kompas i dyktowanie” oraz „Tory i przejazdy (OpenStreetMap, plik aplikacji)” w zestawieniu kosztów (14 pozycji).
+- Skrypt `osiedla2json.py` tworzy też `osiedla-granice.json`; pliki testowe popytu w `dokumentacja\testy`.
+
+### Zmieniono
+- Numer wersji na samym dole strony zamiast w Ustawieniach.
+- Kafelek: czas z dopiskiem „min”; najpierw osiedle, pod nim ulica, pełne nazwy w dwóch liniach (mniejsza czcionka przy długich nazwach); wszystkie napisy białe z cieniem (numery tras bez zmian).
+- Gwiazdka ★ zawsze przy kierunku z najwyższą średnią prędkością (także z korkiem), większa i złota. Białe ramki bez zmian (zasada 85%).
+- Warianty szczegółowych tras numerowane kolejnymi wolnymi numerami (np. 9 i 10, przy własnych adresach dalej) zamiast 2L i 2P; numery także w „Nawiguj”.
+- Wiązka tras o stałej szerokości (ok. szerokości ulicy): im więcej tras razem, tym cieńsze linie.
+- Przy włączonych „Korkach na ulicach” trasy są cienkie i przygaszone, żeby było widać kolory ruchu.
+- Nazwy warstw: „Korki na ulicach” (bez „Google”), „Zamknięte rogatki”.
+- Opis popytu („popyt: wtorek, 17:00–18:00 · dane popytu z: …”) pod wszystkimi warstwami; data danych nie jest już w legendzie.
+- Panel rogatek pokazuje tylko przejazdy z pociągiem w ciągu 30 min i zbliżające się pociągi (ze skrótem przewoźnika); plakietki na kafelkach tylko przy przejazdach na trasie (najważniejsza, gdy jest ich kilka).
+- „Pobierz popyt.json” na iPhonie otwiera systemowe „Udostępnij” (np. „Zachowaj w Plikach”).
+- `sw.js`: pamięć `roza-v1.9.0`, z plikami `osiedla-granice.json` i `przejazdy.json`.
+
+### Uwaga
+- Pobieranie torów i przejazdów prosto z telefonu (Overpass API) odrzucone przed wdrożeniem: główny serwer od 2026 r. odrzuca takie zapytania (błąd 406), a zapasowy odpowiadał kilka minut. Dane są w pliku aplikacji.
+
+### Usunięto
+- Przycisk „↻ Odśwież popyt” (decyzja właściciela; dane i tak odświeżają się co godzinę).
+- Warstwa „Komunikacja miejska”: ciemny styl mapy ukrywał jej linie, więc nic nie pokazywała (decyzja D9).
+
+### Dokumentacja
+- `DOKUMENTACJA.md`: wszystkie sekcje uzupełnione o 1.9.0; poprawione rozbieżności znalezione w przeglądzie (wersja w sekcjach 17 i 18, kolor stref, skala 1–4 w rozwiązywaniu problemów, pomiary w terenie w tabeli pomysłów, liczba pozycji kosztów, duplikat `ikony.py`, GitHub Pages w instalacji i architekturze). Wyniki przeglądu 1.8.0 i lista kontrolna 1.9.0 w sekcji 17.
+- `POMYSLY.md`: tryb rower (odłożony, D10), historia pomiarów (pomysł).
+
+---
+
+## [1.8.0] - 2026-11-30
+
+### Dodano
+- Przycisk „↻ Odśwież popyt” obok warstwy „Strefy popytu”: pobiera harmonogram od nowa (bez czekania na godzinny odstęp) i przelicza paski na kafelkach oraz kolory stref dla bieżącego dnia i godziny w czasie polskim.
+- Opis bieżącego przedziału pod przyciskiem, np. „popyt: poniedziałek, 17:00–18:00 (czas polski)”, z datą danych; odświeżany co godzinę.
+
+### Zmieniono
+- `sw.js`: pamięć `roza-v1.8.0`.
+
+### Dokumentacja
+- `DOKUMENTACJA.md`: przycisk w sekcjach 2 i 6, testy 1.8.0 i lista kontrolna (sekcja 17).
+
+---
+
 ## [1.7.0] - 2026-11-30
 
 ### Dodano
