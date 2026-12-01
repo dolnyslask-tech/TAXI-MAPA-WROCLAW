@@ -2,7 +2,7 @@
    Zasada „najpierw sieć”: zawsze pobiera najnowszą wersję z hostingu (Netlify albo GitHub Pages), a kopię zapisuje w telefonie.
    Bez internetu pokazuje ostatnią zapisaną wersję aplikacji (trasy i mapa i tak wymagają internetu).
    Obsługuje tylko pliki z adresu aplikacji; zapytania do Google przechodzą bez zmian i nie są zapisywane. */
-const CACHE = "taxi-radar-v1.13.2";
+const CACHE = "taxi-radar-v1.13.3";
 const FILES = ["./", "index.html", "osiedla.json", "osiedla-granice.json", "przejazdy.json", "strefy.geojson", "popyt.json", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {

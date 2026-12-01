@@ -17,6 +17,19 @@ Szablon wpisu:
 
 ---
 
+## [1.13.3] - 2026-12-01
+
+Uwagi właściciela z testu na drugim koncie (01.12.2026 19:06).
+
+### Zmieniono
+- **Panel „👥 Ekipa” widzi każdy zalogowany.** Konto bez flagi „Tester” dostaje wyjaśnienie (funkcja w testach, jak ją włącza administrator) i przycisk „Sprawdź ponownie”, który od razu odczytuje profil (1 odczyt). Otwarcie panelu też sprawdza profil. Wcześniej panel był ukryty i nie było wiadomo dlaczego.
+
+### Dodano
+- **Wysłane zaproszenia z „Cofnij”:** administrator plemienia widzi „Zaproszeni, czekają na odpowiedź” (e-mail albo nazwa znajomego, data) i może cofnąć zaproszenie; w części „Znajomi” lista „Wysłane zaproszenia” (prośby czekające na akceptację i zaproszenia e-mailem) z „Cofnij”.
+- Service worker: pamięć `taxi-radar-v1.13.3`.
+
+---
+
 ## [1.13.2] - 2026-12-01
 
 Uwaga właściciela po teście na drugim koncie (01.12.2026 18:52): liczniki na przyciskach pokazywały różne liczby.

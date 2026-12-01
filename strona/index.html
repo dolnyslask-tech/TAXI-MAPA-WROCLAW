@@ -683,7 +683,7 @@ span.stb:not(.chip){font-size:11px;font-weight:800;padding:2px 7px;border-radius
 </div>
 
 <script>
-const APP_VERSION="1.13.2"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
+const APP_VERSION="1.13.3"; /* zmieniaj przy każdej aktualizacji razem z CHANGELOG.md i DOKUMENTACJA.md */
 const DIRS=[ /* nr: 1 = północ, dalej zgodnie z ruchem wskazówek zegara; c: kolor trasy na mapie */
   {n:"Pn-Zach",b:315,nr:8,c:"#9fa8da"},{n:"Północ",b:0,nr:1,c:"#4fc3f7"},{n:"Pn-Wsch",b:45,nr:2,c:"#ce93d8"},
   {n:"Zachód",b:270,nr:7,c:"#4db6ac"},null,{n:"Wschód",b:90,nr:3,c:"#ff8a65"},
@@ -3466,7 +3466,7 @@ function drawTrackLines(){
 const SOC={SEND_MS:15000, SLOW_MS:60000, IDLE_MS:600000, MOVE_M:30, DAY_BUDGET:1600, REMIND_MS:8*3600000,
   CHAT_N:50, CHAT_DAYS:30, TRIBE_MAX:50, STALE_MS:5*60000, CODE_DAYS:7, DB_R:50000, DB_W:20000};
 const me={pos:null,acc:0,at:0,watch:null,err:""};
-let soc={friends:[],inv:[],tribe:null,tribes:null,req:[],chat:null,unsub:{},locs:{},err:"",note:"",sent:null,sending:false,tribeAt:0,invAt:0,edit:null};
+let soc={friends:[],inv:[],invOut:[],tribe:null,tribes:null,req:[],chat:null,unsub:{},locs:{},err:"",note:"",sent:null,sending:false,tribeAt:0,invAt:0,edit:null};
 let meLayer=null, friendsLayer=null;
 const isTester=()=>{ try{ return !!(acct.user&&acct.prof&&fb&&(acct.prof.tester===true||acct.prof.role==="admin")&&gateState().ok); }catch(e){ return false; } };
 const myUid=()=>acct.user&&acct.user.uid;
@@ -3624,6 +3624,8 @@ async function loadInvites(force){
   try{ const C=fb.F.collection(fb.db,"invites"), out=[];
     const qs=await Promise.all([fsList(fb.F.query(C,fb.F.where("toEmail","==",myEmail())),"zaproszenia: odczyt"),fsList(fb.F.query(C,fb.F.where("toUid","==",myUid())),"zaproszenia: odczyt")]);
     qs.forEach(q=>q.forEach(d=>{ if(!out.some(x=>x.id===d.id)) out.push({id:d.id,...d.data()}); }));
+    const mine=await fsList(fb.F.query(C,fb.F.where("from","==",myUid())),"zaproszenia: wysłane"); const o=[]; mine.forEach(d=>o.push({id:d.id,...d.data()})); // od 1.13.3: wysłane, z „Cofnij”
+    soc.invOut=o.filter(i=>(i.at||0)>Date.now()-30*864e5).sort((a,b)=>(b.at||0)-(a.at||0));
     soc.inv=out.filter(i=>(i.at||0)>Date.now()-30*864e5).sort((a,b)=>(b.at||0)-(a.at||0)); }catch(e){ soc.err="Zaproszenia: "+fsErr(e); }
   renderSoc(!force);
 }
@@ -3633,7 +3635,7 @@ async function inviteEmail(kind){
   if(email===myEmail()){ socNote("To Twój adres."); return; }
   const t=soc.tribe, id=kind==="t"?`t_${t.id}_${email}`:`f_${myUid()}_${email}`;
   const data={kind:kind==="t"?"tribe":"friend",from:myUid(),fromName:myName(),toEmail:email,toUid:"",tribe:kind==="t"?t.id:"",tribeName:kind==="t"?t.name:"",at:Date.now()};
-  try{ await fsSet(fsRef("invites",id),data,"zaproszenia: wysłanie"); inp.value="";
+  try{ await fsSet(fsRef("invites",id),data,"zaproszenia: wysłanie"); inp.value=""; soc.invOut=[{id,...data},...soc.invOut.filter(x=>x.id!==id)];
     socNote(`Zaproszenie zapisane. ${email} zobaczy je po zalogowaniu się tym adresem w panelu „👥 Ekipa”. Aplikacja nie wysyła e-maili: daj znać tej osobie.`,true); }
   catch(e){ socNote("Nie wysłano: "+fsErr(e)); }
 }
@@ -3646,6 +3648,8 @@ async function inviteAccept(i){
     soc.inv=soc.inv.filter(x=>x.id!==i.id); renderSoc();
   }catch(e){ socNote("Nie udało się przyjąć: "+(e.message&&!e.code?e.message:fsErr(e))); }
 }
+async function inviteCancel(i){ if(!i) return; try{ await fsDel(fsRef("invites",i.id),"zaproszenia: cofnięcie"); soc.invOut=soc.invOut.filter(x=>x.id!==i.id); socNote("Zaproszenie cofnięte.",true); }catch(e){ socNote("Nie cofnięto: "+fsErr(e)); } }
+const invWho=i=>i.toEmail||(()=>{ const f=soc.friends.find(x=>otherOf(x)===i.toUid); return f?fName(f):"znajomy"; })();
 async function inviteDrop(i){ try{ await fsDel(fsRef("invites",i.id),"zaproszenia: usunięcie"); soc.inv=soc.inv.filter(x=>x.id!==i.id); renderSoc(); }catch(e){ socNote("Nie usunięto: "+fsErr(e)); } }
 
 /* kod i link: codes/{KOD} (ważny 7 dni). Kto wpisze kod albo otworzy link, od razu jest znajomym właściciela kodu (właściciel sam go przekazał). */
@@ -3718,6 +3722,7 @@ async function tribeReqAnswer(r,yes){
 async function tribeInviteFriend(uid){
   const t=soc.tribe, f=soc.friends.find(x=>otherOf(x)===uid); if(!t||!f) return;
   try{ await fsSet(fsRef("invites",`t_${t.id}_${uid}`),{kind:"tribe",from:myUid(),fromName:myName(),toEmail:"",toUid:uid,tribe:t.id,tribeName:t.name,at:Date.now()},"zaproszenia: wysłanie");
+    soc.invOut=[{id:`t_${t.id}_${uid}`,kind:"tribe",toUid:uid,toEmail:"",tribe:t.id,at:Date.now()},...soc.invOut.filter(x=>x.id!==`t_${t.id}_${uid}`)];
     socNote(`Zaproszono do plemienia: ${fName(f)}.`,true); }catch(e){ socNote("Nie wysłano: "+fsErr(e)); }
 }
 async function tribeMember(uid,act){
@@ -3801,8 +3806,15 @@ async function saveNick(){
 }
 function renderSoc(soft){
   const pane=$("socPane"), box=$("socMain"); if(!pane||!box) return;
-  const ok=isTester(); pane.hidden=!ok; const lw=$("lyrFriendsWrap"); if(lw) lw.hidden=!ok;
-  if(!ok){ box.innerHTML=""; if(soc.chat) chatClose(true); renderChat(); return; }
+  const ok=isTester(), lw=$("lyrFriendsWrap"); if(lw) lw.hidden=!ok;
+  // od 1.13.3: panel widzi każdy zalogowany; bez flagi tester tylko informacja (wcześniej panel był ukryty i nie było wiadomo, czemu)
+  let inApp=false; try{ inApp=!!(acct.user&&gateState().ok&&acct.state!=="nocfg"); }catch(e){}
+  pane.hidden=!inApp;
+  if(!ok){ if(soc.chat) chatClose(true); renderChat(); $("socSum").textContent="w testach";
+    box.innerHTML=inApp?`<div class="hint">👥 Ekipa (znajomi, udostępnianie lokalizacji, plemię i czat) jest w testach i działa dla kont oznaczonych przez administratora jako tester.</div>
+      <div class="row"><button type="button" id="socRecheck">Sprawdź ponownie</button></div><div class="hint">Administrator: 👤 → „Pokaż użytkowników” → ✎ przy koncie → „Tester” → Zapisz.</div>`:"";
+    const rc=$("socRecheck"); if(rc) rc.onclick=async()=>{ rc.disabled=true; rc.textContent="Sprawdzam…"; await acctRefreshProfile(); if(isTester()) socInit(); else { rc.disabled=false; rc.textContent="Jeszcze nie: sprawdź ponownie"; } };
+    return; }
   const uid=myUid(), fr=soc.friends, okF=fr.filter(f=>f.status==="ok"), inPend=fr.filter(f=>f.status==="pending"&&f.by!==uid), outPend=fr.filter(f=>f.status==="pending"&&f.by===uid);
   const t=soc.tribe, tAdm=t&&(t.adm||[]).includes(uid);
   const nUnread=okF.filter(f=>unread("f_"+f.id,f.last)).length+(t&&unread("t_"+t.id,t.last)?1:0), nWait=inPend.length+soc.inv.length+(tAdm?soc.req.length:0);
@@ -3840,6 +3852,7 @@ function renderSoc(soft){
     return `<div class="thd"><span class="fav tsign big"${t.sign?` style="background-image:url('${t.sign}')"`:""}>${t.sign?"":esc(initials(t.name))}</span><div><b>${esc(t.name)}</b><small>${(t.mem||[]).length} z ${SOC.TRIBE_MAX} · jesteś ${tAdm?"administratorem":"członkiem"}${t.open===false?" · ukryte na liście":""}</small></div></div>
       <div class="row"><button type="button" id="tbChat" class="${unread("t_"+t.id,t.last)?"btn-acc":""}">🏕 Czat plemienia${unread("t_"+t.id,t.last)?" · nowe":""}</button>${tAdm?'<button type="button" id="tbEdit">Zmień nazwę i znak</button>':""}</div>
       ${req}<b class="sh">Członkowie</b>${mem}
+      ${tAdm?(()=>{ const pend=soc.invOut.filter(i=>i.kind==="tribe"&&i.tribe===t.id); return pend.length?`<b class="sh">Zaproszeni, czekają na odpowiedź</b>`+pend.map(i=>`<div class="frow"><span class="fav">${esc(initials(invWho(i)))}</span><div class="fmain"><b>${esc(invWho(i))}</b><small>zaproszenie z ${esc(fmtWhen(i.at))}</small></div><div class="fact"><button type="button" data-icx="${esc(i.id)}">Cofnij</button></div></div>`).join(""):""; })():""}
       ${tAdm?`<b class="sh">Zaproś do plemienia</b><div class="row"><input id="tbEmail" type="email" inputmode="email" placeholder="e-mail osoby"><button type="button" id="tbInv" class="btn-acc" style="flex:none">Zaproś</button></div>
         ${canInv.length?`<div class="chips">${canInv.map(f=>`<button type="button" class="chip" data-tinv="${esc(otherOf(f))}">+ ${esc(fName(f))}</button>`).join("")}</div>`:""}`:""}
       <button type="button" id="tbLeave" class="linkbtn">${(t.mem||[]).length===1?"Usuń plemię":"Opuść plemię"}</button>`;
@@ -3853,7 +3866,9 @@ function renderSoc(soft){
       <small>Tylko przy otwartej aplikacji (ekran nie gaśnie sam). Co 15 s w jeździe, co 10 min na postoju. Wyłączasz tylko Ty; po 8 h aplikacja zapyta, czy dalej udostępniać.</small></div>
     ${invHtml}
     <b class="sh">Znajomi</b>${okF.length?okF.map(fRow).join(""):`<div class="hint">Nie masz jeszcze znajomych. Zaproś kogoś niżej.</div>`}
-    ${outPend.length?`<div class="hint">Czekają na akceptację: ${outPend.map(f=>esc(fName(f))).join(", ")}</div>`:""}
+    ${(()=>{ const fi=soc.invOut.filter(i=>i.kind==="friend"); return outPend.length||fi.length?`<b class="sh">Wysłane zaproszenia</b>`
+      +outPend.map(f=>`<div class="frow"><span class="fav">${esc(initials(fName(f)))}</span><div class="fmain"><b>${esc(fName(f))}</b><small>czeka na akceptację</small></div><div class="fact"><button type="button" data-fdel="${esc(f.id)}">Cofnij</button></div></div>`).join("")
+      +fi.map(i=>`<div class="frow"><span class="fav">@</span><div class="fmain"><b>${esc(i.toEmail)}</b><small>zaproszenie e-mailem z ${esc(fmtWhen(i.at))}</small></div><div class="fact"><button type="button" data-icx="${esc(i.id)}">Cofnij</button></div></div>`).join(""):""; })()}
     <details class="asec"><summary>+ Dodaj znajomego</summary>
       <label for="frEmail">Po e-mailu<div class="row"><input id="frEmail" type="email" inputmode="email" placeholder="adres, którym loguje się znajomy"><button type="button" id="frInv" class="btn-acc" style="flex:none">Zaproś</button></div></label>
       <label for="frCode">Kod od znajomego<div class="row"><input id="frCode" type="text" maxlength="8" autocapitalize="characters" placeholder="np. K7M2QX"><button type="button" id="frUse" class="btn-acc" style="flex:none">Dodaj</button></div></label>
@@ -3874,6 +3889,7 @@ function renderSoc(soft){
   all("[data-facc]",b=>friendAccept(byId(b.dataset.facc)));
   all("[data-iacc]",b=>inviteAccept(soc.inv.find(i=>i.id===b.dataset.iacc)));
   all("[data-idel]",b=>inviteDrop(soc.inv.find(i=>i.id===b.dataset.idel)));
+  all("[data-icx]",b=>inviteCancel(soc.invOut.find(i=>i.id===b.dataset.icx)));
   on("frInv",()=>inviteEmail("f")); on("frUse",()=>useCode($("frCode").value)); on("socNickSave",saveNick);
   on("frMy",async()=>{ const bx=$("frMyBox"); bx.textContent="Tworzę kod…";
     try{ const c=await myCode(); const link=codeLink(c.code);
@@ -4085,7 +4101,7 @@ $("lyrMe").checked=store.get("lyrMe","1")==="1"; $("lyrFriends").checked=friends
 $("lyrMe").onchange=e=>{ store.set("lyrMe",e.target.checked?"1":"0"); if(e.target.checked) meStart(); else if(!shareActive()) meStop(); drawMe(); settingsTouched(); };
 $("lyrFriends").onchange=e=>{ store.set("lyrFriends",e.target.checked?"1":"0"); if(e.target.checked) locsListen(); drawFriends(); renderOrbit(); settingsTouched(); };
 $("toMe").onclick=toMe;
-$("socPane").addEventListener("toggle",()=>{ if($("socPane").open){ locsListen(); loadInvites(); loadTribe(); renderSoc(); } });
+$("socPane").addEventListener("toggle",()=>{ if(!$("socPane").open) return; if(!isTester()){ acctRefreshProfile().then(()=>{ if(isTester()) socInit(); else renderSoc(); }); return; } locsListen(); loadInvites(); loadTribe(); renderSoc(); });
 acctReady.then(()=>{ if(acct.state==="nocfg") meStart(); });
 $("saveMeas").onclick=()=>{ if(histAdd(last)){ $("msg").textContent="Zapisano w „🕘 Ostatnie trasy”: tam możesz nazwać pomiar, odtworzyć go z porównaniem albo usunąć."; } };
 $("lyrReports").onchange=e=>{ store.set("lyrReports",e.target.checked?"1":"0"); if(e.target.checked) loadReports(); drawReportsLayer(); settingsTouched(); };

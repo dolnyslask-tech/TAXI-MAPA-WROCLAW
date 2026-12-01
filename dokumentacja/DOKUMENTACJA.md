@@ -1,6 +1,6 @@
 # Taxi Radar: dokumentacja
 
-**Aktualna wersja: 1.13.2** · stan na 2026-12-01 (1.13.0 wgrana na Netlify ok. 17:51; 1.13.2 do wgrania)
+**Aktualna wersja: 1.13.3** · stan na 2026-12-01 (1.13.0 wgrana na Netlify ok. 17:51; 1.13.3 do wgrania)
 
 > Aplikacja: **https://peppy-fox-ecfa2a.netlify.app** (Netlify, ręczne wgrywanie folderu `strona`). Repozytorium `dolnyslask-tech/TAXI-MAPA-WROCLAW` (pull request #6 z wersją 1.12.0 czeka na scalenie; 1.13.0 na gałęzi `wersja/1.13.0`); GitHub Pages bez tras, bo klucz Map jest ograniczony do Netlify. Firebase: projekt `roza-konta` (konto dolnyslask.tech, plan Spark). Kopia w repozytorium: bez adresów e-mail i danych prywatnych kont.
 
@@ -350,7 +350,7 @@ Decyzje właściciela 01.12.2026 (N1–N4). Bez serwera i bez AI, w tej samej ba
 
 - **„🔄 Odśwież z mojej lokalizacji” (wszyscy zalogowani):** przycisk pod „Sprawdź najszybszą trasę”: pomiar z bieżącego GPS według obecnych ustawień; jeśli wybrany był adres albo punkt na mapie, miejscem pomiaru staje się GPS. Zapytania jak przy „Sprawdź” (przyczyna w kosztach: „Odśwież z mojej lokalizacji”).
 - **Moja lokalizacja (wszyscy zalogowani):** niebieska pulsująca kropka z GPS telefonu, tylko przy otwartej aplikacji; nie trafia do bazy ani do Google. Warstwa „Moja lokalizacja” (domyślnie włączona), przycisk „◎ Do mnie” nad warstwami.
-- **Kto ma dostęp:** panel „👥 Ekipa”, warstwa „Znajomi” i udostępnianie tylko dla kont z polem `tester` (ustawia administrator w tabeli użytkowników) i dla administratora. Decyzja: do czasu regulaminu i polityki prywatności tylko testerzy.
+- **Kto ma dostęp:** panel „👥 Ekipa” widzi każdy zalogowany (od 1.13.3; bez flagi tylko wyjaśnienie i „Sprawdź ponownie”), a znajomi, warstwa „Znajomi”, plemię, czat i udostępnianie działają tylko dla kont z polem `tester` (ustawia administrator w tabeli użytkowników) i dla administratora. Decyzja: do czasu regulaminu i polityki prywatności tylko testerzy.
 - **Znajomi:** dokument `friends/{uidA_uidB}` (osoby, status, kto zaprosił, nazwy, kto komu udostępnia, ostatnia wiadomość). Dodanie: e-mail (`invites/f_{uid}_{e-mail}`; aplikacja nie wysyła e-maili, adresat widzi zaproszenie po zalogowaniu), kod lub link (`codes/{KOD}`, 7 dni; kto użyje kodu, od razu jest znajomym właściciela), „+ Znajomy” przy członku plemienia (czeka na akceptację).
 - **Udostępnianie lokalizacji:** główny przełącznik i wybór osób (przy każdym znajomym). Dokument `locs/{uid}`: pozycja, dokładność, czas i lista osób, które mogą go czytać. Wysyłka co 15 s w jeździe (przesunięcie > 30 m), na postoju co 10 min, po 1600 wysyłkach w dobie Google co 60 s. Odbiór: jedno nasłuchiwanie na żywo, tylko przy otwartej aplikacji. Wyłączenie tylko ręczne (decyzja właściciela); po 8 h pasek pyta „Nadal udostępniać?”. Wyłączenie i wylogowanie usuwają dokument z pozycją.
 - **Tło:** strona (PWA) nie ma GPS przy zablokowanym ekranie ani w tle. Aplikacja trzyma ekran włączony, gdy jest otwarta; po zamknięciu znajomi widzą ostatnią pozycję z wiekiem (kółko ciemnieje do 30 min). Praca w tle wymagałaby aplikacji ze sklepu (`POMYSLY.md`, punkt 9).

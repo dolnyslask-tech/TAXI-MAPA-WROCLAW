@@ -68,8 +68,8 @@ const click=async(el,ms=250)=>{ el.click(); await sleep(ms); };
 
   // 1. Konto bez testera: panel ukryty, kropka lokalizacji działa (N1)
   let B=await phone(C,'bartek@example.com','haslo123');
-  ok($(B,'ver').textContent==='Taxi Radar · wersja 1.13.2','stopka: wersja 1.13.2');
-  ok($(B,'socPane').hidden&&$(B,'lyrFriendsWrap').hidden,'bez flagi tester: panel „Znajomi” i warstwa znajomych ukryte');
+  ok($(B,'ver').textContent==='Taxi Radar · wersja 1.13.3','stopka: wersja 1.13.3');
+  ok(!$(B,'socPane').hidden&&/jest w testach/.test($(B,'socMain').textContent)&&$(B,'socRecheck')&&$(B,'lyrFriendsWrap').hidden,'bez flagi tester: panel „Ekipa” z wyjaśnieniem i „Sprawdź ponownie”, warstwa znajomych ukryta');
   ok(B.gps.length===1&&$(B,'lyrMe').checked,'N1: warstwa „Moja lokalizacja” domyślnie włączona, GPS nasłuchuje po zalogowaniu');
   await click($(B,'toMe'),20); ok(/Szukam|Mapa pojawi/.test($(B,'msg').textContent),'„Do mnie” bez pozycji: komunikat: '+$(B,'msg').textContent);
   B.move(51.1000,17.0300); await sleep(20);
@@ -192,6 +192,10 @@ const click=async(el,ms=250)=>{ el.click(); await sleep(ms); };
   ok(/jesteś administratorem/.test($(A,'socMain').textContent),'panel: rola administratora');
   $(A,'tbEmail').value='Bartek@Example.com'; await click($(A,'tbInv'),300);
   ok(C.db['invites/t_'+tid+'_bartek@example.com']&&C.db['invites/t_'+tid+'_bartek@example.com'].toUid==='','zaproszenie do plemienia po e-mailu (adres małymi literami)');
+  ok(/Zaproszeni, czekają na odpowiedź/.test($(A,'socMain').textContent)&&/bartek@example.com/.test($(A,'socMain').textContent),'administrator plemienia widzi, kogo zaprosił');
+  $(A,'tbEmail').value='ktos@example.com'; await click($(A,'tbInv'),300);
+  const cx=[...A.d.querySelectorAll('[data-icx]')].find(b=>b.dataset.icx.endsWith('ktos@example.com')); ok(cx&&C.db['invites/'+cx.dataset.icx],'drugie zaproszenie z przyciskiem „Cofnij”');
+  await click(cx,300); ok(!C.db['invites/t_'+tid+'_ktos@example.com']&&!/ktos@example.com/.test($(A,'socMain').textContent),'„Cofnij” usuwa zaproszenie do plemienia');
   await B.w.eval('loadInvites(true)'); await sleep(50);
   const ia=B.d.querySelector('[data-iacc]'); ok(ia&&/Nocna zmiana/.test($(B,'socMain').textContent),'Bartek widzi zaproszenie do plemienia');
   await click(ia,500);
@@ -251,7 +255,7 @@ const click=async(el,ms=250)=>{ el.click(); await sleep(ms); };
   ok(!C.db['friends/'+pid],'usunięcie znajomego (dwa stuknięcia)');
   // zaproszenie e-mailem do znajomych
   $(B,'frEmail').value='ania@example.com'; await click($(B,'frInv'),300);
-  ok(C.db['invites/f_bb2_ania@example.com'],'zaproszenie do znajomych po e-mailu');
+  ok(C.db['invites/f_bb2_ania@example.com']&&/Wysłane zaproszenia/.test($(B,'socMain').textContent)&&B.d.querySelector('[data-icx="f_bb2_ania@example.com"]'),'zaproszenie do znajomych po e-mailu, widoczne w „Wysłane zaproszenia” z „Cofnij”');
   A=await phone(C,'ania@example.com','haslo123'); $(A,'socPane').open=true; await sleep(100); await A.w.eval('loadInvites(true)'); await sleep(50);
   await click(A.d.querySelector('[data-iacc]'),400);
   ok(C.db['friends/'+pid]&&C.db['friends/'+pid].status==='ok'&&C.db['friends/'+pid].inv==='f_bb2_ania@example.com'&&!C.db['invites/f_bb2_ania@example.com'],'przyjęcie zaproszenia e-mailem: znajomi');
