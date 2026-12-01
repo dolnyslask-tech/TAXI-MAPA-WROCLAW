@@ -40,9 +40,10 @@ service cloud.firestore {
       match /places/{pid} {
         allow read: if own(uid);
         allow create, update: if own(uid) && active()
-          && request.resource.data.keys().hasOnly(['name', 'addr', 'pos', 'desc', 'photo', 'at', 'cat', 'on'])
+          && request.resource.data.keys().hasOnly(['name', 'addr', 'pos', 'desc', 'photo', 'at', 'cat', 'on', 'icon'])
           && request.resource.data.name is string && request.resource.data.name.size() <= 40
-          && (!('photo' in request.resource.data) || request.resource.data.photo.size() < 200000);
+          && (!('photo' in request.resource.data) || request.resource.data.photo.size() < 200000)
+          && (!('icon' in request.resource.data) || request.resource.data.icon.size() < 60000);
         allow delete: if own(uid);
       }
     }

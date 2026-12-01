@@ -57,9 +57,14 @@ Zmiany zlecone przez właściciela 01.12.2026 ok. 12:57 i uzupełnione ok. 13:45
 - Tryb „Miejsca z Google Maps”: wynik **zastępuje pomiar**: w każdym z 8 kierunków najbliższe znalezione miejsce na kafelku kierunku (nazwa i adres zamiast osiedla), puste kierunki „brak w tym kierunku”; bez kafelków 9, 10, 11; poprzedni niezapisany pomiar trafia sam do „Ostatnich tras”. Google zwraca do 20 miejsc w jednym zapytaniu, więc koszt to 1 wyszukanie + do 8 tras.
 - Moje miejsca w **kategoriach** (do 30 miejsc): przy każdym miejscu i przy całej kategorii pole zaznaczenia; minuty dojazdu (1 trasa na pomiar) tylko do zaznaczonych, zaznaczenie zapamiętane w koncie (pola `cat`, `on`; zasady Firestore opublikowane ok. 15:40). Na górze sekcji informacja, że każde zaznaczone miejsce to dodatkowe zapytanie. Warstwa mapy „Moje miejsca” już nie decyduje o trasach.
 - Panel administratora: jedna zwinięta sekcja „Narzędzia administratora” z 4 przyciskami i podpisami (zapis zużycia, CSV, zgodność prognozy rogatek, usuwanie wygasłych zgłoszeń).
+- Moje miejsca: **kadrowanie ikony** przy dodawaniu zdjęcia (przesuwanie palcem i przybliżanie suwakiem w kółku); ikona 160×160 px (ok. 10 KB, pole `icon`) osobno od pełnego zdjęcia w karcie; „Zmień kadr ikony” przy edycji. Ikony na mapie większe (32 px, biała ramka, nazwa na tle, minuty dojazdu).
+- Nowe miejsce pomiaru: poprzedni pomiar zapisuje się sam w „Ostatnich trasach”, a nowy zastępuje go na kafelkach.
 - Domyślnie włączone warstwy: trasy na mapie, nazwy osiedli, nazwy ulic, tory i przejazdy, **zamknięte rogatki** (nowe), Moje miejsca; zmiany zapamiętuje konto.
 
 ### Poprawiono
+- Ikony Moich miejsc na mapie były prawie niewidoczne (zdjęcie wyświetlane bez przycięcia, w lewym górnym rogu, znacznik 22 px).
+- Mapa: dwa równoległe rysowania (np. przywrócony wynik i nowy pomiar) mogły zostawić na mapie dwie „róże” tras; rysuje się tylko najnowsze.
+- „Druga róża” z kafelkami 9–14 w trybie miejsc (zrzut właściciela 15:48) dotyczyła wersji wgranej przed 15:30; w obecnej wersji wyniki trafiają na 8 kafelków kierunków.
 - Logowanie na iPhonie (zgłoszenie właściciela 01.12.2026 ok. 14:50: przycisk nie reagował): na iPhonie, iPadzie i w aplikacji z ekranu głównego logowanie Google od razu przekierowuje na stronę Google i wraca do aplikacji (bez okna, które iOS blokuje); przycisk w komunikacie „Zaloguj się” i 👤 zawsze otwierają panel (stałe nasłuchiwanie, nagłówek nad innymi warstwami, kursor w polu e-mail); błędy aplikacji pokazują się na ekranie („Błąd aplikacji: …”).
 
 ### Bezpieczeństwo

@@ -353,10 +353,17 @@ label b{color:var(--text)}
 .pch small{color:var(--muted)}
 .pcat .prow{grid-template-columns:22px 30px minmax(0,1fr) auto}
 .pcat input[type=checkbox],.pch input{width:20px;height:20px;accent-color:var(--good);margin:0}
+.crop{display:flex;flex-direction:column;gap:8px;align-items:center}
+.crop[hidden]{display:none}
+.crop canvas{width:min(240px,70vw);height:auto;aspect-ratio:1;border-radius:12px;touch-action:none;cursor:grab;background:#0b1013}
+.crop label{width:100%}
 .pform{display:flex;flex-direction:column;gap:8px;padding:10px;border:1px solid var(--line);border-radius:10px}
 .pform textarea{font:inherit;color:var(--text);background:#11181c;border:1px solid var(--line);border-radius:10px;padding:8px}
 .plm{position:absolute;transform:translate(-50%,-50%);display:flex;align-items:center;gap:4px;cursor:pointer}
-.plm>span:first-child{width:22px;height:22px;border-radius:50%;overflow:hidden;background:#11181c;border:1.5px solid #eef3f5;display:flex;align-items:center;justify-content:center;font:800 11px var(--font);color:#eef3f5}
+.plm>span:first-child{width:32px;height:32px;border-radius:50%;overflow:hidden;background-color:#11181c;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.7);display:flex;align-items:center;justify-content:center;font:800 13px var(--font);color:#eef3f5;flex:none}
+.plm .pph,.orb-i .pph{background-size:cover!important;background-position:center!important;background-repeat:no-repeat}
+.plm .pln{background:rgba(11,16,19,.82);padding:1px 6px;border-radius:6px;text-shadow:none}
+.plm .opm{position:static;transform:none;margin-left:2px}
 .plm .pln{font:600 11px var(--font);color:#eef3f5;text-shadow:0 0 3px #000,0 0 3px #000;white-space:nowrap}
 .rpm{position:absolute;transform:translate(-50%,-50%);font-size:18px;line-height:1;display:flex;flex-direction:column;align-items:center;filter:drop-shadow(0 1px 2px #000)}
 .rpm small{font:700 10px var(--font);color:#fff;background:rgba(0,0,0,.6);border-radius:6px;padding:0 3px}
@@ -1042,9 +1049,12 @@ function renderRoutes(){
     }
   });
 }
+let drawGen=0; // od 1.12.0: rysuje tylko najnowsze wywołanie (wcześniej dwa równoległe rysowania zostawiały na mapie dwie „róże”)
 async function drawMap(origin,results){
+  const gen=++drawGen;
   const {LatLngBounds}=await google.maps.importLibrary("core"); // LatLngBounds jest w bibliotece core, nie maps
   await ensureMap(origin);
+  if(gen!==drawGen) return;
   overlays.forEach(o=>o.setMap(null)); overlays=[];
   clearVariants();
   const bounds=new LatLngBounds(); bounds.extend({lat:origin[0],lng:origin[1]});
@@ -1349,6 +1359,8 @@ async function check(cause){
     const km=+store.get("radius","5");
     const extra=destSlots(destList());
     let slots=DIRS, best=null;
+    // nowe miejsce pomiaru: poprzedni pomiar zapisuje się w „Ostatnich trasach”, a nowy zastępuje go na kafelkach (od 1.12.0)
+    if(mode!=="places"&&last&&!last.demo&&mDist(last.origin,pos)>300&&!histList().some(h=>h.id==="h"+last.at)) histAdd(last,"");
     if(mode==="places"){
       if(last&&!last.demo&&!histList().some(h=>h.id==="h"+last.at)) histAdd(last,"przed wyszukaniem „"+kw+"”"); // poprzedni pomiar zostaje w „Ostatnich trasach”
       usageCause="najbliższe miejsca: trasy";
@@ -2840,7 +2852,7 @@ async function shrinkPhoto(file,max,limitKB){
 const DIR8=["na północ","na północny wschód","na wschód","na południowy wschód","na południe","na południowy zachód","na zachód","na północny zachód"];
 const dirName=b=>DIR8[Math.round(((b%360)+360)%360/45)%8];
 const placeRef=()=>last&&!last.demo?last.origin:manualOrigin?manualOrigin.pos:null;
-const placeIcon=p=>p.photo?`<span class="pph" style="background-image:url('${p.photo}')"></span>`:`<span>${esc((p.name||"?").trim().charAt(0).toUpperCase()||"•")}</span>`;
+const placeIcon=p=>(p.icon||p.photo)?`<span class="pph" style="background-image:url('${p.icon||p.photo}')"></span>`:`<span>${esc((p.name||"?").trim().charAt(0).toUpperCase()||"•")}</span>`;
 /* Orbita: kółka na obwodzie prostokąta wokół siatki 3×3, na prostej z jej środka pod kątem kierunku do miejsca. Bliskie kółka rozsuwamy. */
 window.addEventListener("resize",()=>{ clearTimeout(renderOrbit.t); renderOrbit.t=setTimeout(renderOrbit,150); });
 function openPlace(id){
@@ -2866,7 +2878,8 @@ function drawPlacesLayer(){ try{
       this.box.addEventListener("click",e=>{ const m=e.target.closest(".plm"); if(m){ e.stopPropagation(); openPlace(m.dataset.p); } }); }
     draw(){ const pr=this.getProjection(); if(!pr) return;
       this.box.innerHTML=list.map(p=>{ const q=pr.fromLatLngToDivPixel(new google.maps.LatLng(p.pos[0],p.pos[1]));
-        return `<div class="plm" data-p="${esc(p.id)}" role="button" tabindex="0" style="left:${q.x}px;top:${q.y}px" aria-label="${esc(p.name)}">${placeIcon(p)}<span class="pln">${esc(p.name)}</span></div>`; }).join(""); }
+        const pt=last&&!last.demo&&last.placeT&&last.placeT[p.id];
+        return `<div class="plm" data-p="${esc(p.id)}" role="button" tabindex="0" style="left:${q.x}px;top:${q.y}px" aria-label="${esc(p.name)}">${placeIcon(p)}<span class="pln">${esc(p.name)}</span>${pt?`<span class="opm ${placeCls(pt)}">${mm(pt.t)}′</span>`:""}</div>`; }).join(""); }
     onRemove(){ this.box.remove(); }
   }
   placesLayer=new PlacesLayer(); placesLayer.setMap(gmap);
@@ -2895,7 +2908,10 @@ function renderPlaces(){
       ${placeRef()&&!cur?'<label class="check"><input type="checkbox" id="plHere"> Zamiast adresu: obecne miejsce pomiaru</label>':""}
       <label for="plDesc">Opis (opcjonalnie)<textarea id="plDesc" maxlength="300" rows="2" placeholder="np. wjazd od podwórka, brama 2">${esc(cur?cur.desc||"":"")}</textarea></label>
       <label for="plPhoto">Zdjęcie (opcjonalnie, zmniejszy się samo)<input id="plPhoto" type="file" accept="image/*"></label>
-      ${cur&&cur.photo?'<label class="check"><input type="checkbox" id="plNoPhoto"> Usuń zdjęcie</label>':""}
+      <div id="plCrop" class="crop" hidden><canvas id="plCropC" width="240" height="240" aria-label="Kadr ikony"></canvas>
+        <label for="plZoom">Przybliżenie<input id="plZoom" type="range" min="1" max="4" step="0.01" value="1"></label>
+        <div class="hint">Przesuń zdjęcie palcem, żeby w kółku był fragment na ikonę. Całe zdjęcie zostaje w karcie miejsca.</div></div>
+      ${cur&&cur.photo?'<div class="row"><button type="button" id="plRecrop">Zmień kadr ikony</button></div><label class="check"><input type="checkbox" id="plNoPhoto"> Usuń zdjęcie</label>':""}
       <label class="check"><input type="checkbox" id="plOn"${!cur||placeOn(cur)?" checked":""}> Licz minuty dojazdu (1 trasa na pomiar)</label>
       <div class="row"><button type="button" id="plSave" class="btn-go">Zapisz</button><button type="button" id="plCancel">Anuluj</button>${cur?'<button type="button" id="plDel">Usuń</button>':""}</div>
       <div class="hint" id="plNote" role="status"></div></div>`
@@ -2907,6 +2923,8 @@ function renderPlaces(){
   const on=(id,f)=>{ const x=$(id); if(x) x.onclick=f; };
   on("plNew",()=>{ placeEdit={}; renderPlaces(); }); on("plCancel",()=>{ placeEdit=null; renderPlaces(); });
   on("plSave",placeSave); on("plDel",placeDelete);
+  const pf=$("plPhoto"); if(pf) pf.onchange=()=>{ const f=pf.files&&pf.files[0]; if(f) startCrop(URL.createObjectURL(f),true); };
+  on("plRecrop",()=>{ if(cur&&cur.photo) startCrop(cur.photo,false); });
   const ob=$("plOrbit"); if(ob) ob.onchange=()=>{ store.set("placesOrbit",ob.checked?"1":"0"); renderOrbit(); };
 }
 async function placeSetOn(ids,on){
@@ -2921,15 +2939,17 @@ async function placeSave(){
   if(!name){ note("Wpisz nazwę miejsca."); return; }
   const btn=$("plSave"); btn.disabled=true; btn.textContent="Zapisuję…";
   try{
-    let pos=cur?cur.pos:null, label=cur?cur.addr:"";
+    let pos=cur?cur.pos:null, label=cur?cur.addr:""; // ikona z kadru (od 1.12.0): pole icon, ok. 10 KB
     if(here){ pos=placeRef(); label="miejsce pomiaru: "+((last&&last.addr)||""); }
     else if(addr&&(!cur||addr!==cur.addr)){ guard({g:1}); await ensureMaps(); const f=await forward(addr,"Moje miejsca: adres"); if(!f){ note("Nie znalazłem tego adresu. Dopisz miasto."); return; } pos=f.pos; label=f.label; }
     if(!pos){ note("Wpisz adres albo zaznacz „obecne miejsce pomiaru”."); return; }
     const f=$("plPhoto").files&&$("plPhoto").files[0];
     let photo=cur&&cur.photo||""; if($("plNoPhoto")&&$("plNoPhoto").checked) photo="";
     if(f){ note("Zmniejszam zdjęcie…"); photo=await shrinkPhoto(f); }
+    let icon=cur&&cur.icon||""; if(!photo) icon=""; if(crop){ icon=cropIcon(); } else if(f) icon="";
     const data={name,addr:label,pos:[+pos[0].toFixed(6),+pos[1].toFixed(6)],desc:($("plDesc").value||"").trim().slice(0,300),photo,at:cur&&cur.at||Date.now(),
-      cat:($("plCat").value||"").trim().slice(0,30),on:$("plOn").checked};
+      cat:($("plCat").value||"").trim().slice(0,30),on:$("plOn").checked,icon};
+    endCrop();
     const id=cur?cur.id:"p"+Date.now().toString(36);
     if(acct.user) await fsSet(fsRef("users",acct.user.uid,"places",id),data,"Moje miejsca: zapis");
     places=cur?places.map(p=>p.id===id?{id,...data}:p):places.concat([{id,...data}]);
@@ -2937,6 +2957,33 @@ async function placeSave(){
   }catch(e){ note(e.message?(/permission/.test(e.code||"")?"Nie zapisano: "+fsErr(e):e.message):"Nie udało się zapisać."); }
   finally{ const b=$("plSave"); if(b){ b.disabled=false; b.textContent="Zapisz"; } }
 }
+/* Kadrowanie ikony Mojego miejsca (od 1.12.0, prośba właściciela): wybór fragmentu zdjęcia w kółku, przesuwanie palcem i przybliżanie suwakiem.
+   Ikona 160×160 px JPEG (ok. 10 KB) zapisuje się osobno (pole icon); pełne zdjęcie zostaje w karcie miejsca. */
+let crop=null;
+async function startCrop(src,revoke){
+  endCrop();
+  const img=await new Promise((res,rej)=>{ const i=new Image(); i.onload=()=>res(i); i.onerror=()=>rej(); i.src=src; }).catch(()=>null);
+  if(!img){ const n=$("plNote"); if(n) n.textContent="Nie udało się odczytać zdjęcia."; return; }
+  crop={img,src,revoke,z:1,x:0,y:0};
+  const box=$("plCrop"), cv=$("plCropC"), zr=$("plZoom"); if(!box) return; box.hidden=false; zr.value="1";
+  let drag=null;
+  cv.onpointerdown=e=>{ drag={x:e.clientX,y:e.clientY,ox:crop.x,oy:crop.y}; try{ cv.setPointerCapture(e.pointerId); }catch(x){} e.preventDefault(); };
+  cv.onpointermove=e=>{ if(!drag||!crop) return; const k=240/cv.getBoundingClientRect().width; crop.x=drag.ox+(e.clientX-drag.x)*k; crop.y=drag.oy+(e.clientY-drag.y)*k; drawCrop(); };
+  cv.onpointerup=cv.onpointercancel=()=>{ drag=null; };
+  zr.oninput=()=>{ crop.z=+zr.value; drawCrop(); };
+  drawCrop();
+}
+function cropGeom(size){ const {img}=crop, base=Math.max(size/img.width,size/img.height), sc=base*crop.z, w=img.width*sc, h=img.height*sc, k=size/240;
+  const mx=(w-size)/2, my=(h-size)/2; crop.x=Math.max(-mx/k,Math.min(mx/k,crop.x)); crop.y=Math.max(-my/k,Math.min(my/k,crop.y));
+  return {w,h,x:(size-w)/2+crop.x*k,y:(size-h)/2+crop.y*k}; }
+function drawCrop(){ const cv=$("plCropC"); if(!cv||!crop) return; const g=cv.getContext("2d"), q=cropGeom(240);
+  g.clearRect(0,0,240,240); g.drawImage(crop.img,q.x,q.y,q.w,q.h);
+  g.save(); g.fillStyle="rgba(11,16,19,.6)"; g.beginPath(); g.rect(0,0,240,240); g.arc(120,120,108,0,Math.PI*2,true); g.fill("evenodd");
+  g.strokeStyle="#fff"; g.lineWidth=2; g.beginPath(); g.arc(120,120,108,0,Math.PI*2); g.stroke(); g.restore(); }
+function cropIcon(){ if(!crop) return ""; const c=document.createElement("canvas"); c.width=c.height=160; const g=c.getContext("2d"), q=cropGeom(240), k=160/216;
+  // fragment w kółku (promień 108 w kadrze 240) = cała ikona 160×160
+  g.drawImage(crop.img,(q.x-12)*k,(q.y-12)*k,q.w*k,q.h*k); return c.toDataURL("image/jpeg",.82); }
+function endCrop(){ if(crop&&crop.revoke) try{ URL.revokeObjectURL(crop.src); }catch(e){} crop=null; const b=$("plCrop"); if(b) b.hidden=true; }
 async function placeDelete(){
   const id=placeEdit&&placeEdit.id; if(!id) return;
   try{ if(acct.user) await fsDel(fsRef("users",acct.user.uid,"places",id),"Moje miejsca: usunięcie"); }catch(e){ const n=$("plNote"); if(n) n.textContent="Nie usunięto: "+fsErr(e); return; }
