@@ -1,6 +1,6 @@
-# Róża kierunków: pomysły i propozycje rozwoju
+# Taxi Radar: pomysły i propozycje rozwoju
 
-**Stan na 2026-11-30** · dotyczy wersji 1.6.0 · każda pozycja ma podany stan: propozycja, zaakceptowane, wdrożone albo odłożone. Nic nie jest wdrażane bez akceptacji właściciela.
+**Stan na 2026-12-01** · dotyczy wersji 1.12.0 · każda pozycja ma podany stan: propozycja, zaakceptowane, wdrożone albo odłożone. Nic nie jest wdrażane bez akceptacji właściciela.
 
 Dokument zbiera większe koncepcje z researchem: jak by działały, ile kosztują, jakie mają ryzyka i co polecam. Krótka lista wszystkich pomysłów jest w `DOKUMENTACJA.md`, sekcja 15. Informacje z sieci sprawdzone 2026-11-29; ceny i limity mogą się zmienić.
 
@@ -10,7 +10,7 @@ Dokument zbiera większe koncepcje z researchem: jak by działały, ile kosztuj�
 
 | Nr | Temat | Stan |
 | --- | --- | --- |
-| D1 | Koszty każdego użytkownika i trwały zapis | **zaakceptowane:** osobne klucze z projektu administratora (wariant B) + konta w Firebase |
+| D1 | Koszty każdego użytkownika i trwały zapis | **wdrożone w kodzie (1.11.0):** konta Firebase, klucz przydzielany przez administratora, liczniki urządzeń w koncie; projekt Firebase do założenia (`DOKUMENTACJA.md`, sekcja 5); dziennik z Cloud Monitoring w Arkuszu: później |
 | D2 | Kto płaci | na etapie testów korzysta tylko administrator; później użytkownicy będą zachęcani do założenia własnego konta Google i wklejenia własnego klucza (wtedy każdy płaci za siebie i ma własną darmową pulę) |
 | D3 | Odświeżanie danych z Google w dzienniku zużycia | propozycja: domyślnie 24 h, do wyboru w Ustawieniach |
 | D4 | BigQuery | później, gdy pojawią się realne koszty |
@@ -21,7 +21,7 @@ Dokument zbiera większe koncepcje z researchem: jak by działały, ile kosztuj�
 | F1 | Gdzie umieścić Firebase | **zaakceptowane 30.11.2026: F1-A** (osobny projekt bez płatności, plan Spark) |
 | D9 | Prognoza popytu | **wdrożone:** mechanizm 1.5.0; 4 strefy, skala 1–4, strefy na mapie i data danych w 1.6.0 |
 | D10 | Warstwy komunikacji, rowerów i satelity | **wdrożone (1.6.0)**, przełączniki łączone (można włączyć kilka naraz) |
-| G1 | Automat do harmonogramu popytu | **ustalone 30.11.2026:** tylko na przycisk administratora, gdy są nowe zdjęcia albo plik z tabelą; zdjęcia czyta AI (darmowy poziom Gemini wystarcza), tabelę skrypt bez AI (punkt 7) |
+| G1 | Automat do harmonogramu popytu | **odłożone 01.12.2026** (ustalenia zostają):  tylko na przycisk administratora, gdy są nowe zdjęcia albo plik z tabelą; zdjęcia czyta AI (darmowy poziom Gemini wystarcza), tabelę skrypt bez AI (punkt 7) |
 | R1 | Rogatki | **wdrożone (1.6.0):** pilotaż na przejeździe ul. Ibn Siny Awicenny; pociągi na żywo z Transitous (bez klucza); API PKP PLK później jako źródło oficjalne; DoLab Infra tylko jako inspiracja (punkt 10) |
 | N1 | Przyciski „Nawiguj” (Google Maps, Waze) | **wdrożone (1.6.0)**, w barwach aplikacji (punkt 11) |
 
@@ -58,12 +58,12 @@ Dobre zarządzanie kosztami to warunek trwałości: koszty w aplikacji i w arkus
 
 | Temat | Decyzja właściciela | Wynik researchu | Następny krok |
 | --- | --- | --- | --- |
-| Konta i logowanie | **zaakceptowane: Firebase (plan Spark)**, panel rejestracji i logowania u góry aplikacji, profil użytkownika w aplikacji, administrator zarządza użytkownikami | logowanie kontem Google i e-mailem z hasłem: 0 zł; dane w regionie UE (Warszawa). **Logowanie przez Apple wymaga płatnego członkostwa w Apple Developer Program** | etap 1: Google + e-mail; Apple później, jeśli będzie potrzebne |
+| Konta i logowanie | **zaakceptowane: Firebase (plan Spark)**, panel rejestracji i logowania u góry aplikacji, profil użytkownika w aplikacji, administrator zarządza użytkownikami | logowanie kontem Google i e-mailem z hasłem: 0 zł; dane w regionie UE (Warszawa). **Logowanie przez Apple wymaga płatnego członkostwa w Apple Developer Program** | etap 1 **wdrożony w kodzie (1.11.0)**: Google + e-mail, panel 👤 u góry, profil, panel administratora; Apple później, jeśli będzie potrzebne |
 | Osobne klucze API i arkusz zużycia | **zaakceptowane (wariant B)** | Cloud Monitoring rozbija zapytania na klucze (`credential_id`); Apps Script + Arkusz: 0 zł | przelicznik zużycia na USD dla każdego klucza (punkt 1, niżej) |
 | Darmowa pula | — | pula jest **wspólna dla całego konta rozliczeniowego**, nie osobna dla klucza: 5000 tras Pro miesięcznie dla wszystkich razem | podział kosztu proporcjonalny do zużycia |
 | Korki na ulicach | test jako opcja w legendzie | warstwa Google jest bezpłatna i odświeża się sama, ale **nie da się ukryć zielonych odcinków** | przełącznik w legendzie, domyślnie wyłączony |
 | Ceny paliw | **odłożone** (nie jest priorytetem) | brak darmowego, legalnego źródła cen na stacjach w Polsce; jedyne oficjalne dane to dzienne ceny maksymalne (program do 31.12.2026) | wrócić, gdy pojawi się źródło |
-| Parkingi | **zaakceptowane:** 2 opcje w legendzie, znaczek białe „P” w niebieskim kółku | — | do wdrożenia |
+| Parkingi | **odłożone 01.12.2026** (wcześniej zaakceptowane: 2 opcje w legendzie, znaczek białe „P” w niebieskim kółku) | — | wrócić później |
 | Fotoradary CANARD | **odłożone** (nie jest priorytetem) | ok. 15–17 urządzeń we Wrocławiu i 5 sąsiednich powiatach; 5 kategorii; plik CSV na dane.gov.pl (zbiór 4364) ze współrzędnymi, aktualizowany co pół roku | wrócić później; dokładne położenia z CSV |
 | Popyt | 4 strefy, **skala 1–4** (zmiana 30.11.2026), pasek na kafelku, strefy na mapie tym mniej przezroczyste, im wyższy popyt; bez mnożników; właściciel tylko przesyła zdjęcia harmonogramu, nic nie wpisuje | przypisanie punktu do strefy liczone w telefonie: 0 zł i 0 zapytań | **wdrożone w 1.6.0**; automat AI do aktualizacji: decyzja G1 |
 
@@ -232,7 +232,9 @@ Każdą można dodać jako przełącznik pod mapą obok „Korki na ulicach”, 
 
 **Stan 30.11.2026:** komunikacja miejska, trasy rowerowe i widok satelitarny wdrożone w 1.6.0 (komunikacja = linie i przystanki, bez pozycji pojazdów na żywo; pozycje MPK na żywo odłożone, bo wymagają pośrednika). Warstwa korków wdrożona w 1.4.0 jako przełącznik pod mapą, domyślnie wyłączona, z zielonymi odcinkami (w tej warstwie nie da się ich ukryć).
 
-**Odłożone do czasu znalezienia darmowej metody:** pokazywanie samych korków (pomarańczowe i czerwone odcinki) na naszych 8 trasach. Google daje to tylko w droższym wariancie tras (Compute Routes Enterprise: 1000 darmowych zapytań miesięcznie, potem 15 USD za 1000), który zastąpiłby obecne trasy Pro. Główne trasy z korkami na kafelkach zostają bez zmian: mieszczą się w darmowych 5000 tras miesięcznie.
+**Stan 01.12.2026 (1.11.0): wdrożone na przycisk.** W szczegółach kafelka przycisk „Sprawdź korki na odcinkach” pokazuje korki na odcinkach wybranej trasy (1 zapytanie Enterprise na naciśnięcie, zapamiętane do następnego pomiaru, 1000 gratis w miesiącu; stan puli na przycisku i w kosztach). Na 8 głównych trasach nadal nie, z powodu ceny poniżej.
+
+**Wcześniej odłożone do czasu znalezienia darmowej metody:** pokazywanie samych korków (pomarańczowe i czerwone odcinki) na naszych 8 trasach. Google daje to tylko w droższym wariancie tras (Compute Routes Enterprise: 1000 darmowych zapytań miesięcznie, potem 15 USD za 1000), który zastąpiłby obecne trasy Pro. Główne trasy z korkami na kafelkach zostają bez zmian: mieszczą się w darmowych 5000 tras miesięcznie.
 
 ---
 
@@ -450,7 +452,7 @@ Właściciel zdecydował: na etapie testów (korzysta tylko administrator) pokaz
 
 - Przyciski w barwach aplikacji (Google Maps niebieski, Waze błękitny) z prostymi, własnymi ikonami. Oryginalnych logo nie odtwarzamy (to znaki towarowe).
 - W szczegółach kafelka blok **„Nawiguj”** z przyciskami **Google Maps** i **Waze**; po pobraniu szczegółowych tras osobny wiersz dla punktów L i P. Na Androidzie dodatkowo **„Inna aplikacja”** (link `geo:`), który pozwala wybrać inną nawigację, np. Yanosika, jeśli obsługuje taki link.
-- To zwykłe linki: 0 zapytań do Google Maps Platform, 0 zł z klucza Róży.
+- To zwykłe linki: 0 zapytań do Google Maps Platform, 0 zł z klucza aplikacji.
 - **Yanosik:** nie ma udokumentowanych linków z adresem; zostaje jako pomysł. Do sprawdzenia na telefonie z Androidem, czy Yanosik pojawia się po naciśnięciu „Inna aplikacja”.
 
 ## 12. Pomiar zużycia Apps Script (do dziennika zużycia)
@@ -496,3 +498,38 @@ Decyzje D1–D16 z przeglądu są w arkuszu „Róża kierunków 1.8.0: lista ko
 - Plany Firebase (Spark i Blaze): https://firebase.google.com/docs/projects/billing/firebase-pricing-plans
 - Places API, pole cen paliw: https://developers.google.com/maps/documentation/places/web-service/reference/rest/v1/places
 - Lokalizacja w tle w aplikacjach webowych (W3C): https://lists.w3.org/Archives/Public/public-device-apis-log/2024Jul/0001.html
+
+---
+
+## Konta: funkcje do rozważenia (01.12.2026, po uruchomieniu kont)
+
+Konto daje trzy nowe możliwości: dane wracają po latach na dowolnym urządzeniu, wiemy, kto korzysta, i możemy trzymać dane wspólne dla wszystkich. Firestore na planie Spark: 0 zł. Stan po decyzji właściciela 01.12.2026 ok. 12:57: **wdrożone w 1.12.0: K1 (jako „Ostatnie trasy”), K2 (bez zatwierdzania, z zawieszeniem i blokadą), K3, K4, K5, K6, K7 (jako „Moje miejsca”: punkty odniesienia z orbitą), K9, K10.** Pozostaje K8.
+
+### K1. Ostatnie trasy i porównanie „wtedy → teraz” (wdrożone w 1.12.0; dawniej „zapisane róże”)
+
+Wdrożenie różni się od propozycji: każdy pomiar zapisuje się sam (do 20), bez nazwy; porównanie nie tworzy nowego zapisu. Zostaje na później: nazwy pomiarów i przypomnienie o godzinie.
+
+
+- **Zapisz wynik:** przycisk „Zapisz różę” po pomiarze; nazwa (np. „Dworzec, przed zmianą”), miejsce pomiaru, godzina, odległość i dla każdego kierunku: czas, korek, prędkość, dystans, osiedle, ulica, punkt docelowy. Bez śladów tras (mniej danych, ok. 2 KB na zapis). W koncie: `users/{uid}/roses/{id}`.
+- **Wróć i sprawdź ponownie:** lista „Zapisane róże” (w 👤 albo osobny panel); „Sprawdź ponownie” mierzy z tego samego miejsca i do tych samych punktów (8 tras, jak „Sprawdź teraz”).
+- **Porównanie:** karta z różnicą dla każdego kierunku (pasek wtedy / pasek teraz, −3′ na zielono, +2′ na czerwono), średnia zmiana, „najlepszy kierunek 5 → 3”; zapis porównania jako nowej róży.
+- **Planowanie:** zapis wieczorem („jutro 7:30 z domu”) i rano jedno stuknięcie z porównaniem; później przypomnienie o godzinie.
+- **Koszt:** zapis 1 zapis Firestore; ponowne sprawdzenie = 8 tras (jak zwykły pomiar). Limit np. 50 zapisanych róż na konto.
+- **Prywatność:** zapis zawiera miejsce pomiaru, więc tylko na wyraźne „Zapisz”, z możliwością usunięcia; widzi tylko właściciel (zasady Firestore).
+
+### K2–K10. Inne funkcje związane z kontami
+
+| Nr | Funkcja | Dla kogo | Koszt / uwagi |
+| --- | --- | --- | --- |
+| K2 | ~~Zatwierdzanie nowych kont~~ (niepotrzebne, decyzja właściciela) i zawieszenie/blokada konta | administrator | **wdrożone 1.12.0**; bez logowania aplikacja nie działa |
+| K3 | Limit na osobę (trasy, korki na odcinkach w miesiącu), blokada przycisków po limicie | administrator | **wdrożone 1.12.0** (domyślnie 2000 / 150 / 3000 w miesiącu, 300 tras dziennie) |
+| K4 | Zgłoszenia z drogi: „rogatki zamknięte”, „wypadek/korek”, „blokada”, widoczne dla wszystkich 15–30 min | wszyscy | **wdrożone 1.12.0** |
+| K5 | Potwierdzanie prognozy rogatek („zgadzało się / nie”) i kalibracja czasów zamknięcia | wszyscy | **wdrożone 1.12.0** (przyciski w dymku przejazdu, zgodność w panelu administratora) |
+| K6 | Popyt od kierowców („dużo klientów tutaj”) zamiast zdjęć harmonogramu | wszyscy | **wdrożone 1.12.0 inaczej:** jeden komplet danych osiedli wgrywany przez administratora (decyzja 01.12.2026 ok. 13:45), lista i warstwa mapy |
+| K7 | Własne adresy w koncie (te same kafelki na każdym telefonie), do włączenia | kierowca | **wdrożone 1.12.0 inaczej:** „Moje miejsca” = punkty odniesienia ze zdjęciem i opisem na orbicie kafelków i na mapie; własne adresy docelowe zostają w telefonie |
+| K8 | Historia i statystyki: najlepsze kierunki o danej godzinie z danego miejsca | kierowca | 0 zł; z zapisanych pomiarów |
+| K9 | Ogłoszenia administratora w aplikacji (objazdy, nowa wersja) | wszyscy | **wdrożone 1.12.0** |
+| K10 | Rozliczenie miesiąca: kto zużył ile i za ile, do pobrania albo do Arkusza | administrator | **wdrożone 1.12.0** jako „Zużycie użytkownika” (monitorowanie zużycia, zapis w kontach, CSV) |
+
+**Nowe w 1.12.0:** tryb „Najbliższe miejsca z Google Maps” (słowo kluczowe i filtry). **Dalej (Claude):** kolejne tryby wyszukiwania (kategorie Google, zapamiętane wyszukiwania), K8 (statystyki najlepszych kierunków o danej godzinie z Ostatnich tras), nazwy pomiarów w Ostatnich trasach, moderacja zgłoszeń (zgłoś nadużycie). Przed szerszym udostępnieniem: regulamin i polityka prywatności (punkt 9).
+

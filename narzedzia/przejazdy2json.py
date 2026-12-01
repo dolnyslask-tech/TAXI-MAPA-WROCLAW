@@ -97,6 +97,10 @@ def main():
     grid = Grid(0.002)
     for pts in main_ways:
         for a, b in zip(pts, pts[1:]): grid.add(a, b)
+    # Przejazdy bez nazwy drogi w OpenStreetMap: nazwa najbliższej ulicy (Google Geocoding, 01.12.2026).
+    # Aplikacja pokazuje je jako „Przejazd przy ul. …”. Nowy przejazd bez nazwy: dopisz tu jego numer węzła OSM.
+    NAZWY_RECZNE = {"273489522": "Rdestowa", "4612153917": "Błękitna", "3648845047": "Ignacego Mościckiego", "3648845082": "Kozielska",
+                    "2511319932": "Wiaduktowa", "2425742757": "Opolska", "2425742808": "Opolska", "3648841438": "Kolejowa"}
     xings = []
     for n in nodes:
         p = (round(n["lat"], 5), round(n["lon"], 5))
@@ -104,7 +108,11 @@ def main():
         if not grid.near(p, 15): continue                              # tylko na głównym torze kolejowym
         if any(dist(m, p) < 80 for m in MANUAL): continue
         if any(dist(x["p"], p) < 25 for x in xings): continue          # dwa tory = jeden przejazd
-        xings.append({"i": str(n["id"]), "p": list(p), "u": name_of.get(n["id"], "")})
+        u = name_of.get(n["id"], "")
+        x = {"i": str(n["id"]), "p": list(p), "u": u}
+        if not u and str(n["id"]) in NAZWY_RECZNE:                    # brak nazwy w OSM: najbliższa ulica (od 1.11.0)
+            x["u"], x["b"] = NAZWY_RECZNE[str(n["id"])], 1
+        xings.append(x)
     # tory: przycięte do obszaru, uproszczone, bez równoległych duplikatów
     inside = lambda p: CLIP[0] <= p[0] <= CLIP[2] and CLIP[1] <= p[1] <= CLIP[3]
     parts = []

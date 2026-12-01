@@ -1,0 +1,78 @@
+rules_version = '2';
+// Taxi Radar: zasady dostępu do danych (Firestore), wersja dla aplikacji 1.12.0.
+// Wklej w konsoli Firebase: Firestore Database → Rules → Publish.
+// users/{uid}: profil, rola, stan konta (status: active/suspended/blocked, statusWhy), limity (limit_r, limit_re, limit_g),
+//   klucz od administratora (key, keyLabel), własny klucz (ownKey), ustawienia, rozliczenia (bills).
+//   Użytkownik zmienia tylko swoje ustawienia i własny klucz; rolę, stan konta, limity, klucz i rozliczenia zmienia wyłącznie administrator.
+//   Pierwszego administratora ustawia się ręcznie w konsoli.
+// users/{uid}/devices/{urządzenie}: liczniki zużycia urządzeń. users/{uid}/data/history: Ostatnie trasy. users/{uid}/places/{id}: Moje miejsca.
+// reports/{id}: zgłoszenia z drogi (wygasają: pole exp). live/demand: popyt od kierowców (komplet danych osiedli wgrywany przez administratora).
+// adminTodo/{id}: powiadomienia administratora (np. usuń klucz zablokowanego konta).
+// xfeedback/{id}: potwierdzenia prognozy rogatek (czyta administrator). announcements/{id}: ogłoszenia (pisze administrator).
+// Konto zawieszone albo zablokowane nie zapisuje niczego poza swoimi licznikami i nie czyta danych wspólnych.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function myDoc() { return /databases/$(database)/documents/users/$(request.auth.uid); }
+    function me() { return get(myDoc()).data; }
+    function isAdmin() { return signedIn() && exists(myDoc()) && me().role == 'admin'; }
+    function active() { return signedIn() && exists(myDoc()) && !(me().get('status', 'active') in ['suspended', 'blocked']); }
+    function own(uid) { return signedIn() && request.auth.uid == uid; }
+    function fresh(hours) { return request.resource.data.exp is number && request.resource.data.exp < request.time.toMillis() + hours * 3600000; }
+    function adminOnly() { return ['role', 'key', 'keyLabel', 'status', 'statusWhy', 'limit_r', 'limit_re', 'limit_g', 'bills']; }
+
+    match /users/{uid} {
+      allow read: if own(uid) || isAdmin();
+      allow create: if own(uid) && request.resource.data.role == 'user'
+        && !request.resource.data.keys().hasAny(['key', 'keyLabel', 'status', 'statusWhy', 'limit_r', 'limit_re', 'limit_g', 'bills']);
+      allow update: if isAdmin()
+        || (own(uid) && !request.resource.data.diff(resource.data).affectedKeys().hasAny(adminOnly())
+            && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['settings', 'settingsAt', 'seen', 'email', 'name', 'ownKey', 'ownKeyAt']));
+      allow delete: if isAdmin();
+      match /devices/{device} {
+        allow read: if own(uid) || isAdmin();
+        allow write: if own(uid);
+      }
+      match /data/{doc} {
+        allow read: if own(uid);
+        allow write: if own(uid) && active() && doc == 'history';
+      }
+      match /places/{pid} {
+        allow read: if own(uid);
+        allow create, update: if own(uid) && active()
+          && request.resource.data.keys().hasOnly(['name', 'addr', 'pos', 'desc', 'photo', 'at', 'cat', 'on'])
+          && request.resource.data.name is string && request.resource.data.name.size() <= 40
+          && (!('photo' in request.resource.data) || request.resource.data.photo.size() < 200000);
+        allow delete: if own(uid);
+      }
+    }
+    // administrator: zużycie wszystkich urządzeń jednym zapytaniem (collectionGroup)
+    match /{path=**}/devices/{device} {
+      allow read: if isAdmin();
+    }
+    match /reports/{id} {
+      allow read: if active();
+      allow create: if active() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.type in ['rail', 'jam', 'block', 'xopen'] && fresh(3)
+        && request.resource.data.keys().hasOnly(['type', 'pos', 'xid', 'xname', 'uid', 'at', 'exp']);
+      allow delete: if signedIn() && (resource.data.uid == request.auth.uid || isAdmin());
+    }
+    match /live/{doc} {
+      allow read: if active();
+      allow write: if isAdmin();
+    }
+    match /adminTodo/{id} {
+      allow read, write: if isAdmin();
+    }
+    match /xfeedback/{id} {
+      allow read, delete: if isAdmin();
+      allow create: if active() && request.resource.data.uid == request.auth.uid && request.resource.data.ok is bool
+        && request.resource.data.keys().hasOnly(['xid', 'xname', 'pred', 'ok', 'kind', 'uid', 'at']);
+    }
+    match /announcements/{id} {
+      allow read: if active();
+      allow write: if isAdmin()
+        && (request.resource == null || !('img' in request.resource.data) || request.resource.data.img.size() < 300000);
+    }
+  }
+}

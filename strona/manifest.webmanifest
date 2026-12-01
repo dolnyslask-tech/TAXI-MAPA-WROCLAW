@@ -1,7 +1,7 @@
 {
-  "name": "Róża kierunków Taxi",
-  "short_name": "Taxi",
-  "description": "Dla kierowców taxi i dostaw: czas przejazdu z korkami w 8 kierunkach, prognoza popytu i warstwy mapy we Wrocławiu.",
+  "name": "Taxi Radar",
+  "short_name": "Taxi Radar",
+  "description": "Taxi Radar dla kierowców taxi i dostaw we Wrocławiu: czas przejazdu z korkami w 8 kierunkach, Ostatnie trasy, zgłoszenia z drogi, popyt od kierowców i warstwy mapy.",
   "lang": "pl",
   "start_url": "./",
   "scope": "./",
