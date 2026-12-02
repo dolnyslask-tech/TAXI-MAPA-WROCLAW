@@ -1,0 +1,3 @@
+# Logowanie Google (Firebase) przez adres aplikacji, od 1.11.0: przeglądarki blokują dane logowania z innej domeny.
+/__/auth/*      https://roza-konta.firebaseapp.com/__/auth/:splat      200
+/__/firebase/*  https://roza-konta.firebaseapp.com/__/firebase/:splat  200
